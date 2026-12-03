@@ -371,6 +371,30 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
 #brief .wl b{font-size:20px;letter-spacing:-.04em}
 .arch-tip{background:var(--tip)}
 @media (min-width:761px){.road{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* карточки «Итогов»: плоские, без рамок внутри рамок */
+#brief,#journal{background:none;border:0;box-shadow:none;padding:0}
+.weeks{gap:14px}
+.week{background:var(--glow);border:var(--bw) solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--sh)}
+.week.cur,.metric.hl{border-color:var(--border);box-shadow:var(--sh),inset 0 0 0 1px var(--ring)}
+.metric.hl .v{color:var(--text)}
+.ctx div,.cnt div,.scale,.ask div,.rules3 div,.fnd,.fnd-c,.model,.kb{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:12px 0 0}
+.card-title{font-family:var(--font);font-weight:500;font-size:16px}
+#brief>.card-title,#journal .jhead .card-title{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.02em}
+.sect{flex-direction:column;align-items:flex-start;gap:14px;padding-left:0}
+.sect span{padding:7px 14px;border-radius:999px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);letter-spacing:.08em}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metric{justify-content:flex-start;gap:8px;min-height:190px;padding:20px 22px 22px}
+.metric .lbl{font-size:16px;font-weight:500;color:var(--text)}
+.metric .v{order:3;margin-top:auto;font-size:clamp(36px,4.4vw,56px);line-height:.95}
+@media (min-width:761px){.metrics{padding-bottom:28px}.metric:nth-child(3n+2){transform:translateY(28px)}}
+@media (max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.area .big,.cnt b{font-size:32px}
+.bars .b div{background:linear-gradient(180deg,var(--bar),var(--bar-0))}
+.bars .b.cur div{background:linear-gradient(180deg,var(--text),var(--bar));box-shadow:0 0 20px var(--ring)}
+:root{--ring:rgba(255,255,255,.42);--hair:rgba(255,255,255,.1);--bar:rgba(255,255,255,.45);--bar-0:rgba(255,255,255,.08)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--ring:rgba(11,11,15,.4);--hair:rgba(11,11,15,.12);--bar:rgba(11,11,15,.4);--bar-0:rgba(11,11,15,.08)}}
+:root[data-theme="light"]{--ring:rgba(11,11,15,.4);--hair:rgba(11,11,15,.12);--bar:rgba(11,11,15,.4);--bar-0:rgba(11,11,15,.08)}
 </style>
 
 <div class="page">
@@ -905,12 +929,4 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
 })();
 </script>
 
-<script>
-document.querySelectorAll('#journal .week .wr').forEach(r=>{
-  const rest=[...r.children].filter(e=>!e.matches('.sum'));
-  if(!r.querySelector(':scope > .sum')||!rest.length)return;
-  const d=document.createElement('details'),s=document.createElement('summary');
-  s.textContent='Подробнее';d.append(s,...rest);r.append(d);
-});
-</script>
 </body></html>
