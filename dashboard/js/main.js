@@ -22,9 +22,12 @@ import { renderVerbatimCards } from './blocks/verbatim-cards.js';
 import { renderVerbatimTable } from './blocks/verbatim-table.js';
 import { renderCallStats } from './blocks/call-stats.js';
 import { digestMonthControl, digestSegment, renderDigestDko, renderDigestPlatforms, renderDigestStability, renderDigestSummary, renderDigestTriggers, renderOtherRoles, renderRoles, digestRole } from './blocks/digest.js';
+import { renderRollout, renderRolloutCompare, renderRolloutCuts, renderRolloutDynamics } from './blocks/rollout.js';
 import { vocSegment } from './blocks/voc-segment.js';
 import { renderPlanDays } from './blocks/plan-days.js';
 import { renderEmotions } from './blocks/emotions.js';
+import { incidentRule, renderIncidentRules } from './blocks/incident-rules.js';
+import { renderRatingPath } from './blocks/rating-path.js';
 import { channelsOf, metricSegments } from './core/dimensions.js';
 import { renderEmptyHeader, renderHeader } from './shell/header.js';
 import { DEV_LABEL, SECTIONS, renderSideNav } from './shell/side-nav.js';
@@ -36,17 +39,19 @@ import { sideToggle } from './components/side-toggle.js';
 import { statusPanel } from './components/status-panel.js';
 import { mountFeedback } from './shell/feedback.js';
 import { createLabels } from './core/labels.js';
-import { SOURCE_EMPTY, loadVerbatim as loadVerbatimFile, startLoading } from './io/loader.js';
+import { SOURCE_EMPTY, loadPins, loadVerbatim as loadVerbatimFile, startLoading } from './io/loader.js';
 import { developerAllowed } from './io/desktop.js';
 import { defaultPeriod, metricsBase } from './core/period.js';
 import { createSelector } from './state/selection.js';
 import { holdPageHeight as holdPage, releasePageHeight as releasePage } from './ui/page-height.js';
 import { sameInputs, staleInputs, watchInputs } from './shell/inputs.js';
 import { ROLE_SLOTS } from './core/digest.js';
+import { DECLINE_RULE, DROP_RULE, PLAN_RULE, SERIES_RULE } from './core/incident-rules.js';
 import { groupStep, isAutoStep } from './state/group-step.js';
 import { ANALYST_PAGE, DEFAULT_PAGE, LOCAL_PERIOD_BLOCKS, onStateChange, opensTable, readState, syncState, toSearch, viewOf, withFilter, writeState } from './state/url-state.js';
 import { SHARED_PERIOD, resolveState } from './state/resolve-state.js';
 import { validateVerbatim } from './core/verbatim.js';
+import { validatePins } from './core/rollout.js';
 
 const NEXT_SLICE = 'Блок появится в следующем слайсе — здесь только каркас.';
 
@@ -69,6 +74,11 @@ const BLOCKS = [
   /* J-348: эмоции — таблица и лента отзывов, только «Для аналитика», над таблицей прямой речи */
   { id: 'emotions', title: 'Эмоции', host: 'full', modifier: 'card--emotions', page: ANALYST_PAGE, render: renderEmotions, verbatim: true },
   { id: 'verbatim-table', title: 'Прямая речь: детализация', host: 'full', modifier: 'card--verbatim-table', page: ANALYST_PAGE, render: renderVerbatimTable, verbatim: true },
+  /* Раскатки: список пинов, сравнение групп, динамика, продукты, триггеры и проблемы; период и фильтры — шапки */
+  { id: 'rollout', title: 'Раскатки', host: 'rollout', modifier: 'card--rollout card--page-head card--bare', render: renderRollout, page: 'rollout' },
+  { id: 'rollout-compare', title: 'В раскатке и вне её', host: 'rollout', modifier: 'card--rollout-compare', render: renderRolloutCompare, page: 'rollout' },
+  { id: 'rollout-dynamics', title: 'VOC по неделям', host: 'rollout', modifier: 'card--rollout-dynamics', render: renderRolloutDynamics, page: 'rollout' },
+  { id: 'rollout-cuts', title: 'Где разница', host: 'rollout', modifier: 'card--rollout-cuts', render: renderRolloutCuts, page: 'rollout' },
   /* J-151: VOC-дайджест — месяц канала по макету */
   { id: 'digest-summary', title: 'VOC-дайджест', host: 'digest-top', modifier: 'card--digest-summary card--page-head card--bare', render: renderDigestSummary, page: 'digest' },
   { id: 'digest-segment-1', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(0), page: 'digest' },
@@ -83,6 +93,13 @@ const BLOCKS = [
   ...Array.from({ length: ROLE_SLOTS }, (_, index) => ({ id: `role-${index + 1}`, title: 'Роль', host: 'roles', modifier: 'card--role card--avatar-head', render: digestRole(index), page: 'roles' })),
   /* Оценки ролей вне четырёх плиток — тихой строкой внизу страницы ролей */
   { id: 'roles-other', title: 'Другие роли', host: 'roles', modifier: 'card--roles-other card--bare', render: renderOtherRoles, page: 'roles' },
+  /* «Подбор инцидентов»: пороги правил ползунками на всей выгрузке канала */
+  { id: 'incident-rules', title: 'Подбор инцидентов', host: 'incidents', modifier: 'card--incident-rules card--page-head card--bare', render: renderIncidentRules, page: 'incidents' },
+  { id: 'incident-plan', title: 'Ниже плана', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(PLAN_RULE), page: 'incidents' },
+  { id: 'incident-series', title: 'Ниже плана несколько дней подряд', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(SERIES_RULE), page: 'incidents' },
+  { id: 'incident-drop', title: 'Снижение к своему уровню', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(DROP_RULE), page: 'incidents' },
+  { id: 'incident-decline', title: 'Затяжное снижение', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(DECLINE_RULE), page: 'incidents' },
+  { id: 'rating-path', title: 'Путь до оценки', host: 'full', modifier: 'card--rating-path', render: renderRatingPath, page: ANALYST_PAGE },
 ];
 /*
   J-?: видимый заголовок главной — «Для продакта», в паре с «Для аналитика»: «Главная» на главной ничего не различала.
@@ -145,6 +162,7 @@ const PROBLEMS_PERIOD = 'problems';
 const GROUPED_HOSTS = ['main', 'rail-main', 'drivers', 'problems'];
 
 const TEXT_BLOCKS = BLOCKS.filter((spec) => spec.verbatim);
+const PIN_BLOCKS = BLOCKS.filter((spec) => spec.page === 'rollout');
 
 /* Скелет своей композиции держит высоту колонки; без своего — общий */
 function showPlaceholder(spec, block) {
@@ -199,7 +217,7 @@ function groupFromSlot(spec) {
 
 
 const HOST_IDS = ['header', 'page-meta', 'metrics', 'main', 'rail-main', 'drivers', 'problems', 'full',
-  'digest-top', 'digest-segments', 'digest-dko', 'digest-side', 'roles'];
+  'digest-top', 'digest-segments', 'digest-dko', 'digest-side', 'roles', 'incidents', 'rollout'];
 
 function pageHosts() {
   const hosts = Object.fromEntries(HOST_IDS.map((id) => [id, document.getElementById(id)]));
@@ -256,7 +274,7 @@ function keepUrlComplete(state) {
 }
 
 /* Один контекст на отрисовку: все блоки получают одну ссылку на срез (контракт — docs/ui-shell.md) */
-function sliceContext(env, { state, period, eligible, dimensions }, { setState, verbatim, requestVerbatim }) {
+function sliceContext(env, { state, period, eligible, dimensions }, { setState, verbatim, requestVerbatim, pins, requestPins }) {
   const select = createSelector({ rows: eligible, state, period, dimensions, reference: env.reference });
   const current = select();
   const context = {
@@ -278,6 +296,9 @@ function sliceContext(env, { state, period, eligible, dimensions }, { setState, 
     setState,
     verbatim,
     requestVerbatim,
+    /* Пины всех оценок (персональные данные) — только страница «Раскатки»; `data: null` — в выгрузке их нет */
+    pins,
+    requestPins,
     channelRows: channelRowsOf(env.rows, state.channel),
     /* Аудитория и опрос (лист audience) — воронка «Конверсии опроса»; без фильтров среза, нет листа — [] */
     audience: env.reference?.audience ?? [],
@@ -312,6 +333,7 @@ function renderPageHeader(env, context) {
     metaHost: hosts['page-meta'],
     /* J-168: на странице ролей фильтры, кэшбек и база дельт не действуют — в шапке только канал и период */
     slim: state.page === 'roles',
+    channelOnly: state.page === 'incidents',
     /* Заголовок страницы — имя пункта меню; на экране — у вида главной, у остальных его называет первая карточка */
     pageTitle: { text: pageTitleOf(state.page), visible: viewOf(state.page) === DEFAULT_PAGE },
     /* Дайджест считается по всему каналу за календарный месяц: в шапке канал и «Месяц», без фильтров и периода */
@@ -555,6 +577,21 @@ function startDashboard(env) {
     return verbatimPromise;
   }
 
+  let pins = { status: 'idle', data: null, error: null };
+  function requestPins() {
+    if (pins.status !== 'idle') return;
+    pins = { status: 'loading', data: null, error: null };
+    Promise.resolve()
+      .then(() => loadPins(source))
+      .then((data) => {
+        pins = { status: 'ready', data: data && validatePins(data), error: null };
+      })
+      .catch((error) => {
+        pins = { status: 'error', data: null, error: error.message };
+      })
+      .finally(() => renderRest(PIN_BLOCKS));
+  }
+
   /*
     J-187: на время перерисовки страница держит прежнюю высоту. Скелет отложенной карточки ниже её содержимого:
     без scroll anchoring (WebKit — окно приложения, Safari) укоротившаяся страница прижимала прокрутку вверх.
@@ -599,7 +636,7 @@ function startDashboard(env) {
     const resolved = resolveState(requested, { rows, reference, channels: env.channels, fallbackPeriod: env.fallbackPeriod, manifestPeriod: source.manifest.period });
     keepUrlComplete(resolved.state);
     if (options.withHeader) current = resolved.state;
-    const context = sliceContext(env, resolved, { setState, verbatim, requestVerbatim });
+    const context = sliceContext(env, resolved, { setState, verbatim, requestVerbatim, pins, requestPins });
     return paintPage(env, resolved, context, options);
   }
 

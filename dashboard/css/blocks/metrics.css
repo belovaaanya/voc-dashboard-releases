@@ -301,6 +301,24 @@
       background-clip: text;
       color: transparent;
     }
+
+    /* Крупное число цветом плана (`planToneValue`): ниже плана — красный градиент, в плане и выше — зелёный */
+    .metric__value--plan-below,
+    .metric__value--plan-met {
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      /* Последняя цифра внутри background-clip: text, как у --big (V-41) */
+      padding-inline-end: calc(-1 * var(--tracking-value-lg));
+    }
+
+    .metric__value--plan-below {
+      background-image: var(--value-gradient-below);
+    }
+
+    .metric__value--plan-met {
+      background-image: var(--value-gradient-met);
+    }
   }
 }
 
@@ -815,12 +833,23 @@
 
 /*
   Данные MAU и рассылки собираются: композиция узкой карточки приглушена, на месте чисел — серые полосы (ни одного
-  числа: пример приняли бы за данные), поверх полосы луча — надпись. Форма луча — по оценкам месяца (MAU и опроса нет —
-  луч начинается у оценок)
+  числа: пример приняли бы за данные), поверх полосы луча — надпись. Форма луча условная — PENDING_SHAPE в
+  blocks/conversion.js
 */
 .conversion--pending > .conversion__beam,
 .conversion--pending > .conversion__steps > .conversion__step {
   opacity: var(--disabled-opacity);
+}
+
+/* Тонкая часть луча проходит под надписью, а не сквозь неё */
+.conversion--pending > .conversion__beam {
+  translate: 0 var(--space-5);
+}
+
+/* Приглушённый градиент от прозрачного прятал бы широкое начало у MAU: у заглушки тон ровный */
+.conversion--pending .conversion__flow-stop {
+  stop-color: var(--funnel-gray-edge);
+  stop-opacity: 1;
 }
 
 /* Строка значения — во всю колонку: от неё полоса считает свою предельную ширину */

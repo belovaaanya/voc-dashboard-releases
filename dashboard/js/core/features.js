@@ -15,13 +15,16 @@ export const PAGE_STATUS = {
   voc: PROD,
   analyst: PROD,
   roles: PROD,
+  rollout: DEV,
   digest: DEV,
+  incidents: DEV,
 };
 
 /* Крупные блоки внутри страниц; блок без строки — в проде вместе со своей страницей */
 export const BLOCK_STATUS = {
   'call-stats': DEV,
   emotions: DEV,
+  'rating-path': DEV,
 };
 
 export const pageStatus = (page) => PAGE_STATUS[page] ?? DEV;
