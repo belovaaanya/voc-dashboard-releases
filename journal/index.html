@@ -348,6 +348,18 @@ footer{font-size:12px;color:var(--text-3);padding-top:8px}
 .base .br div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .base b{font-weight:500;font-size:13.5px}
 .base span{font-size:12.5px;color:var(--text-2)}
+
+/* стиль страницы «Итоги 2026» */
+:root{--bg:#09090C;--surface:rgba(255,255,255,.045);--surface-2:rgba(255,255,255,.08);--sunken:rgba(255,255,255,.03);--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.2);--text:#F4F4F6;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.62);--blue:#9AA8FF;--blue-soft:rgba(118,145,247,.15);--pos:#57EAA7;--glow:rgba(255,255,255,.045);--ga:rgba(83,84,245,.22);--gb:rgba(87,234,167,.10);--sh:none;--tip:#17171C;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#EDEFF4;--surface:rgba(255,255,255,.72);--surface-2:#FFFFFF;--sunken:rgba(83,84,245,.05);--border:#FFFFFF;--border-strong:#BFC7DC;--text:#08080A;--text-2:#3D414A;--text-3:#646468;--blue:#5354F5;--blue-soft:rgba(83,84,245,.09);--glow:rgba(255,255,255,.72);--ga:rgba(83,84,245,.10);--gb:rgba(74,198,141,.10);--sh:0 10px 30px rgba(40,44,80,.07);--tip:#FFFFFF;}}
+:root[data-theme="light"]{--bg:#EDEFF4;--surface:rgba(255,255,255,.72);--surface-2:#FFFFFF;--sunken:rgba(83,84,245,.05);--border:#FFFFFF;--border-strong:#BFC7DC;--text:#08080A;--text-2:#3D414A;--text-3:#646468;--blue:#5354F5;--blue-soft:rgba(83,84,245,.09);--glow:rgba(255,255,255,.72);--ga:rgba(83,84,245,.10);--gb:rgba(74,198,141,.10);--sh:0 10px 30px rgba(40,44,80,.07);--tip:#FFFFFF;}
+body{background:radial-gradient(900px 600px at 10% 0%,var(--ga),transparent 70%),radial-gradient(900px 600px at 95% 30%,var(--gb),transparent 70%),var(--bg);background-attachment:fixed}
+.card{border-radius:28px;padding:24px;box-shadow:var(--sh)}
+.week{border-radius:18px}
+.sect{font-size:26px;font-weight:500;margin-top:40px}
+.sect span{color:var(--blue)}
+.hero h1{font-weight:500}
+.arch-tip{background:var(--tip)}
 </style>
 
 <div class="page">
