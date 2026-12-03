@@ -9,7 +9,7 @@
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@600&display=swap">
 <style>
 /* Layout: как дашборд VOC — колонка 1200, стеклянные карточки с радиусом 20, крупные тонкие числа; сверху главное, ниже контекст, схема, структура, журнал недель */
 :root{
@@ -350,15 +350,25 @@ footer{font-size:12px;color:var(--text-3);padding-top:8px}
 .base span{font-size:12.5px;color:var(--text-2)}
 
 /* стиль страницы «Итоги 2026» */
-:root{--bg:#09090C;--surface:rgba(255,255,255,.045);--surface-2:rgba(255,255,255,.08);--sunken:rgba(255,255,255,.03);--border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.2);--text:#F4F4F6;--text-2:rgba(255,255,255,.78);--text-3:rgba(255,255,255,.62);--blue:#9AA8FF;--blue-soft:rgba(118,145,247,.15);--pos:#57EAA7;--glow:rgba(255,255,255,.045);--ga:rgba(83,84,245,.22);--gb:rgba(87,234,167,.10);--sh:none;--tip:#17171C;}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#EDEFF4;--surface:rgba(255,255,255,.72);--surface-2:#FFFFFF;--sunken:rgba(83,84,245,.05);--border:#FFFFFF;--border-strong:#BFC7DC;--text:#08080A;--text-2:#3D414A;--text-3:#646468;--blue:#5354F5;--blue-soft:rgba(83,84,245,.09);--glow:rgba(255,255,255,.72);--ga:rgba(83,84,245,.10);--gb:rgba(74,198,141,.10);--sh:0 10px 30px rgba(40,44,80,.07);--tip:#FFFFFF;}}
-:root[data-theme="light"]{--bg:#EDEFF4;--surface:rgba(255,255,255,.72);--surface-2:#FFFFFF;--sunken:rgba(83,84,245,.05);--border:#FFFFFF;--border-strong:#BFC7DC;--text:#08080A;--text-2:#3D414A;--text-3:#646468;--blue:#5354F5;--blue-soft:rgba(83,84,245,.09);--glow:rgba(255,255,255,.72);--ga:rgba(83,84,245,.10);--gb:rgba(74,198,141,.10);--sh:0 10px 30px rgba(40,44,80,.07);--tip:#FFFFFF;}
-body{background:radial-gradient(900px 600px at 10% 0%,var(--ga),transparent 70%),radial-gradient(900px 600px at 95% 30%,var(--gb),transparent 70%),var(--bg);background-attachment:fixed}
-.card{border-radius:28px;padding:24px;box-shadow:var(--sh)}
-.week{border-radius:18px}
-.sect{font-size:26px;font-weight:500;margin-top:40px}
-.sect span{color:var(--blue)}
-.hero h1{font-weight:500}
+:root{--display:"Unbounded","Manrope",system-ui,sans-serif;--bg:#070708;--surface:rgba(255,255,255,.03);--surface-2:rgba(255,255,255,.07);--sunken:rgba(255,255,255,.035);--border:rgba(61,63,67,.5);--border-strong:rgba(255,255,255,.14);--text:#F4F4F6;--text-2:#C3C3C3;--text-3:rgba(255,255,255,.62);--pos:#57EAA7;--neg:#FF376B;--glow:radial-gradient(62% 72% at 55% 46%,rgba(11,11,13,.88),rgba(17,18,20,.88));--halo:rgba(255,255,255,.075);--sh:0 1px 2px rgba(0,0,0,.32),0 16px 40px -24px rgba(0,0,0,.72);--tip:#17171C;--bw:.5px;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#EDEFF4;--surface:rgba(255,255,255,.6);--surface-2:#FFFFFF;--sunken:rgba(11,11,15,.035);--border:rgba(255,255,255,.9);--border-strong:#BFC7DC;--text:#08080A;--text-2:#4A4A55;--text-3:#646468;--pos:#008257;--neg:#E01E5A;--glow:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.62));--halo:rgba(11,11,15,.06);--sh:0 1px 2px rgba(30,32,51,.06),0 16px 40px -24px rgba(30,32,51,.25);--tip:#FFFFFF;--bw:1px;}}
+:root[data-theme="light"]{--bg:#EDEFF4;--surface:rgba(255,255,255,.6);--surface-2:#FFFFFF;--sunken:rgba(11,11,15,.035);--border:rgba(255,255,255,.9);--border-strong:#BFC7DC;--text:#08080A;--text-2:#4A4A55;--text-3:#646468;--pos:#008257;--neg:#E01E5A;--glow:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.62));--halo:rgba(11,11,15,.06);--sh:0 1px 2px rgba(30,32,51,.06),0 16px 40px -24px rgba(30,32,51,.25);--tip:#FFFFFF;--bw:1px;}
+body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;background:radial-gradient(48rem 30rem at 50% -6%,var(--halo),transparent 70%),radial-gradient(36rem 28rem at 0% 18%,var(--halo),transparent 70%),radial-gradient(40rem 30rem at 100% 34%,var(--halo),transparent 70%),radial-gradient(44rem 30rem at 96% 72%,var(--halo),transparent 70%),var(--bg)}
+.card{border:var(--bw) solid var(--border);border-radius:24px;padding:22px;box-shadow:var(--sh)}
+.week,.node,.fnd,.arch-panel{border-radius:16px}
+.hero h1,.sect,.vthesis,.card-title,.th h3,.metric .v,.area .big,.cnt b,.week .wl .wt,#brief .wl b{font-family:var(--display);font-weight:600}
+.hero h1{font-size:clamp(22px,2.5vw,32px);line-height:1.12;letter-spacing:-.035em}
+.sect{font-size:clamp(24px,3.2vw,38px);line-height:1.12;letter-spacing:-.03em;color:var(--text-2);margin-top:56px}
+.sect span{font:600 12px var(--display);color:var(--text-3)}
+.vthesis{font-size:clamp(18px,2vw,24px);letter-spacing:-.025em}
+.card-title{font-size:15px;letter-spacing:-.01em;color:var(--text)}
+.card-title .hint,.card-title .ai{font-family:var(--font);font-weight:300;letter-spacing:0}
+.th h3{font-size:17px;letter-spacing:-.02em}
+.metric .v{font-size:clamp(28px,3vw,40px);letter-spacing:-.05em}
+.area .big{font-size:28px;letter-spacing:-.05em}
+.cnt b{font-size:20px;letter-spacing:-.04em}
+.week .wl .wt{font-size:15px;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+#brief .wl b{font-size:20px;letter-spacing:-.04em}
 .arch-tip{background:var(--tip)}
 </style>
 
