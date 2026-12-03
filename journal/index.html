@@ -370,13 +370,14 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
 .week .wl .wt{font-size:15px;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
 #brief .wl b{font-size:20px;letter-spacing:-.04em}
 .arch-tip{background:var(--tip)}
+@media (min-width:761px){.road{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 
 <div class="page">
   <div class="top">
     <div class="seg" aria-hidden="true"><span class="on">VOC B2B</span><span>НИБ</span><span>АБМ</span></div>
     <div class="filters">
-      <span class="chip">Период: 1 окт — 20 ноя 2026</span>
+      <span class="chip">Цифры: 1 окт — 20 ноя 2026</span>
       <span class="chip"><span class="dot t-req"></span>Требования</span>
       <span class="chip"><span class="dot t-calc"></span>Аналитика</span>
       <span class="chip"><span class="dot t-ui"></span>Дизайн и удобство</span>
@@ -398,12 +399,12 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
         <div><b>Откуда данные</b><span>Выгрузки оценок, справочники, план, аварии и раскатки из систем банка</span></div>
         <div><b>Основа</b><span>Макет в Figma и данные исследования продактов, проведённого во 2 квартале</span></div>
       </div>
-      <p class="solo"><b>Работу ведёт один человек</b> вместе с ИИ-агентами: собирает обратную связь, правит аналитику и методику, проектирует интерфейс и выпускает приложение.</p>
+      <p class="solo"><b>Дашборд сделал один человек</b> вместе с ИИ-агентами: собрал обратную связь, аналитику и методику, спроектировал интерфейс и выпустил приложение. Код передан команде и работает без автора.</p>
     </section>
     <section class="card">
       <div class="card-title">Главный вывод <span class="ai">за семь недель</span></div>
       <div class="main-out">
-        <div class="out"><div class="ic bg-ship t-ship">↗</div><p>Дашборд работает на реальных данных и уже у пользователей<small>Десктопное приложение с автообновлением и страница скачивания</small></p></div>
+        <div class="out"><div class="ic bg-ship t-ship">↗</div><p>Дашборд работает на реальных данных и уже у пользователей<small>Десктопное приложение с автообновлением, с 1 декабря — в контуре банка</small></p></div>
         <div class="out"><div class="ic bg-calc t-calc">↗</div><p>Расчёты объясняют, почему изменился VOC, по методике отчётов ДКО<small>Вклад и урон проблем, главный вывод через LLM банка</small></p></div>
         <div class="out"><div class="ic bg-ui t-ui">↗</div><p>Интерфейс сверен с макетом и собран в систему<small>12 блоков, VOC-дайджест и VOC ролей, общие компоненты, светлая тема</small></p></div>
         <div class="out"><div class="ic bg-req t-req">↗</div><p>Каждое решение и правка записаны, ничего не теряется<small>Любую цифру можно проследить до решения, а решение — до просьбы</small></p></div>
@@ -428,7 +429,8 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
     <div class="road">
       <div class="stage done"><em class="t-ship">готово · сентябрь</em><b>Макет и прототип</b><span>Веб-страница по макету на синтетических данных</span></div>
       <div class="stage done"><em class="t-ship">готово · октябрь</em><b>Реальные выгрузки</b><span>Полная выгрузка: 117 колонок, НИБ и АБМ, локально</span></div>
-      <div class="stage now"><em class="t-ui">сейчас · полумера</em><b>Десктопное приложение</b><span>Пользователь сам загружает CSV, приложение обновляется само</span></div>
+      <div class="stage done"><em class="t-ship">готово · ноябрь</em><b>Десктопное приложение</b><span>Пользователь сам загружает CSV, приложение обновляется само</span></div>
+      <div class="stage now"><em class="t-ui">сейчас · с 1 декабря</em><b>Контур банка</b><span>Дашборд размещён внутри банка — шаг к автообновлению данных</span></div>
       <div class="stage goal"><em style="color:var(--neg)">цель</em><b>Данные из БД банка</b><span>Дашборд обновляется сам, без ручной загрузки файлов</span></div>
     </div>
   </section>
@@ -458,7 +460,7 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
       </div>
     </section>
     <section class="card">
-      <div class="card-title">Как поймём, что сработало <span class="hint">снять до раскатки на продактов</span></div>
+      <div class="card-title">Как поймём, что сработало <span class="hint">эффект ещё не замерен</span></div>
       <div class="base">
         <div class="br"><div><b>Запросы продактов в UX-аналитику</b><span>сколько в месяц и сколько дней ждут ответа</span></div><span class="chip">до запуска</span></div>
         <div class="br"><div><b>Свои дашборды продактов по VOC</b><span>сколько их сейчас</span></div><span class="chip">до запуска</span></div>
@@ -531,7 +533,7 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
         <li><b>Тесты проверяют сами себя.</b> Код ломают намеренно: если тест при этом не упал, он ничего не ловит и переписывается.</li>
         <li><b>Все цифры считает одно ядро.</b> Блоки не считают сами, поэтому числа на разных блоках не расходятся; нарушение слоёв роняет сборку.</li>
         <li><b>Журнал «было → стало».</b> У каждой правки запись: что изменилось и что она отменяет, — новая просьба не ломает прежнее решение молча.</li>
-        <li><b>Непроверенное не уходит продактам.</b> Блок в разработке виден только в режиме разработчика; продакты получают то, что сверено на реальных данных.</li>
+        <li><b>Непроверенное скрыто или помечено.</b> Блок в разработке виден только в режиме разработчика; то, что открыто до полной сверки на реальных данных, отмечено «Бета».</li>
       </ul>
       <p class="th-proof">Пример: VOC-дайджест, «Эмоции» и «Статистика обзвона» уже собраны, но продакты их не видят, пока данные не сверены.</p>
     </section>
@@ -777,7 +779,7 @@ body{font-weight:300;letter-spacing:.005em;-webkit-font-smoothing:antialiased;ba
   <h2 class="sect"><span>07</span>Что дальше</h2>
   <div class="row open">
     <section class="card"><div class="card-title">Следующий шаг</div>
-      <ul><li>Снять базовые цифры до раскатки: запросы в UX-аналитику, свои дашборды продактов, частота апдейтов.</li><li>Документ о подходе для коллег и пилот с 1–2 продактами на две недели.</li><li>Автообновление данных из БД банка вместо ручной загрузки CSV: нужны доступ к базе и согласование с ИБ.</li><li>Выводы сегментов в VOC-дайджесте — после архива отчётов за прошлые месяцы.</li><li>Показать продактам связку «антидрайвер → проблемы → отзывы» и собрать обратную связь.</li></ul></section>
+      <ul><li>Снять базовые цифры для замера эффекта: запросы в UX-аналитику, свои дашборды продактов, частота апдейтов.</li><li>Документ о подходе для коллег и пилот с 1–2 продактами на две недели.</li><li>Автообновление данных из БД банка вместо ручной загрузки CSV: нужны доступ к базе и согласование с ИБ.</li><li>Выводы сегментов в VOC-дайджесте — после архива отчётов за прошлые месяцы.</li><li>Показать продактам связку «антидрайвер → проблемы → отзывы» и собрать обратную связь.</li></ul></section>
     <section class="card"><div class="card-title">Открытые вопросы</div>
       <ul><li>Подтвердить формулу урона ДКО.</li><li>Колонка ID клиента в выгрузке для пинов.</li><li>Источник для «Стабильности», «Конверсии в опрос», «Покрытия».</li></ul></section>
     <section class="card"><div class="card-title">Не проверено</div>
