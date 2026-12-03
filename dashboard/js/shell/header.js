@@ -18,15 +18,16 @@ import { appUpdateControl } from './app-update.js';
 import { segmented } from '../components/segmented.js';
 import { triggerChoices } from '../components/trigger-choices.js';
 import { filterPopover } from '../components/filter-popover.js';
+import { platformTabs } from '../components/platform-tabs.js';
 import { ruleHint } from '../components/rule-hint.js';
 import { ROLE_AGREEMENT_DATE, roleRule } from '../core/digest.js';
 
 /* J-26: дирекции скрыты в шапке; полный набор измерений расчётов сохраняется. */
 /* Продукт убран (решение пользователя 14.11): он дублирует триггеры — триггер и так сгруппирован по продуктам в своём списке */
 const HEADER_DIMENSIONS = ['segment', 'role', 'trigger', 'os'];
-/* Редкие фильтры — за кнопкой «Ещё фильтры»: на виду канал, период, сегмент, продукт и триггер. Выбранный редкий фильтр
-   виден всегда — чипом, как остальные: активный срез не прячется */
-const MORE_DIMENSIONS = ['role', 'os'];
+/* Редкие фильтры — за кнопкой «Ещё фильтры»: на виду канал, период, сегмент, триггер и ОС (у АБМ) — за кнопкой её не
+   находили. Выбранный редкий фильтр виден всегда — чипом, как остальные: активный срез не прячется */
+const MORE_DIMENSIONS = ['role'];
 /* Раскрыт ли список «Ещё фильтры»: шапка перерисовывается после каждого выбора, а список остаётся открытым */
 let moreOpen = false;
 
@@ -331,6 +332,7 @@ export function renderHeader(host, context) {
     onFiltersReset,
     slim = false,
     channelOnly = false,
+    periodOnly = false,
     month = null,
     pageTitle = null,
     metaHost = null,
@@ -355,7 +357,11 @@ export function renderHeader(host, context) {
   /* `month` — страница дайджеста: месяц вместо периода, фильтров среза и кэшбека нет — дайджест считается по всему каналу */
   /* `channelOnly` — «Подбор инцидентов»: правила считаются на всей выгрузке канала, период и фильтры на него не действуют */
   if (!channelOnly) barBefore.push(month ? renderMonth(month) : renderPeriod(period, manifest.period, onPeriodChange));
-  if (month || channelOnly) {
+  /* `periodOnly` — «Роли 2»: срез задаёт плитка роли, в шапке канал, период и у АБМ — ОС */
+  if (periodOnly) {
+    const platforms = platformTabs({ dimensions, filters: state.filters, onChange: (values) => onFilterChange('os', values), size: 'lg' });
+    if (platforms) barBefore.push(platforms);
+  } else if (month || channelOnly) {
     /* срез страница не сужает — фильтров нет */
   } else if (!slim) {
     const filters = renderFilters(dimensions, state, label, onFilterChange, reference, onFiltersReset);
@@ -385,10 +391,13 @@ export function renderHeader(host, context) {
   if (pageTitle) {
     const title = element('h1', pageTitle.visible ? 'shell-head__title' : 'visually-hidden', pageTitle.text);
     meta.append(title);
+    if (pageTitle.visible && pageTitle.statusNode) meta.append(pageTitle.statusNode);
   }
   /* J-65: база дельт всех карточек метрик — одной строкой под фильтрами, а не под каждой дельтой (было J-37) */
-  if (comparedTo && !slim && !month) {
-    meta.append(element('span', 'shell-head__compared', bindShortWords(`Изменения в карточках метрик — к ${formatDayRange(comparedTo.from, comparedTo.to)}`)));
+  if (!slim && !month) {
+    const base = comparedTo && `Изменения в ${periodOnly ? 'плитках ролей' : 'карточках метрик'} — к ${formatDayRange(comparedTo.from, comparedTo.to)}`;
+    const notes = [base, periodOnly && 'без подтверждений категорий кэшбека'].filter(Boolean).join(' · ');
+    if (notes) meta.append(element('span', 'shell-head__compared', bindShortWords(notes[0].toUpperCase() + notes.slice(1))));
   }
   /*
     J-?: видимая строка заголовка уходит вверх вместе со страницей — её рисует слот `metaHost` после закреплённой шапки;

@@ -611,7 +611,7 @@ function roleHighlights(role) {
   const triggerHint = (item, missing) => (item ? `${item.name}: вклад ${formatImpact(roundImpact(item.impact))} в изменение VOC к прошлому месяцу; ${item.ratings ? `VOC ${vocText(item.voc)}, ${formatRatings(item.ratings)}` : 'в этом месяце оценок нет'}` : missing);
   const noChange = role.previousCount ? 'нет триггера, который сдвинул VOC в эту сторону' : NO_PREVIOUS;
   list.append(
-    highlightTile('Антидрайвер ДКО', dko, share, dko ? `${dko.name}: ${percent(dko.share)} негатива роли за месяц` : 'нет негатива с категорией, кроме «Прочего»'),
+    highlightTile('Антидрайвер ДКО', dko, share, dko ? `${dko.name}: ${percent(dko.share)} негатива роли за месяц` : 'нет негатива с понятной категорией: «Прочее» и технические не считаются'),
     highlightTile('Тянет вниз', antidriver, impact(antidriver), triggerHint(antidriver, noChange)),
     highlightTile('Тянет вверх', driver, impact(driver), triggerHint(driver, noChange)),
   );
@@ -619,7 +619,7 @@ function roleHighlights(role) {
 }
 
 /* Портрет роли — круг; роль без портрета — круг с иконкой (J-166) */
-function roleAvatar(role) {
+export function roleAvatar(role) {
   const avatar = element('span', 'role-card__avatar');
   const portrait = ROLE_PORTRAITS[role];
   if (portrait) {
@@ -633,7 +633,7 @@ function roleAvatar(role) {
 }
 
 /* Правило подсчёта роли — видимой подписью под названием; дата договорённости — в подсказке */
-function ruleCaption(rule) {
+export function ruleCaption(rule) {
   const caption = element('span', 'role-card__rule', rule.map((phrase) => phrase.join(' ')).join('. '));
   caption.title = `Договорённость от ${ROLE_AGREEMENT_DATE}`;
   return caption;

@@ -23,6 +23,7 @@ import { renderVerbatimTable } from './blocks/verbatim-table.js';
 import { renderCallStats } from './blocks/call-stats.js';
 import { digestMonthControl, digestSegment, renderDigestDko, renderDigestPlatforms, renderDigestStability, renderDigestSummary, renderDigestTriggers, renderOtherRoles, renderRoles, digestRole } from './blocks/digest.js';
 import { renderRollout, renderRolloutCompare, renderRolloutCuts, renderRolloutDynamics } from './blocks/rollout.js';
+import { roleTile } from './blocks/role-tiles.js';
 import { vocSegment } from './blocks/voc-segment.js';
 import { renderPlanDays } from './blocks/plan-days.js';
 import { renderEmotions } from './blocks/emotions.js';
@@ -30,10 +31,9 @@ import { incidentRule, renderIncidentRules } from './blocks/incident-rules.js';
 import { renderRatingPath } from './blocks/rating-path.js';
 import { channelsOf, metricSegments } from './core/dimensions.js';
 import { renderEmptyHeader, renderHeader } from './shell/header.js';
-import { DEV_LABEL, SECTIONS, renderSideNav } from './shell/side-nav.js';
-import { DEV, blockShown, blockStatus, pageStatus } from './core/features.js';
+import { SECTIONS, renderSideNav, statusTag } from './shell/side-nav.js';
+import { BETA, PROD, blockShown, blockStatus, pageStatus } from './core/features.js';
 import { isDeveloperMode, setDeveloperAllowed } from './state/developer-mode.js';
-import { tag } from './components/tag.js';
 import { alignHeaderAmbient } from './shell/header-ambient.js';
 import { sideToggle } from './components/side-toggle.js';
 import { statusPanel } from './components/status-panel.js';
@@ -48,7 +48,7 @@ import { sameInputs, staleInputs, watchInputs } from './shell/inputs.js';
 import { ROLE_SLOTS } from './core/digest.js';
 import { DECLINE_RULE, DROP_RULE, PLAN_RULE, SERIES_RULE } from './core/incident-rules.js';
 import { groupStep, isAutoStep } from './state/group-step.js';
-import { ANALYST_PAGE, DEFAULT_PAGE, LOCAL_PERIOD_BLOCKS, onStateChange, opensTable, readState, syncState, toSearch, viewOf, withFilter, writeState } from './state/url-state.js';
+import { ANALYST_PAGE, DEFAULT_PAGE, LOCAL_PERIOD_BLOCKS, ROLE_FOCUS_PAGE, onStateChange, opensTable, readState, syncState, toSearch, viewOf, withFilter, writeState } from './state/url-state.js';
 import { SHARED_PERIOD, resolveState } from './state/resolve-state.js';
 import { validateVerbatim } from './core/verbatim.js';
 import { validatePins } from './core/rollout.js';
@@ -93,6 +93,8 @@ const BLOCKS = [
   ...Array.from({ length: ROLE_SLOTS }, (_, index) => ({ id: `role-${index + 1}`, title: 'Роль', host: 'roles', modifier: 'card--role card--avatar-head', render: digestRole(index), page: 'roles' })),
   /* Оценки ролей вне четырёх плиток — тихой строкой внизу страницы ролей */
   { id: 'roles-other', title: 'Другие роли', host: 'roles', modifier: 'card--roles-other card--bare', render: renderOtherRoles, page: 'roles' },
+  /* «Роли 2»: плитки ролей над блоками главной, блоки считаются по выбранной роли */
+  ...Array.from({ length: ROLE_SLOTS }, (_, index) => ({ id: `role-tile-${index + 1}`, title: 'Роль', host: 'role-tiles', modifier: 'card--metric card--role-tile card--avatar-head', compact: true, render: roleTile(index), page: ROLE_FOCUS_PAGE })),
   /* «Подбор инцидентов»: пороги правил ползунками на всей выгрузке канала */
   { id: 'incident-rules', title: 'Подбор инцидентов', host: 'incidents', modifier: 'card--incident-rules card--page-head card--bare', render: renderIncidentRules, page: 'incidents' },
   { id: 'incident-plan', title: 'Ниже плана', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(PLAN_RULE), page: 'incidents' },
@@ -116,12 +118,17 @@ function pageTitleOf(page) {
 /* J-151: страница блока; без поля — «Главная» */
 /* Блок с `page: ANALYST_PAGE` — только в режиме «Для аналитика» (вид главной); остальные — на своей странице */
 /* J-?: блок «в разработке» вне режима разработчика не показывается нигде (core/features.js) */
+/* «Роли 2» берёт с главной группу аналитики и «Топ проблем», остальное — свои плитки */
+const ROLE_FOCUS_BLOCKS = new Set(['dynamics', 'insights', 'antidrivers', 'verbatim-cards']);
 const shownOn = (spec, page) => blockShown(spec.id, isDeveloperMode())
-  && (spec.page === ANALYST_PAGE ? page === ANALYST_PAGE : (spec.page ?? DEFAULT_PAGE) === viewOf(page));
+  && (page === ROLE_FOCUS_PAGE ? spec.page === page || ROLE_FOCUS_BLOCKS.has(spec.id)
+    : spec.page === ROLE_FOCUS_PAGE ? false
+    : spec.page === ANALYST_PAGE ? page === ANALYST_PAGE : (spec.page ?? DEFAULT_PAGE) === viewOf(page));
 
 /*
   J-?: статус карточек. Вне режима разработчика карточка блока «в разработке» скрыта целиком; в режиме — метка
-  «В разработке» у такого блока и у первой карточки страницы «в разработке» (её шапки страницы)
+  «В разработке» у такого блока и у первой карточки страницы «в разработке» (её шапки страницы). Метку «Бета»
+  видят все
 */
 function applyFeatureStatus(blocks) {
   const developer = isDeveloperMode();
@@ -132,8 +139,10 @@ function applyFeatureStatus(blocks) {
     pageHeads.add(page);
     const block = blocks.get(spec.id);
     block.element.hidden = !blockShown(spec.id, developer);
-    const dev = blockStatus(spec.id) === DEV || (pageHead && page !== ANALYST_PAGE && pageStatus(page) === DEV);
-    block.setStatusLabel(developer && dev ? tag(DEV_LABEL, 'orange') : null);
+    const ofPage = pageHead && viewOf(page) !== DEFAULT_PAGE ? pageStatus(page) : null;
+    const ownStatus = blockStatus(spec.id);
+    const status = ownStatus === PROD ? ofPage : ownStatus;
+    block.setStatusLabel(status === BETA || developer ? statusTag(status) : null);
   }
 }
 /* `heavy`: расчёт дольше кадра — на кадрах жеста таймлайна стоит прежнее содержимое, блок обновляется по отпусканию (docs/ui-shell.md#скорость) */
@@ -217,7 +226,7 @@ function groupFromSlot(spec) {
 
 
 const HOST_IDS = ['header', 'page-meta', 'metrics', 'main', 'rail-main', 'drivers', 'problems', 'full',
-  'digest-top', 'digest-segments', 'digest-dko', 'digest-side', 'roles', 'incidents', 'rollout'];
+  'digest-top', 'digest-segments', 'digest-dko', 'digest-side', 'roles', 'role-tiles', 'incidents', 'rollout'];
 
 function pageHosts() {
   const hosts = Object.fromEntries(HOST_IDS.map((id) => [id, document.getElementById(id)]));
@@ -274,7 +283,7 @@ function keepUrlComplete(state) {
 }
 
 /* Один контекст на отрисовку: все блоки получают одну ссылку на срез (контракт — docs/ui-shell.md) */
-function sliceContext(env, { state, period, eligible, dimensions }, { setState, verbatim, requestVerbatim, pins, requestPins }) {
+function sliceContext(env, { state, period, eligible, allRoles, dimensions }, { setState, verbatim, requestVerbatim, pins, requestPins }) {
   const select = createSelector({ rows: eligible, state, period, dimensions, reference: env.reference });
   const current = select();
   const context = {
@@ -283,6 +292,14 @@ function sliceContext(env, { state, period, eligible, dimensions }, { setState, 
     /* J-?: режим разработчика — блок не ссылается на скрытые блоки «в разработке» (`blockShown`) */
     developer: isDeveloperMode(),
     rows: eligible,
+    /* Оценки до сужения ролью «Роли 2»; на других страницах — те же `rows` */
+    allRoles,
+    /* Фильтр шапки из блока — поверх текущего состояния: блок мог не перерисовываться с тех пор */
+    setFilter: (dimension, values) => {
+      const latest = env.latest();
+      setState({ ...latest, filters: withFilter(latest.filters, dimension, values), detailEvent: null });
+    },
+    selectAllRoles: createSelector({ rows: allRoles, state, period, dimensions, reference: env.reference }),
     slice: current.rows,
     previousSlice: current.previous,
     state,
@@ -308,6 +325,25 @@ function sliceContext(env, { state, period, eligible, dimensions }, { setState, 
   return context;
 }
 
+/*
+  «Роли 2» снимает фильтры и кэшбек (`resolveState`); уход со страницы возвращает те, с которыми на неё пришли, и роль
+  при новом заходе. Выбор события и антидрайвера относится к своему срезу — между видами не переносится
+*/
+let beforeRoleFocus = null;
+let lastRoleFocus = null;
+function withRoleFocusPage(state, page) {
+  const entering = page === ROLE_FOCUS_PAGE;
+  if (entering === (state.page === ROLE_FOCUS_PAGE)) return { ...state, page };
+  const selection = { days: [], focus: null, detailEvent: null, driver: null };
+  if (entering) {
+    /* ОС видна на обеих страницах — выбор идёт за зрителем */
+    beforeRoleFocus = { filters: state.filters, includeCashback: state.includeCashback };
+    return { ...state, ...selection, page, roleFocus: lastRoleFocus };
+  }
+  lastRoleFocus = state.roleFocus;
+  return { ...state, ...selection, page, filters: withFilter(beforeRoleFocus?.filters ?? {}, 'os', state.filters.os), includeCashback: beforeRoleFocus?.includeCashback ?? true };
+}
+
 /* Боковое меню и шапка страницы: их действия пишут состояние через тот же setState, что и блоки */
 function renderNav(env, context) {
   const { hosts, source } = env;
@@ -316,7 +352,7 @@ function renderNav(env, context) {
     page: state.page,
     onNavigate: (page) => {
       const samePage = page === state.page;
-      setState({ ...state, page });
+      setState(withRoleFocusPage(state, page));
       /*
         Другая страница меню читается с начала, и «Главная» ↔ «Для аналитика» тоже: страницы разной длины, и с длинной
         «Для аналитика» прежняя прокрутка оставляла на низу главной. Фильтры и выбор внутри страницы прокрутку не трогают
@@ -334,8 +370,9 @@ function renderPageHeader(env, context) {
     /* J-168: на странице ролей фильтры, кэшбек и база дельт не действуют — в шапке только канал и период */
     slim: state.page === 'roles',
     channelOnly: state.page === 'incidents',
+    periodOnly: state.page === ROLE_FOCUS_PAGE,
     /* Заголовок страницы — имя пункта меню; на экране — у вида главной, у остальных его называет первая карточка */
-    pageTitle: { text: pageTitleOf(state.page), visible: viewOf(state.page) === DEFAULT_PAGE },
+    pageTitle: { text: pageTitleOf(state.page), visible: viewOf(state.page) === DEFAULT_PAGE, statusNode: pageStatus(state.page) === BETA ? statusTag(BETA) : null },
     /* Дайджест считается по всему каналу за календарный месяц: в шапке канал и «Месяц», без фильтров и периода */
     month: state.page === 'digest' ? digestMonthControl(context, (month) => setState({ ...state, month })) : null,
     channels,
@@ -349,13 +386,12 @@ function renderPageHeader(env, context) {
     dataError: source.dataError,
     rowsInSlice: context.slice.length,
     /* J-65: база дельт карточек метрик — одна строка шапки вместо подписи в каждой карточке */
-    comparedTo: viewOf(state.page) === DEFAULT_PAGE ? metricsBase(context.previousPeriod, context.rows) : null,
+    comparedTo: viewOf(state.page) === DEFAULT_PAGE ? metricsBase(context.previousPeriod, context.allRoles) : null,
     onChannelChange: (channel) => setState({ ...state, channel, days: [], detailEvent: null, driver: null }),
     /* Новый общий период снимает local period блоков: иначе блок молча остаётся на старом */
     onPeriodChange: (nextPeriod) =>
       setState({ ...state, preset: nextPeriod.preset, from: nextPeriod.from, to: nextPeriod.to, local: {}, days: [], detailEvent: null, driver: null, step: null, problemsStep: null }),
-    onFilterChange: (dimension, values) =>
-      setState({ ...state, filters: withFilter(state.filters, dimension, values), detailEvent: null }),
+    onFilterChange: context.setFilter,
     onCashbackChange: (includeCashback) => setState({ ...state, includeCashback, detailEvent: null }),
     onFiltersReset: () => setState({ ...state, filters: {}, detailEvent: null }),
   });
@@ -428,7 +464,8 @@ function groupContexts(env, resolved, context) {
 }
 
 /* J-?: в строке группы — только заголовок; кнопка календаря событий — в строке первой карточки */
-function paintGroupHeads({ analysis }) {
+function paintGroupHeads({ analysis }, { roleFocus }) {
+  analysis.setTitle(roleFocus ? `${ANALYSIS_TITLE} · ${roleFocus}` : ANALYSIS_TITLE);
   const analysisRow = analysis.element.querySelector('.group-row');
   /* Кнопка календаря — в строке карточки, одна на строку */
   if (analysisRow?.querySelector('#rail-main') && !analysisRow.querySelector(':scope > .side-toggle')) analysisRow.append(eventsToggle(analysisRow));
@@ -510,14 +547,14 @@ function paintPage(env, resolved, context, { only, withHeader, mayDefer, live })
   /* J-151: видна одна страница; блоки других страниц не считаются. «Для аналитика» показывает вид главной */
   const view = viewOf(state.page);
   for (const node of document.querySelectorAll('.page-view')) node.hidden = node.dataset.page !== view;
-  /* Колонки только режима аналитика (таблица прямой речи) на главной не видны */
-  for (const node of document.querySelectorAll('[data-mode="analyst"]')) node.hidden = state.page !== ANALYST_PAGE;
+  /* Слоты вида главной, которые видны не на каждой его странице: `data-mode` — список страниц */
+  for (const node of document.querySelectorAll('[data-mode]')) node.hidden = !node.dataset.mode.split(' ').includes(state.page);
   if (withHeader) {
     paint('#nav', context, (watched) => renderNav(env, watched));
     paint('#header', context, (watched) => renderPageHeader(env, watched));
   }
   const groups = groupContexts(env, resolved, context);
-  if (withHeader) paintGroupHeads(env.cards);
+  if (withHeader) paintGroupHeads(env.cards, state);
   return renderBlocks(env.cards.blocks, { only, mayDefer, page: state.page, live }, groups.contextFor, context, paint);
 }
 
@@ -578,11 +615,12 @@ function startDashboard(env) {
   }
 
   let pins = { status: 'idle', data: null, error: null };
-  function requestPins() {
-    if (pins.status !== 'idle') return;
+  /* `fresh` — приложение дописало файл пинов к открытым данным: имя берётся из нового манифеста */
+  function requestPins({ fresh = false } = {}) {
+    if (pins.status === 'loading' || (pins.status !== 'idle' && !fresh)) return;
     pins = { status: 'loading', data: null, error: null };
     Promise.resolve()
-      .then(() => loadPins(source))
+      .then(() => loadPins(source, { fresh }))
       .then((data) => {
         pins = { status: 'ready', data: data && validatePins(data), error: null };
       })

@@ -5,12 +5,13 @@
 
 import { EMPTY } from '../shell/block.js';
 import { pagingButtons } from '../components/paging.js';
+import { checkChips } from '../components/check-chips.js';
 import { segmented } from '../components/segmented.js';
 import { slider } from '../components/slider.js';
 import { statusPanel } from '../components/status-panel.js';
 import {
   CHANNEL_CUT, DECLINE_RULE, DROP_RULE, NO_PLAN, OS_CUT, PLAN_RULE, RULE_PARAMS, SEGMENT_CUT, SERIES_RULE, SHORT_HISTORY, SPARSE_SLICES,
-  TRIGGER_CUT, VERSION_CUT, countIncidents, cutsFor, evaluateRule, incidentMembers, normalizeRules, paramRange, profileValues, ruleHistory, rulesToText,
+  TRIGGER_CUT, VERSION_CUT, countIncidents, cutText, cutsFor, cutsOf, evaluateRule, incidentMembers, normalizeRules, paramRange, profileValues, ruleHistory, rulesToText,
 } from '../core/incident-rules.js';
 import { bindShortWords, formatBucket, formatCount, formatDate, formatDateRange, formatDayRange, formatNumber, formatRatings, formatShare, formatVoc, plural } from '../core/format.js';
 import { element } from '../ui/dom.js';
@@ -24,12 +25,21 @@ const PROFILE_SLICE_MS = 12;
 const AXIS_LABELS = 12;
 
 const CUT_OPTIONS = [
-  { value: CHANNEL_CUT, label: 'Канал' },
-  { value: SEGMENT_CUT, label: 'Сегменты' },
-  { value: TRIGGER_CUT, label: 'Триггеры', title: 'Топ-15 триггеров канала по числу оценок' },
-  { value: OS_CUT, label: 'ОС', title: 'Операционные системы устройств: Android и iOS' },
-  { value: VERSION_CUT, label: 'Версии', title: 'Версии приложения на Android и iOS, от 100 оценок за выгрузку' },
+  { value: CHANNEL_CUT, label: 'По каналу' },
+  { value: SEGMENT_CUT, label: 'По сегментам' },
+  { value: TRIGGER_CUT, label: 'По триггерам', title: 'Топ-15 триггеров канала по числу оценок' },
+  { value: OS_CUT, label: 'По ОС', title: 'Операционные системы устройств: Android и iOS' },
+  { value: VERSION_CUT, label: 'По версиям', title: 'Версии приложения на Android и iOS, от 100 оценок за выгрузку' },
 ];
+/* Что проверяют правила при выбранном варианте «Искать снижение» */
+const CUT_SCOPES = {
+  [CHANNEL_CUT]: 'Проверяется VOC канала целиком, по всем оценкам вместе.',
+  [SEGMENT_CUT]: 'Каждый сегмент проверяется отдельно.',
+  [TRIGGER_CUT]: 'Каждый из топ-15 триггеров проверяется отдельно.',
+  [OS_CUT]: 'Android и iOS проверяются отдельно.',
+  [VERSION_CUT]: 'Каждая версия приложения проверяется отдельно.',
+};
+const SEVERAL_CUTS_SCOPE = 'Одно снижение может посчитаться в каждом включённом варианте.';
 const STEP_OPTIONS = [
   { value: 'week', label: 'Недели' },
   { value: 'month', label: 'Месяцы' },
@@ -39,6 +49,7 @@ const STEP_OPTIONS = [
 const INCIDENTS = ['инцидент', 'инцидента', 'инцидентов'];
 const WEEKS = ['неделя', 'недели', 'недель'];
 const SLICE_FORMS = { [SEGMENT_CUT]: ['сегменте', 'сегментах', 'сегментах'], [TRIGGER_CUT]: ['триггере', 'триггерах', 'триггерах'], [OS_CUT]: ['ОС', 'ОС', 'ОС'], [VERSION_CUT]: ['версии', 'версиях', 'версиях'] };
+const CUT_NAMES = { [CHANNEL_CUT]: 'канал', [SEGMENT_CUT]: 'сегменты', [TRIGGER_CUT]: 'триггеры', [OS_CUT]: 'ОС', [VERSION_CUT]: 'версии' };
 const MEMBER_CAPTIONS = { [SEGMENT_CUT]: 'Сегменты', [TRIGGER_CUT]: 'Триггеры', [OS_CUT]: 'ОС', [VERSION_CUT]: 'Версии' };
 const counted = (count, forms) => `${formatCount(count)} ${plural(count, forms)}`;
 
@@ -87,8 +98,8 @@ const UNAVAILABLE = {
   [SPARSE_SLICES]: (history, rules, rule) => ({
     title: 'Мало оценок',
     detail: rule === DECLINE_RULE
-      ? `Нет окна в ${counted(rules.declineWeeks, WEEKS)} с достаточным числом оценок. Уменьшите окно или выберите разрез крупнее.`
-      : 'Ни в один день правило не с чем сравнить. Выберите разрез крупнее или загрузите данные за больший срок.',
+      ? `Нет окна в ${counted(rules.declineWeeks, WEEKS)} с достаточным числом оценок. Уменьшите окно или ищите снижение по каналу.`
+      : 'Ни в один день правило не с чем сравнить. Ищите снижение по каналу или загрузите данные за больший срок.',
   }),
   [SHORT_HISTORY]: (history, rules) => ({
     title: 'Мало истории',
@@ -96,10 +107,11 @@ const UNAVAILABLE = {
   }),
 };
 
-/* Ссылка с разрезом «Версии» открыта на канале без версий — показывается канал целиком */
+/* Разрезы ссылки, которых у канала нет, не считаются; не осталось ни одного — канал целиком */
 const shownRules = ({ channelRows, state }) => {
   const rules = normalizeRules(state.rules);
-  return cutsFor(channelRows, state.channel).includes(rules.cut) ? rules : { ...rules, cut: CHANNEL_CUT };
+  const available = cutsFor(channelRows, state.channel);
+  return { ...rules, cut: cutText(cutsOf(rules.cut).filter((cut) => available.includes(cut))) };
 };
 const historyOf = ({ channelRows, reference, state }, cut) => ruleHistory({ channelRows, reference, channel: state.channel, cut });
 
@@ -117,16 +129,26 @@ export function renderIncidentRules(block, context) {
   const choose = (change) => setState({ ...context.state, rules: { ...normalizeRules(context.state.rules), ...change } });
   block.setHead({
     controls: [
-      segmented({ label: 'Разрез', caption: 'Считать по', options: CUT_OPTIONS.filter(({ value }) => cuts.includes(value)), selected: rules.cut, onSelect: (cut) => choose({ cut }) }),
-      segmented({ label: 'Шаг', options: STEP_OPTIONS, selected: rules.step, onSelect: (step) => choose({ step }) }),
+      segmented({ label: 'Период столбиков', caption: 'На графиках', options: STEP_OPTIONS, selected: rules.step, onSelect: (step) => choose({ step }) }),
     ],
     actions: rulesToText({ ...rules, cut: undefined, step: undefined })
       ? [{ id: 'rules-reset', label: 'Вернуть пороги по умолчанию', icon: 'reset', onClick: () => setState({ ...context.state, rules: { cut: normalizeRules(context.state.rules).cut, step: rules.step } }) }]
       : [],
   });
-  block.setContent(element('p', 'incident-rules__caption', bindShortWords(
-    `Вся выгрузка: ${formatDateRange(history.from, history.to)}. Ползунок кончается на последнем пороге, при котором остаётся хоть один инцидент, а окно тренда — на длине истории; столбики над ним — сколько инцидентов даст порог. Инцидент стоит в периоде, в котором правило сработало. План — общий план канала, в любом разрезе. Календарь событий эти пороги не меняют.`,
+  const about = element('div', 'incident-rules__about');
+  const scope = element('div', 'incident-rules__cut');
+  scope.append(
+    checkChips({
+      label: 'Искать снижение', caption: 'Искать снижение', allLabel: 'Везде', options: CUT_OPTIONS.filter(({ value }) => cuts.includes(value)), selected: cutsOf(rules.cut),
+      /* Разрезы, которых у этого канала нет, остаются в ссылке: на другом канале они вернутся */
+      onChange: (chosen) => choose({ cut: cutText([...chosen, ...cutsOf(normalizeRules(state.rules).cut).filter((cut) => !cuts.includes(cut))]) }),
+    }),
+    element('p', 'incident-rules__scope', bindShortWords(CUT_SCOPES[rules.cut] ?? SEVERAL_CUTS_SCOPE)),
+  );
+  about.append(scope, element('p', 'incident-rules__caption', bindShortWords(
+    `Вся выгрузка: ${formatDateRange(history.from, history.to)}. План — общий план канала. Столбики над ползунком — сколько инцидентов даст каждый порог. Календарь событий эти пороги не меняют.`,
   )));
+  block.setContent(about);
 }
 
 function bucketName({ from, to }, step) {
@@ -186,7 +208,7 @@ function incidentNode(event, rule, { history, label }) {
   item.tabIndex = -1;
   const head = element('p', 'incident-item__head');
   head.append(element('span', 'incident-item__dates', `${formatDayRange(event.from, event.to)} · ${daysCaption(rule, event)}`));
-  if (history.cut !== CHANNEL_CUT) head.append(element('span', 'incident-item__slice', label(history.cut, event.key)));
+  if (history.cut !== CHANNEL_CUT) head.append(element('span', 'incident-item__slice', event.cut === CHANNEL_CUT ? 'Канал целиком' : label(event.cut, event.key)));
   const level = { [DROP_RULE]: 'ниже своего среднего', [DECLINE_RULE]: 'ниже начала спуска' }[rule] ?? 'ниже плана';
   const detail = element('p', 'incident-item__detail', `VOC ${formatVoc(event.voc)}, на ${formatVoc(event.gap)} ${level} · ${formatRatings(event.ratings)} · сработало ${formatDate(event.firedAt)}`);
   const members = element('dl', 'incident-item__list');
@@ -195,9 +217,10 @@ function incidentNode(event, rule, { history, label }) {
   return item;
 }
 
-function fillTotal(total, { events, slices, perMonth }, cut) {
+function fillTotal(total, { events, slices, byCut, perMonth }, cut) {
   const where = SLICE_FORMS[cut] && events.length ? `в ${counted(slices, SLICE_FORMS[cut])}` : 'за всю выгрузку';
-  total.replaceChildren(element('span', 'incident-rule__count', formatCount(events.length)), element('span', 'incident-rule__unit', `${plural(events.length, INCIDENTS)} ${where}${events.length && perMonth !== null ? `, в среднем ${formatNumber(perMonth, 1)} в месяц` : ''}`));
+  const split = byCut.length > 1 && events.length ? [element('span', 'incident-rule__split', `Из них: ${byCut.map(({ cut: part, count }) => `${CUT_NAMES[part]} ${count === null ? '– (мало оценок)' : formatCount(count)}`).join(', ')}`)] : [];
+  total.replaceChildren(element('span', 'incident-rule__count', formatCount(events.length)), element('span', 'incident-rule__unit', `${plural(events.length, INCIDENTS)} ${where}${events.length && perMonth !== null ? `, в среднем ${formatNumber(perMonth, 1)} в месяц` : ''}`), ...split);
 }
 
 function createRuleView(rule) {

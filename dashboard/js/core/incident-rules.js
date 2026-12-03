@@ -9,10 +9,10 @@ import { BELOW, MIN_EVENT_RATINGS, isWorkdayNotHoliday, markSample, workingDays 
 import { INCIDENT_MIN_DAYS, INCIDENT_MIN_DAY_RATINGS, INCIDENT_MIN_RATINGS, INCIDENT_PLAN_GAP, PLAN_DROP_GAP, PLAN_DROP_MIN_RATINGS, topTriggers } from './calendar-analysis.js';
 import { UNLABELLED, breakdown } from './breakdown.js';
 import { CRITICAL_DROP_EVENT_DAYS, dropVerdictsAcross, hasDropWindow } from './critical-drop.js';
-import { daysBetween, earliestDate, latestDate, shiftDay, weekdayOf } from './dates.js';
+import { daysBetween, earliestDate, latestDate, shiftDay } from './dates.js';
 import { NOT_SEGMENTS, metricSegments, osName } from './dimensions.js';
 import { createLabels } from './labels.js';
-import { declineRuns, declineVerdictsAcross, hasDeclineWindow, trendEnds } from './long-decline.js';
+import { DECLINE_EDGE_WEEKS, DECLINE_GAP, DECLINE_WEEKS, declineRuns, declineVerdictsAcross, hasDeclineWindow, trendEnds, wholeWeeks } from './long-decline.js';
 import { planFor } from './plan.js';
 import { recentSources } from './recent.js';
 import { roundDelta } from './round.js';
@@ -30,6 +30,11 @@ export const TRIGGER_CUT = 'trigger';
 export const OS_CUT = 'os';
 export const VERSION_CUT = 'version';
 export const CUTS = [CHANNEL_CUT, SEGMENT_CUT, TRIGGER_CUT, OS_CUT, VERSION_CUT];
+const CUT_SEPARATOR = '.';
+/** Разрезы правил: `cut` — один или несколько через точку, `segment.version`. */
+export const cutsOf = (cut) => String(cut ?? '').split(CUT_SEPARATOR);
+/** Разрезы одной строкой в порядке `CUTS`: состав один — строка одна; ни одного известного — канал. */
+export const cutText = (cuts) => CUTS.filter((cut) => cuts.includes(cut)).join(CUT_SEPARATOR) || CHANNEL_CUT;
 export const STEPS = ['week', 'month', 'quarter'];
 
 /*
@@ -44,8 +49,8 @@ export const RULE_PARAMS = {
   seriesRatings: { rule: SERIES_RULE, min: 5, max: 5000, step: 5, initial: INCIDENT_MIN_DAY_RATINGS },
   dropShare: { rule: DROP_RULE, min: 0.5, max: 80, step: 0.1, initial: 2 },
   dropDays: { rule: DROP_RULE, min: 1, max: 60, step: 1, initial: 1 },
-  declineGap: { rule: DECLINE_RULE, min: 0.01, max: 4, step: 0.01, initial: 0.05 },
-  declineWeeks: { rule: DECLINE_RULE, min: 13, max: 52, step: 13, initial: 26 },
+  declineGap: { rule: DECLINE_RULE, min: 0.01, max: 4, step: 0.01, initial: DECLINE_GAP },
+  declineWeeks: { rule: DECLINE_RULE, min: 13, max: 52, step: 13, initial: DECLINE_WEEKS },
 };
 
 const PARAM_KEYS = Object.keys(RULE_PARAMS);
@@ -63,7 +68,7 @@ export function snapParam(key, value) {
 export function normalizeRules(raw = {}) {
   const source = raw ?? {};
   return {
-    cut: CUTS.includes(source.cut) ? source.cut : CHANNEL_CUT,
+    cut: cutText(cutsOf(source.cut)),
     step: STEPS.includes(source.step) ? source.step : 'month',
     ...Object.fromEntries(PARAM_KEYS.map((key) => [key, snapParam(key, source[key] ?? NaN)])),
   };
@@ -121,35 +126,41 @@ function mergeSamples(samples) {
   return { n, mean: filled.reduce((total, sample) => total + sample.mean * sample.n, 0) / n };
 }
 
-const mondayOf = (date) => shiftDay(date, -((weekdayOf(date) + 6) % 7));
-
-/* Недели с полными буднями: оборванная крайняя неделя исказила бы конец тренда, а воскресенье без оценок — нет */
-function wholeWeeks(from, to) {
-  const weeks = [];
-  let start = mondayOf(from) === from ? from : shiftDay(mondayOf(from), 7);
-  for (; shiftDay(start, 4) <= to; start = shiftDay(start, 7)) {
-    const sunday = shiftDay(start, 6);
-    weeks.push({ from: start, to: sunday < to ? sunday : to });
-  }
-  return weeks;
-}
-
 const CHANNELS_KEPT = 2;
 const histories = recentSources(CHANNELS_KEPT);
+const combined = recentSources(CHANNELS_KEPT);
 
-/** Оценки разрезов по дням и неделям: считаются один раз на канал и разрез, ползунки меняют только правила. */
+/**
+ * Оценки разрезов по дням и неделям: считаются один раз на канал и разрез, ползунки меняют только правила. `parts` —
+ * истории выбранных разрезов: каждая проверяется сама по себе, и включённый разрез не меняет инциденты остальных.
+ */
 export function ruleHistory({ channelRows, reference, channel, cut }) {
   if (!channelRows.length) return null;
+  const sameReference = (cached) => cached.reference === reference;
+  return combined(channelRows, `${channel}|${cut}`, () => {
+    const parts = cutsOf(cut).map((single) => cutHistory({ channelRows, reference, channel, cut: single }));
+    return { ...parts[0], cut, series: parts.flatMap(({ series }) => series), parts };
+  }, sameReference);
+}
+
+function rowsByDate(rows) {
+  const byDay = new Map();
+  for (const row of rows) {
+    if (!byDay.has(row.appeal_date)) byDay.set(row.appeal_date, []);
+    byDay.get(row.appeal_date).push(row);
+  }
+  return byDay;
+}
+
+function cutHistory({ channelRows, reference, channel, cut }) {
   return histories(channelRows, `${channel}|${cut}`, () => {
     const from = earliestDate(channelRows);
     const to = latestDate(channelRows);
     const project = projections[cut];
     const keys = keysOf(channelRows, reference, channel, cut);
     const marks = new Map(keys.map((key) => [key, new Map()]));
-    const rowsByDay = new Map();
+    const rowsByDay = histories(channelRows, 'days', () => rowsByDate(channelRows));
     for (const row of channelRows) {
-      if (!rowsByDay.has(row.appeal_date)) rowsByDay.set(row.appeal_date, []);
-      rowsByDay.get(row.appeal_date).push(row);
       for (const key of new Set(project(row))) {
         const byDay = marks.get(key);
         if (!byDay) continue;
@@ -247,9 +258,6 @@ const dropEvents = (history, { share, minDays }) => dropRuns(history, share)
   .filter(({ run }) => run.length >= minDays)
   .map(({ key, run }) => eventOf(key, run, firingDay(run, minDays, 0)));
 
-/* Состав затяжного снижения — по его концу: за всё окно разрезы ещё не просели */
-const DECLINE_TAIL_WEEKS = 4;
-
 function declineEvents({ series, weeks }, { gap, span }) {
   const verdicts = declineVerdictsAcross(series.map((item) => item.weeks), { weeks: span, minDecline: gap });
   return series.flatMap(({ key, weeks: samples }, at) => declineRuns(verdicts[at]).map(({ first, last }) => {
@@ -259,7 +267,8 @@ function declineEvents({ series, weeks }, { gap, span }) {
     return {
       key, from: weeks[first + 1 - span].from, to: weeks[last].to, firedAt: weeks[first].to, length: last - first + span,
       ratings: covered.reduce((total, week) => total + (week?.n ?? 0), 0), voc: end, gap: start - end,
-      days: Array.from({ length: 7 * DECLINE_TAIL_WEEKS }, (_, index) => shiftDay(weeks[last].from, index - 7 * (DECLINE_TAIL_WEEKS - 1))),
+      /* Состав — по концу спуска: за всё окно разрезы ещё не просели */
+      days: Array.from({ length: 7 * DECLINE_EDGE_WEEKS }, (_, index) => shiftDay(weeks[last].from, index - 7 * (DECLINE_EDGE_WEEKS - 1))),
     };
   }));
 }
@@ -284,12 +293,17 @@ function dropDates(history) {
   return dropDatesOf.get(history);
 }
 
-const testedDates = {
+const testedByRule = {
   [PLAN_RULE]: (history, rules) => planDates(history, rules.planRatings),
   [SERIES_RULE]: (history, rules) => planDates(history, rules.seriesRatings),
   [DROP_RULE]: dropDates,
   [DECLINE_RULE]: (history, rules) => declineDates(history, rules.declineWeeks),
 };
+
+function testedDates(rule, rules, { parts }) {
+  if (parts.length === 1) return testedByRule[rule](parts[0], rules);
+  return [...new Set(parts.flatMap((part) => testedByRule[rule](part, rules)))].sort();
+}
 
 function unavailableReason(rule, rules, history, tested) {
   if (tested.length) return null;
@@ -306,27 +320,31 @@ const detectors = {
 
 /**
  * Инциденты правила и их число по периодам. Инцидент попадает в один период — тот, в котором правило сработало.
+ * `byCut` — сколько дал каждый разрез; `null` — правило не могло сработать ни у одного его значения.
  * `unavailable` — причина, по которой правило на этих данных не считается; тогда инцидентов нет и столбцов тоже.
  */
 export function evaluateRule(rule, rawRules, history) {
   const rules = normalizeRules(rawRules);
-  const tested = testedDates[rule](history, rules);
+  const tested = testedDates(rule, rules, history);
   const unavailable = unavailableReason(rule, rules, history, tested);
-  if (unavailable) return { unavailable, events: [], buckets: [], slices: 0, perMonth: null };
-  const events = detectors[rule](history, rules)
+  if (unavailable) return { unavailable, events: [], buckets: [], slices: 0, byCut: [], perMonth: null };
+  const found = history.parts.map((part) => ({ cut: part.cut, events: detectors[rule](part, rules).map((event) => ({ ...event, cut: part.cut })) }));
+  const events = found.flatMap((part) => part.events)
     .sort((left, right) => right.firedAt.localeCompare(left.firedAt) || right.gap - left.gap || String(left.key).localeCompare(String(right.key), 'ru'));
   const buckets = buildTimeSeries([], { from: history.from, to: history.to }, rules.step).map(({ from, to }) => ({
     from, to, checked: tested.some((date) => date >= from && date <= to), count: events.filter(({ firedAt }) => firedAt >= from && firedAt <= to).length,
   }));
   const months = (daysBetween(tested[0], tested.at(-1)) + 1) / DAYS_IN_MONTH;
-  return { unavailable: null, events, buckets, slices: new Set(events.map(({ key }) => key)).size, perMonth: months >= 1 ? events.length / months : null };
+  return { unavailable: null, events, buckets, slices: new Set(events.map(({ cut, key }) => `${cut}|${key}`)).size, byCut: found.map((part, index) => ({ cut: part.cut, count: testedByRule[rule](history.parts[index], rules).length ? part.events.length : null })), perMonth: months >= 1 ? events.length / months : null };
 }
 
 const countsOf = new WeakMap();
 const COUNTS_LIMIT = 5000;
 
 /** Сколько инцидентов даст правило: тот же расчёт, что у `evaluateRule`, без столбцов; помнится по порогам правила. */
-export function countIncidents(rule, rules, history) {
+export const countIncidents = (rule, rules, { parts }) => parts.reduce((total, part) => total + countInCut(rule, rules, part), 0);
+
+function countInCut(rule, rules, history) {
   if (!countsOf.has(history)) countsOf.set(history, new Map());
   const counts = countsOf.get(history);
   const key = PARAM_KEYS.filter((name) => RULE_PARAMS[name].rule === rule).map((name) => `${name}:${rules[name]}`).join();
@@ -401,7 +419,8 @@ export const MEMBER_MIN_RATINGS = 5;
  * `drag` — сколько баллов отрыва инцидента дал разрез: его оценки ниже уровня, с которым сравнивало правило.
  */
 export function incidentMembers(event, history) {
-  const { reference, rowsByDay, cut, cuts } = history;
+  const { reference, rowsByDay, cuts } = history;
+  const { cut } = event;
   const own = projections[cut];
   const rows = event.days.flatMap((date) => rowsByDay.get(date) ?? []).filter((row) => own(row).includes(event.key));
   const level = event.voc + event.gap;
