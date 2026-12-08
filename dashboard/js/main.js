@@ -34,6 +34,7 @@ import { renderFeatureRollouts } from './blocks/feature-rollouts.js';
 import { channelsOf, metricSegments } from './core/dimensions.js';
 import { renderEmptyHeader, renderHeader } from './shell/header.js';
 import { SECTIONS, renderSideNav, statusTag } from './shell/side-nav.js';
+import { lastRatingDates, localToday } from './core/freshness.js';
 import { BETA, PROD, blockShown, blockStatus, pageStatus } from './core/features.js';
 import { isDeveloperMode, setDeveloperAllowed } from './state/developer-mode.js';
 import { alignHeaderAmbient } from './shell/header-ambient.js';
@@ -67,7 +68,7 @@ const BLOCKS = [
   { id: 'summary', title: 'Главный вывод', host: 'metrics', modifier: 'card--summary', render: renderConclusion, ready: conclusionReady, placeholder: conclusionPlaceholder, detach: detachConclusion },
   { id: 'dynamics', title: 'Динамика VOC', host: 'main', modifier: 'card--dynamics card--fill card--wide-head', render: renderDynamics },
   { id: 'antidrivers', title: 'Антидрайверы', host: 'drivers', modifier: 'card--antidrivers', render: renderAntidrivers, heavy: true },
-  { id: 'verbatim-cards', title: 'Топ проблем', host: 'problems', modifier: 'card--verbatim card--column-head', heavy: true, render: renderVerbatimCards, verbatim: true },
+  { id: 'verbatim-cards', title: 'Топ проблем', host: 'problems', modifier: 'card--verbatim', heavy: true, render: renderVerbatimCards, verbatim: true },
   { id: 'insights', title: 'Календарь событий', host: 'rail-main', modifier: 'card--insights card--fill', render: renderInsights, ready: calendarReady },
   /* «Для аналитика»: сфера и портрет — сразу под группой, ниже — блоки обратной связи, «Топ проблем» и таблица */
   { id: 'rating-path', title: 'Путь до оценки', host: 'analyst-top', modifier: 'card--rating-path', render: renderRatingPath, page: ANALYST_PAGE },
@@ -358,6 +359,7 @@ function renderNav(env, context) {
   const { hosts, source } = env;
   const { state, setState } = context;
   renderSideNav(hosts.nav, { manifest: source.manifest, source: source.source, dataError: source.dataError, rowsInSlice: context.slice.length,
+    lastRatings: lastRatingDates(env.rows), today: localToday(),
     page: state.page,
     onNavigate: (page) => {
       const samePage = page === state.page;
