@@ -11,15 +11,16 @@
 
 import { element } from '../ui/dom.js';
 import { noticeBar } from '../components/notice-bar.js';
-import { formatBuildTime } from '../core/format.js';
+import { formatBuildTime, formatCount, formatDayRange, plural } from '../core/format.js';
 import { bindPopover, popoverPanel } from '../ui/popover.js';
-import { appState, isLocalHost, postJson, request } from '../io/desktop.js';
+import { AppRefused, appState, isLocalHost, postJson, request } from '../io/desktop.js';
 
 export { isLocalHost };
 
 const API_DATA = 'api/data';
 const API_IMPORT = 'api/data/import';
 const API_REMOVE = 'api/data/remove';
+const API_PRUNE = 'api/data/prune';
 const API_CONFLUENCE = 'api/data/confluence';
 const API_CONFLUENCE_SYNC = 'api/data/confluence/sync';
 const CONFIRM_MS = 4000;
@@ -123,11 +124,11 @@ function renderSheets(list, sheets, onRemove, onReplace) {
   }));
 }
 
-function renderStatus(status, { text, items = [], more = null, action = null }) {
+function renderStatus(status, { text, items = [], more = null, extra = null, action = null }) {
   status.replaceChildren();
   status.hidden = !text;
   if (!text) return;
-  for (const part of [{ text, items }, more]) {
+  for (const part of [{ text, items }, more, extra]) {
     if (!part) continue;
     status.append(element('p', 'data-import__status-text', part.text));
     if (!part.items.length) continue;
@@ -136,6 +137,29 @@ function renderStatus(status, { text, items = [], more = null, action = null }) 
     status.append(list);
   }
   if (action) status.append(action);
+}
+
+/* Ответ мог не прийти и после того, как приложение всё приняло: причину не угадываем, просим сверить список листов */
+export function requestFailure(error) {
+  if (error instanceof AppRefused) return 'Приложение не приняло запрос. Повторите; если не поможет, напишите через «Оставить обратную связь».';
+  return 'Приложение не ответило. Закройте окно и откройте снова: если список листов не изменился, повторите. Не поможет — перезапустите приложение.';
+}
+
+const RATINGS = ['оценка', 'оценки', 'оценок'];
+const RATINGS_TO_REMOVE = ['оценку', 'оценки', 'оценок'];
+
+/*
+  Прежние оценки дат нового файла, которых в нём нет: удалены в источнике или файл — правка части оценок.
+  Приложение их не различает, поэтому убирает только по кнопке; null — таких нет
+*/
+export function missingNotice(missing = []) {
+  if (!missing.length) return null;
+  const total = missing.reduce((sum, item) => sum + item.count, 0);
+  return {
+    text: 'В новом файле нет части прежних оценок за его даты. Удалили в источнике — уберите; файл правит часть оценок — оставьте:',
+    items: missing.map(({ sheet, from, to, count }) => ({ hint: `${sheet} за ${formatDayRange(from, to)} — ${formatCount(count)} ${plural(count, RATINGS)}` })),
+    button: `Убрать ${formatCount(total)} ${plural(total, RATINGS_TO_REMOVE)}`,
+  };
 }
 
 /* Итог успешной сборки для окна; null — сообщать нечего, страница открывается сразу */
@@ -194,8 +218,8 @@ function diskSource() {
   const section = element('section', 'data-import__source');
   section.append(
     element('h3', 'control-popover__subtitle', 'С компьютера'),
-    /* J-126: главное — выбрать все файлы разом и как назвать часть листа; иначе ошибка про канал и справочник непонятна */
-    element('p', 'data-import__note', 'Выберите сразу все CSV из папки выгрузки (⌘A в окне выбора): оценки проверяются вместе со справочником своего канала. Имя файла — имя листа, буква в букву: АБМ.csv, НИБ.csv, plan.csv, audience.csv, Справочник АБМ.csv. Часть листа — через два подчёркивания: НИБ__переразметка.csv.'),
+    /* J-126: главное — выбрать все файлы разом и как назвать часть данных канала; иначе ошибка про канал и справочник непонятна */
+    element('p', 'data-import__note', 'Выберите сразу все CSV из папки выгрузки (⌘A в окне выбора): оценки проверяются вместе со справочником своего канала. По имени файла приложение понимает, что в нём, поэтому имя — точно как в примерах: АБМ.csv, НИБ.csv, plan.csv, audience.csv, Справочник АБМ.csv. Новый месяц или переразметку добавьте к прежним оценкам, дописав к имени два подчёркивания: НИБ__2026-11.csv.'),
   );
   const actions = element('div', 'control-popover__actions');
   actions.append(pick, input);
@@ -266,27 +290,46 @@ function sheetImporter({ panel, list, status, disk, wiki }) {
     }
     showSheets(result.sheets ?? []);
     const outcome = importOutcome(result, done);
-    if (!outcome) {
+    const missing = missingNotice(result.missing);
+    if (!outcome && !missing) {
       reloadClean();
       return;
     }
-    if (outcome.waiting) {
+    if (outcome?.waiting) {
       renderStatus(status, outcome);
       return;
     }
+    const actions = element('div', 'control-popover__actions');
+    if (missing) actions.append(pruneButton(missing.button, result.missing));
     const open = element('button', 'control-popover__reset', 'Открыть дашборд');
     open.type = 'button';
     open.addEventListener('click', reloadClean);
-    renderStatus(status, { ...outcome, action: open });
+    actions.append(open);
+    renderStatus(status, { ...(outcome ?? { text: done }), extra: missing, action: actions });
+  };
+  const pruneButton = (text, missing) => {
+    const button = element('button', 'control-popover__reset', text);
+    button.type = 'button';
+    button.addEventListener('click', () => run('Убираем оценки…', 'Оценки убраны.', () => postJson(API_PRUNE, { files: missing.flatMap((item) => item.files) })));
+    return button;
   };
   const run = async (text, done, send) => {
     busy(true);
     renderStatus(status, { text });
     try {
-      settle(await send(), done);
-    } catch {
-      showSheets(session.sheets);
-      renderStatus(status, { text: 'Не удалось связаться с приложением. Перезапустите его и повторите.' });
+      let failure = null;
+      const result = await Promise.resolve().then(send).catch((error) => { failure = error; });
+      if (failure) {
+        showSheets(session.sheets);
+        renderStatus(status, { text: requestFailure(failure) });
+        return;
+      }
+      /* Ошибка разбора ответа — не обрыв связи: свой текст, иначе окно осталось бы на «Собираем…» */
+      try {
+        settle(result, done);
+      } catch {
+        renderStatus(status, { text: 'Окно не смогло показать итог. Закройте его и откройте снова.' });
+      }
     } finally {
       busy(false);
     }

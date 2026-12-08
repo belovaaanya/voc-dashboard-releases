@@ -5,6 +5,7 @@ import { createLabels, normalizeLabel } from './labels.js';
 import { MARKS, voc } from './metrics.js';
 import { ABOVE_PLAN, BELOW_PLAN, planStatus } from './plan.js';
 import { roundImpact, roundShare, roundVoc } from './round.js';
+import { MINIMUM_RATINGS } from './sufficiency.js';
 import { buildTimeSeries } from './timeseries.js';
 
 export const HIGHLIGHT_NONE = 'none';
@@ -255,6 +256,12 @@ export function buildCategoryHeatmap(ratings, period, scale, keys, reference = n
   return { columns, rows, byCategory: true };
 }
 
+/** ПД-212: строка элемента, у которой за весь период оценок меньше порога `D-25`; у `ДКО` жалобы, а не оценки — не помечается. */
+export function fewRatingsRow(heatmap, row) {
+  if (heatmap.byCategory) return false;
+  return row.cells.reduce((sum, cell) => sum + cell.mentions, 0) < MINIMUM_RATINGS;
+}
+
 /** Пустая ячейка: у элемента — без оценок с ним, у `ДКО` — интервал без жалоб с категорией. */
 export function isBlankCell(heatmap, cell) {
   return heatmap.byCategory ? cell.share === null : cell.voc === null;
@@ -264,6 +271,18 @@ export function isBlankCell(heatmap, cell) {
 export function elementDamage(group, intervalSize) {
   if (intervalSize === 0) return null;
   return group ? (group.mentions * (group.voc - TOP_MARK)) / intervalSize : 0;
+}
+
+/**
+ * Урон `D-46` элемента за весь показанный период и его доля разрыва VOC периода до 5. `groups` — `frequentElements` по тем же
+ * оценкам. Подъём оценки целиком не аддитивен: доли строк в сумме могут быть больше 100 %. VOC = 5 — разрыва нет, доли нет.
+ */
+export function periodGapShares(groups, ratings) {
+  const gap = ratings.length ? TOP_MARK - voc(ratings) : 0;
+  return new Map(groups.map((group) => {
+    const damage = elementDamage(group, ratings.length);
+    return [group.key, { damage, gapShare: gap > 0 && damage !== null ? Math.max(0, -damage / gap) : null }];
+  }));
 }
 
 /**

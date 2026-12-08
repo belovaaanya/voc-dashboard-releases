@@ -14,8 +14,10 @@ import {
   highlightHeatmap,
   highlightModes,
   isBlankCell,
+  fewRatingsRow,
   frequentElements,
   mergeVersionHeatmaps,
+  periodGapShares,
   quarterPlan,
   offersVersions,
   rankCategories,
@@ -33,6 +35,7 @@ import { DIMENSIONS, OS_ANDROID, OS_IOS, osName } from '../core/dimensions.js';
 import { element, withOverflowTitle } from '../ui/dom.js';
 import { bindShortWords, formatBucket, formatCount, formatDate, formatDelta, formatInterval, formatImpact, formatNumber, formatShare, formatVoc, plural } from '../core/format.js';
 import { focusChip } from '../components/focus-chip.js';
+import { MINIMUM_RATINGS } from '../core/sufficiency.js';
 import { focusedContext } from '../state/focus.js';
 import { withFilter } from '../state/url-state.js';
 import { planFor } from '../core/plan.js';
@@ -586,12 +589,18 @@ const rowTitle = () => {
   return isVersionCut() ? 'Версия' : 'Элемент';
 };
 
-function heatmapHead(columns, scale, frequency) {
+function heatmapHead(columns, scale, frequency, gapShares) {
   const head = element('thead');
   const headRow = element('tr');
   /* Колонка подписей без заголовка, как в макете; имя колонки — для screen reader */
   const corner = element('th', 'heatmap__row-title');
   corner.append(element('span', 'visually-hidden', rowTitle()));
+  /* Над уроном строк — подпись по их правому краю; screen reader слышит урон в описании кнопки строки */
+  if (gapShares) {
+    const caption = element('span', 'heatmap__gap-share-head', 'Урон');
+    caption.setAttribute('aria-hidden', 'true');
+    corner.append(caption);
+  }
   headRow.append(corner);
   for (const column of columns) headRow.append(element('th', 'heatmap__date', columnLabel(column, scale)));
   if (frequency) {
@@ -615,20 +624,31 @@ function heatmapHead(columns, scale, frequency) {
   return head;
 }
 
+const FEW_RATINGS_NOTE = `Мало оценок: меньше ${counted(MINIMUM_RATINGS, ['оценки', 'оценок', 'оценок'])} за период`;
+
+/* Порог — на период: выбранный день отметил бы почти все строки */
+const fewRatingsShown = (context, heatmap, row) => !context.state.focus && fewRatingsRow(heatmap, row);
+
+function fewRatingsMark() {
+  const mark = element('span', 'heatmap__few', '*');
+  mark.setAttribute('aria-hidden', 'true');
+  return mark;
+}
+
 /* J-128: подпись — кнопка выбора строки за весь период; у версии — номер и, когда в списке обе ОС, метка платформы */
-function rowPickButton(context, row, driver, tagged) {
+function rowPickButton(context, row, driver, tagged, few) {
   const pick = pickOf(row.key);
   const wholeRow = samePick(driver, pick);
   const button = element('button', 'heatmap__row-pick');
   button.type = 'button';
   button.setAttribute('aria-pressed', String(wholeRow));
-  if (isVersionCut()) {
-    const { os, version } = splitVersionKey(row.key);
-    button.append(withOverflowTitle(element('span', 'heatmap__row-label', version)));
-    /* Метка — справа, колонкой напротив номеров: одинаковые номера iOS и Android различимы */
-    if (tagged && os) button.append(element('span', 'heatmap__os', OS_TAGS[os] ?? os));
-  } else button.append(withOverflowTitle(element('span', 'heatmap__row-label', rowLabel(context, row.key))));
-  button.setAttribute('aria-label', `${rowLabel(context, row.key)}. ${wholeRow ? 'Снять выбор' : 'Показать проблемы и комментарии'}`);
+  const version = isVersionCut() ? splitVersionKey(row.key) : null;
+  button.append(withOverflowTitle(element('span', 'heatmap__row-label', version ? version.version : rowLabel(context, row.key))));
+  if (few) button.append(fewRatingsMark());
+  /* Метка — справа, колонкой напротив номеров: одинаковые номера iOS и Android различимы */
+  if (version && tagged && version.os) button.append(element('span', 'heatmap__os', OS_TAGS[version.os] ?? version.os));
+  const fewNote = few ? `. ${FEW_RATINGS_NOTE}` : '';
+  button.setAttribute('aria-label', `${rowLabel(context, row.key)}${fewNote}. ${wholeRow ? 'Снять выбор' : 'Показать проблемы и комментарии'}`);
   button.dataset.pickKey = row.key;
   button.addEventListener('click', () => togglePick(context, pick, button));
   return button;
@@ -640,15 +660,32 @@ function heatmapRow(context, heatmap, row, highlights, { tooltip, view, tagged }
   const tr = element('tr', rowPicked ? 'is-picked' : null);
   /* Подпись в одну строку с многоточием, полная — в подсказке; имя строки не меняется (R-47) */
   const title = element('th', 'heatmap__row-title');
-  title.append(rowPickButton(context, row, driver, tagged));
+  title.append(rowPickButton(context, row, driver, tagged, fewRatingsShown(context, heatmap, row)));
   tr.append(title);
   row.cells.forEach((cell, index) => {
     const td = element('td');
     td.append(heatmapCell(context, heatmap, row, heatmap.columns[index], cell, highlights[index], tooltip, view));
     tr.append(td);
   });
+  if (Number.isFinite(row.period?.gapShare)) gapShareMark(title.querySelector('.heatmap__row-pick'), row.period);
   if (showsFrequency(highlightOf(context))) tr.append(...frequencyCells(row));
   return tr;
+}
+
+/*
+  Главная: цвет карты — «План», урон строки за весь показанный период — тихим числом у правого края подписи,
+  долей разрыва VOC до 5; оба числа — в подсказке и в описании кнопки строки
+*/
+function gapShareMark(button, { damage, gapShare }) {
+  const share = formatShare(roundShare(gapShare * 100));
+  const detail = `${share} разрыва до 5 · урон ${formatImpact(roundImpact(damage))} VOC`;
+  const mark = element('span', 'heatmap__gap-share', share);
+  mark.setAttribute('aria-hidden', 'true');
+  hoverTooltip(mark, ['Урон за период', detail]);
+  /* Число и его подсказка лежат в кнопке строки: клик по ним открывает подсказку, а не выбирает строку */
+  mark.addEventListener('click', (event) => event.stopPropagation());
+  button.append(mark);
+  button.setAttribute('aria-description', `Урон за период: ${detail}`);
 }
 
 /*
@@ -720,7 +757,8 @@ function heatmapView(context, shown, rerender, cutTabs, lead) {
   /* Подсказка — вне прокрутки карты: иначе у верхней строки её срезал бы край области прокрутки */
   const tooltip = chartTooltip({ centered: true });
   const table = element('table', 'heatmap');
-  table.append(heatmapHead(columns, shown.scale, showsFrequency(highlightOf(context))), heatmapBody(context, shown, columnPlans, { tooltip, view, tagged: shown.tagged }));
+  const gapShares = shown.heatmap.rows.some((row) => Number.isFinite(row.period?.gapShare));
+  table.append(heatmapHead(columns, shown.scale, showsFrequency(highlightOf(context)), gapShares), heatmapBody(context, shown, columnPlans, { tooltip, view, tagged: shown.tagged }));
   const scroll = heatmapScroll(table, tooltip);
   const frame = element('div', 'heatmap-frame');
   const resizer = titleResizer(view, frame);
@@ -785,6 +823,9 @@ function paginatedView(context, part, page, rerender, cutTabs, lead = []) {
   status.setAttribute('role', 'status');
   status.setAttribute('tabindex', '-1');
   footer.append(status);
+  if (shown.heatmap.rows.some((row) => fewRatingsShown(context, shown.heatmap, row))) {
+    footer.append(element('p', 'heatmap-pagination__note', `* ${FEW_RATINGS_NOTE}`));
+  }
   const buttons = moreButtons({ limit: page.limit, total: part.total, rerender, setLimit: (limit) => { page.limit = limit; } });
   if (buttons.children.length) footer.append(buttons);
   view.append(footer);
@@ -895,6 +936,10 @@ export function renderAntidrivers(block, context) {
     const ranked = frequentElements(slice, project, viewContext.label, dimension.key);
     /* J-11: наиболее частотные элементы текущего периода, сначала десять. */
     const heatmap = buildHeatmap(slice, viewContext.period, scale, project, ranked.map(({ key }) => key));
+    if (!context.analyst) {
+      const shares = periodGapShares(ranked, slice);
+      for (const row of heatmap.rows) row.period = shares.get(row.key);
+    }
     return { ranked, heatmap };
   };
   const categoryPart = () => {
