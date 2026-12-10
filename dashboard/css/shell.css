@@ -185,6 +185,13 @@ body::before {
   flex: none;
   width: var(--icon-size-nav);
   height: var(--icon-size-nav);
+  transition: scale var(--motion-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .side-nav__link:hover .side-nav__icon {
+    scale: 0.9;
+  }
 }
 
 /* Пункт страницы роли — портрет роли размером иконки */
@@ -470,7 +477,7 @@ body::before {
   height: calc(var(--space-10) * 4 + var(--space-8));
 }
 
-/* Страница роли — один ряд: VOC роли, «Конверсия опроса» на две колонки, «Главный вывод» (blocks-role-focus) */
+/* Страница роли — один ряд: VOC роли, «Конверсия опроса в оценку» на две колонки, «Главный вывод» (blocks-role-focus) */
 .metrics-grid--role > .card--summary {
   height: auto;
 }
@@ -938,6 +945,7 @@ b {
 }
 
 .state--quiet .state__title,
+.state--quiet .state__detail,
 .state--text .state__title {
   margin: 0;
 }
