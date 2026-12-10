@@ -54,7 +54,7 @@ import { roleSwitch } from './shell/role-switch.js';
 import { DECLINE_RULE, DROP_RULE, PLAN_RULE, SERIES_RULE } from './core/incident-rules.js';
 import { groupStep, isAutoStep } from './state/group-step.js';
 import { ANALYST_PAGE, DEFAULT_PAGE, LOCAL_PERIOD_BLOCKS, ROLE_FOCUS_PAGE, ROLE_PAGES, onStateChange, opensTable, readState, syncState, toSearch, viewOf, withFilter, writeState } from './state/url-state.js';
-import { SHARED_PERIOD, resolveState } from './state/resolve-state.js';
+import { SHARED_PERIOD, pageChannel, resolveState } from './state/resolve-state.js';
 import { validateVerbatim } from './core/verbatim.js';
 import { validatePins } from './core/rollout.js';
 
@@ -129,7 +129,9 @@ function pageTitleOf(page) {
 /* J-?: блок «в разработке» вне режима разработчика не показывается нигде (core/features.js) */
 /* «Роли 2» берёт с главной группу аналитики и «Топ проблем», остальное — свои плитки */
 const ROLE_FOCUS_BLOCKS = new Set(['dynamics', 'insights', 'antidrivers', 'verbatim-cards']);
+const ROLE_PAGE_HIDDEN = new Set(['voc-segment-1', 'voc-segment-2', 'voc-segment-3', 'distribution']);
 const shownOn = (spec, page) => blockShown(spec.id, isDeveloperMode())
+  && !(ROLE_PAGES[page] && ROLE_PAGE_HIDDEN.has(spec.id))
   && (page === ROLE_FOCUS_PAGE ? spec.page === page || ROLE_FOCUS_BLOCKS.has(spec.id)
     : spec.page === ROLE_FOCUS_PAGE ? false
     : spec.page === ANALYST_PAGE ? page === ANALYST_PAGE : (spec.page ?? DEFAULT_PAGE) === viewOf(page));
@@ -410,6 +412,7 @@ function renderPageHeader(env, context) {
     /* J-168: на странице ролей фильтры и база дельт не действуют — в шапке канал, период, сегмент, ОС и «С кэшбеком» */
     slim: state.page === 'roles',
     channelOnly: state.page === 'incidents' || state.page === 'features',
+    pageChannel: pageChannel(state.page, channels),
     periodOnly: state.page === ROLE_FOCUS_PAGE,
     /* Заголовок страницы — имя пункта меню; на экране — у вида главной, у остальных его называет первая карточка */
     pageTitle: { text: pageTitleOf(state.page), visible: viewOf(state.page) === DEFAULT_PAGE, statusNode: pageStatus(state.page) === BETA ? statusTag(BETA) : null,
@@ -609,6 +612,7 @@ function paintPage(env, resolved, context, { only, withHeader, mayDefer, live })
   for (const node of document.querySelectorAll('.page-view')) node.hidden = node.dataset.page !== view;
   /* Слоты вида главной, которые видны не на каждой его странице: `data-mode` — список страниц */
   for (const node of document.querySelectorAll('[data-mode]')) node.hidden = !node.dataset.mode.split(' ').includes(state.page);
+  document.getElementById('metrics')?.classList.toggle('metrics-grid--role', Boolean(ROLE_PAGES[state.page]));
   placeProblems(state.page === ANALYST_PAGE);
   if (withHeader) {
     paint('#nav', context, (watched) => renderNav(env, watched));

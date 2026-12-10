@@ -220,13 +220,32 @@ body::before {
   display: none;
 }
 
+/* Меню высотой окна: пункты не влезают — прокручивается список, низ с «Свернуть меню» всегда на экране (nav-reach) */
 .side-nav__list {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: var(--space-1);
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
+}
+
+/* В свёрнутом меню полоса отняла бы ширину у пунктов и мигала бы при сворачивании: список прокручивается без неё */
+:root[data-nav='collapsed'] .side-nav__list {
+  scrollbar-width: none;
+}
+
+:root[data-nav='collapsed'] .side-nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Кольцо фокуса внутри пункта: прокручиваемый список обрезал бы внешнее */
+.side-nav__list .side-nav__link:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring));
 }
 
 .side-nav__foot {
@@ -449,6 +468,24 @@ body::before {
 .metrics-grid > .card--summary {
   contain: size;
   height: calc(var(--space-10) * 4 + var(--space-8));
+}
+
+/* Страница роли — один ряд: VOC роли, «Конверсия опроса» на две колонки, «Главный вывод» (blocks-role-focus) */
+.metrics-grid--role > .card--summary {
+  height: auto;
+}
+
+.metrics-grid--role > .card--metric-segment,
+.metrics-grid--role > .card--distribution {
+  display: none;
+}
+
+.metrics-grid--role > .card--metric-big {
+  grid-row: auto;
+}
+
+.metrics-grid--role > .card--metric-plan-days {
+  grid-column: span 2;
 }
 
 /* ── Карточка ──────────────────────────────────────────────────────── */
@@ -1063,7 +1100,7 @@ b {
   --role-avatar-size: var(--space-8);
 }
 
-/* Переключатель страниц ролей у заголовка: текущая — кольцом и плашкой, как пункт меню (D-26), остальные приглушены */
+/* Переключатель страниц ролей у заголовка: портреты других ролей, приглушены до наведения — главный портрет в заголовке */
 .role-switch {
   display: inline-flex;
   align-self: center;
@@ -1080,18 +1117,12 @@ b {
 }
 
 .role-switch__item:hover,
-.role-switch__item:focus-visible,
-.role-switch__item[aria-current='page'] {
+.role-switch__item:focus-visible {
   opacity: 1;
 }
 
 .role-switch__item:hover {
   background: var(--control-raised-hover);
-}
-
-.role-switch__item[aria-current='page'] {
-  border-color: var(--nav-selected-edge);
-  background: var(--nav-selected);
 }
 
 .role-switch__avatar {

@@ -32,12 +32,21 @@ const MORE_DIMENSIONS = ['role'];
 /* Раскрыт ли список «Ещё фильтры»: шапка перерисовывается после каждого выбора, а список остаётся открытым */
 let moreOpen = false;
 
-/* J-45: подпись «Канал» видна, а не только в имени переключателя — сразу понятно, что выбран канал и что его можно сменить */
-export function renderChannels(channels, state, label, onChange) {
+/*
+  J-45: подпись «Канал» видна, а не только в имени переключателя — сразу понятно, что выбран канал и что его можно сменить.
+  `pageChannel` — страница одного канала («Раскатки АБМ»): остальные каналы видны недоступными, причина — в подсказке
+*/
+export function renderChannels(channels, state, label, onChange, pageChannel = null) {
+  const locked = (channel) => pageChannel !== null && channel !== pageChannel;
   return segmented({
     label: 'Канал',
     caption: 'Канал',
-    options: channels.map((channel) => ({ value: channel, label: channel, title: label(CHANNEL_DIMENSION, channel) })),
+    options: channels.map((channel) => ({
+      value: channel,
+      label: channel,
+      title: locked(channel) ? `${label(CHANNEL_DIMENSION, channel)}. На этой странице только ${pageChannel}` : label(CHANNEL_DIMENSION, channel),
+      disabled: locked(channel),
+    })),
     selected: state.channel,
     onSelect: onChange,
     size: 'lg',
@@ -387,6 +396,7 @@ export function renderHeader(host, context) {
     onFiltersReset,
     slim = false,
     channelOnly = false,
+    pageChannel = null,
     periodOnly = false,
     month = null,
     pageTitle = null,
@@ -407,7 +417,7 @@ export function renderHeader(host, context) {
   const dataNotice = dataNoticeControl();
   if (dataNotice) headBefore.push(dataNotice);
 
-  const barBefore = [renderChannels(channels, state, label, onChannelChange)];
+  const barBefore = [renderChannels(channels, state, label, onChannelChange, pageChannel)];
   /* Период — тот же разрешённый период, по которому считают карточки: иначе шапка и цифры расходятся */
   /* `month` — страница дайджеста: месяц вместо периода, фильтров среза и кэшбека нет — дайджест считается по всему каналу */
   /* `channelOnly` — «Подбор инцидентов»: правила считаются на всей выгрузке канала, период и фильтры на него не действуют */
@@ -494,8 +504,12 @@ export function renderHeader(host, context) {
   /* После сброса кнопки нет: фокус — на первый фильтр, а не в начало страницы */
   if (focusedReset) head.querySelector('.filters:not(.filters--period) .filters__control')?.focus();
   else if (focusedCashback) head.querySelector('[data-action="cashback"]')?.focus();
-  /* Переход переключателем ролей — фокус на ссылке новой роли; «Показать НИБ» с пояснением исчезает — фокус на выбранный канал */
-  else if (focusedRole) (metaHost ?? head).querySelector(`[data-action="${focusedRole}"]`)?.focus();
+  /* Ссылки открытой роли в переключателе нет — фокус на первый портрет */
+  else if (focusedRole) {
+    const roleHost = metaHost ?? head;
+    (roleHost.querySelector(`[data-action="${focusedRole}"]`) ?? roleHost.querySelector('.role-switch__item'))?.focus();
+  }
+  /* «Показать НИБ» с пояснением исчезает — фокус на выбранный канал */
   else if (focusedNotice) head.querySelector('.segmented [aria-checked="true"], .segmented [aria-selected="true"], .segmented .is-active')?.focus();
   else if (focusedDimension) {
     [...head.querySelectorAll('.filters__control')].find((control) => control.dataset.dimension === focusedDimension)?.focus();
