@@ -93,9 +93,9 @@ const BLOCKS = [
   { id: 'digest-segment-1', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(0), page: 'digest' },
   { id: 'digest-segment-2', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(1), page: 'digest' },
   { id: 'digest-segment-3', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(2), page: 'digest' },
-  { id: 'digest-dko', title: 'ДКО: антидрайверы', host: 'digest-dko', modifier: 'card--digest-dko', render: renderDigestDko, page: 'digest' },
+  { id: 'digest-dko', title: 'Категории негатива: антидрайверы', host: 'digest-dko', modifier: 'card--digest-dko', render: renderDigestDko, page: 'digest' },
   { id: 'digest-triggers', title: 'Триггеры: драйверы и антидрайверы', host: 'digest-side', modifier: 'card--digest-triggers', render: renderDigestTriggers, page: 'digest' },
-  { id: 'digest-stability', title: 'ДКО: стабильность', host: 'digest-side', modifier: 'card--digest-stability', render: renderDigestStability, page: 'digest' },
+  { id: 'digest-stability', title: 'Категории негатива: стабильность', host: 'digest-side', modifier: 'card--digest-stability', render: renderDigestStability, page: 'digest' },
   { id: 'digest-os', title: 'iOS / Android', host: 'digest-dko', modifier: 'card--digest-os', render: renderDigestPlatforms, page: 'digest' },
   { id: 'roles', title: 'VOC ролей', host: 'roles', modifier: 'card--roles card--page-head card--bare', render: renderRoles, page: 'roles' },
   /* J-197: плитка на роль, сетка 2×2 — по слоту на каждую из ROLE_SLOTS ролей */
@@ -238,7 +238,7 @@ function groupFromSlot(spec) {
 }
 
 
-const HOST_IDS = ['header', 'page-meta', 'metrics', 'main', 'rail-main', 'drivers', 'problems', 'analyst-top', 'full',
+const HOST_IDS = ['page-title', 'header', 'page-meta', 'metrics', 'main', 'rail-main', 'drivers', 'problems', 'analyst-top', 'full',
   'digest-top', 'digest-segments', 'digest-dko', 'digest-side', 'roles', 'role-tiles', 'incidents', 'rollout', 'features'];
 
 function pageHosts() {
@@ -286,6 +286,10 @@ function showEmptyApp(hosts, cards, manifest) {
 /* Шапка тоже строится из данных, поэтому при их отсутствии несёт только диагностику */
 function showLoadError(hosts, cards, error) {
   hosts.header.replaceChildren(statusPanel('shell-head__notice', { title: 'Данные не загрузились — дашборд показан без шапки' }));
+  /* Шапка могла успеть нарисоваться до ошибки: без неё заголовок и база дельт вводили бы в заблуждение */
+  hosts['page-title'].replaceChildren();
+  hosts['page-meta'].replaceChildren();
+  hosts['page-meta'].hidden = true;
   cards.setAll(ERROR, error.message);
 }
 
@@ -407,15 +411,17 @@ function renderPageHeader(env, context) {
   const { state, setState, period, dimensions } = context;
   const onChannelChange = (channel) => setState({ ...state, channel, days: [], detailEvent: null, driver: null });
   renderHeader(hosts.header, {
-    /* J-?: строка заголовка страницы — вне закреплённой шапки, прокручивается со страницей */
+    /* Заголовок страницы — строкой над закреплёнными фильтрами, база дельт — под ними; обе прокручиваются со страницей */
+    titleHost: hosts['page-title'],
     metaHost: hosts['page-meta'],
     /* J-168: на странице ролей фильтры и база дельт не действуют — в шапке канал, период, сегмент, ОС и «С кэшбеком» */
     slim: state.page === 'roles',
     channelOnly: state.page === 'incidents' || state.page === 'features',
     pageChannel: pageChannel(state.page, channels),
     periodOnly: state.page === ROLE_FOCUS_PAGE,
-    /* Заголовок страницы — имя пункта меню; на экране — у вида главной, у остальных его называет первая карточка */
-    pageTitle: { text: pageTitleOf(state.page), visible: viewOf(state.page) === DEFAULT_PAGE, statusNode: pageStatus(state.page) === BETA ? statusTag(BETA) : null,
+    /* Заголовок страницы — имя пункта меню на каждой странице; метка статуса страницы вне вида главной — у её первой карточки */
+    homeView: viewOf(state.page) === DEFAULT_PAGE,
+    pageTitle: { text: pageTitleOf(state.page), statusNode: viewOf(state.page) === DEFAULT_PAGE && pageStatus(state.page) === BETA ? statusTag(BETA) : null,
       marker: ROLE_PAGES[state.page] ? roleAvatar(ROLE_PAGES[state.page], 'shell-head__avatar') : null,
       aside: ROLE_PAGES[state.page] ? roleSwitch(state.page, (page) => openPage(state, setState, page)) : null,
       notice: externalRoleNotice(state, channels, onChannelChange) },
