@@ -1,10 +1,10 @@
-import { EMPTY, ERROR, LOADING, actionNode } from '../shell/block.js';
+import { EMPTY, ERROR, LOADING } from '../shell/block.js';
 import { delta } from '../components/delta.js';
 import { driverChip } from '../components/driver-chip.js';
 import { selectionChip } from '../components/focus-chip.js';
 import { icon } from '../ui/icons.js';
-import { element, withFullLabel } from '../ui/dom.js';
-import { formatBucket, formatCount, formatDate, formatImpact, formatInterval, formatNumber, formatShare, plural, quoted } from '../core/format.js';
+import { element, overflowTitle, withFullLabel } from '../ui/dom.js';
+import { formatBucket, formatCount, formatDate, formatImpact, formatInterval, formatMonth, formatNumber, formatShare, plural, quoted } from '../core/format.js';
 import { metricSegments } from '../core/dimensions.js';
 import { driverRows, normalizeDriver } from '../state/driver-pick.js';
 import { roundImpact, roundShare } from '../core/round.js';
@@ -20,7 +20,7 @@ import { hScroll, rememberScroll } from '../components/h-scroll.js';
 import { emptyValue } from '../components/empty-value.js';
 import { tag } from '../components/tag.js';
 import { heatCell } from '../components/heat-cell.js';
-import { SCALE_OPTIONS, buildTimeSeries } from '../core/timeseries.js';
+import { SCALE_OPTIONS, buildTimeSeries, spansYears } from '../core/timeseries.js';
 import { scaleTabs } from '../components/scale-tabs.js';
 import { equalDaysPeriod } from '../core/period.js';
 import { earliestDate } from '../core/dates.js';
@@ -85,6 +85,7 @@ export const isSideBySide = (context) => {
   return page === DEFAULT_PAGE || Object.hasOwn(ROLE_PAGES, page ?? '');
 };
 const SPOTLIGHT_ID = 'verbatim-problem-spotlight';
+const REVIEWS_FILTER = 'problem-reviews-filter';
 const viewStates = new WeakMap();
 
 function viewState(block, context) {
@@ -92,9 +93,11 @@ function viewState(block, context) {
     normalizeDriver(context.state.driver), selectedCut]);
   let state = viewStates.get(block);
   if (state?.key !== key) {
-    /* Открытая таблица отзывов переживает смену периода: та же проблема, её поиск и фильтры */
-    const kept = state && block.isExpanded?.() ? { selected: state.selected, reviews: state.reviews } : null;
-    state = { key, shown: PROBLEM_PAGE, side: null, selected: null, feedShown: FEED_PAGE, tilePick: null, groupPick: null, reviews: null, ...kept };
+    /* Вид «Отзывы» переживает смену периода и фильтров: тот же вид, его поиск, фильтры колонок и чипы выбора */
+    const { view = 'summary', reviews = tableView(REVIEWS_FILTER) } = state ?? {};
+    const kept = view === 'reviews' ? { selected: state.selected, problem: state.problem, groupPick: state.groupPick, tilePick: state.tilePick } : null;
+    state = { key, view, reviews, shown: PROBLEM_PAGE, side: null, selected: null, feedShown: FEED_PAGE, tilePick: null, groupPick: null, problem: null,
+      restoreTable: null, returnTop: null, ...kept };
     viewStates.set(block, state);
   }
   return state;
@@ -117,7 +120,7 @@ const GROUPINGS = {
     unit: 'проблемы' },
   domainType: { groupHead: 'Функ. область', groupTitle: 'Функциональная область', nameHead: 'Тип проблемы', none: NO_DOMAIN, all: 'Все функ. области',
     unit: 'типы проблем' },
-  categoryPair: { groupHead: 'Группа негатива', groupTitle: 'Группа категорий основного негатива', nameHead: 'Категория', nameTitle: 'Категория основного негатива', none: NO_CATEGORY_GROUP,
+  categoryPair: { groupHead: 'Группа негатива', groupTitle: 'Группа категорий основного негатива', nameHead: 'Категория', none: NO_CATEGORY_GROUP,
     all: 'Все группы', unit: 'категории' },
 };
 const grouping = () => GROUPINGS[selectedCut];
@@ -154,27 +157,54 @@ export function keepPagePosition(anchor, action) {
 
 const rerenderInPlace = (block, context) => keepPagePosition(block.element, () => renderVerbatimCards(block, context));
 
-/*
-  Таблица отзывов проблемы во весь экран — механизм развёрнутой карточки (D-32), как у «Динамики VOC»: слой поверх страницы, Escape
-  сворачивает. Свёрнутая карточка возвращается к выбранной строке; фокус — на кнопке «Развернуть»
-*/
-function reviewsAction(block, context) {
-  const expanded = block.isExpanded();
-  const setExpanded = (value) => {
-    block.setExpanded(value, () => setExpanded(false));
-    renderVerbatimCards(block, context);
-    const button = block.element.querySelector('[data-action="reviews-expand"]');
-    button?.focus?.({ preventScroll: true });
-    if (!value) button?.scrollIntoView?.({ block: 'nearest' });
-  };
-  /* Escape сворачивает с контекстом последней отрисовки, а не той, в которой карточку развернули */
-  if (expanded) block.setExpanded(true, () => setExpanded(false));
-  return {
-    id: 'reviews-expand',
-    label: expanded ? 'Свернуть таблицу отзывов' : 'Открыть таблицу отзывов',
-    icon: expanded ? 'collapse' : 'expand',
-    onClick: () => setExpanded(!expanded),
-  };
+/* После кадра `keepPagePosition`: его выравнивание иначе отменило бы прокрутку */
+function afterFrame(block, action) {
+  const view = block.element.ownerDocument?.defaultView;
+  if (view?.requestAnimationFrame) view.requestAnimationFrame(() => action(view));
+}
+
+const headerHeight = (view) => parseFloat(view.getComputedStyle?.(view.document.documentElement).scrollPaddingTop) || 0;
+
+/* Сводка (проблемы или категории со счётом) и исходные отзывы — два вида одних данных на одном месте карточки, без слоя */
+const VIEWS = [
+  { value: 'summary', label: 'Сводка' },
+  { value: 'reviews', label: 'Отзывы' },
+];
+const VIEW_LABEL = 'Вид «Топ проблем»';
+
+function showView(block, context, state, view) {
+  const returnTop = view === 'summary' ? state.returnTop : null;
+  if (view === 'reviews') state.restoreTable = rememberScroll(block.element, '.problem-table-scroll');
+  /* Поиск и фильтры отзывов одной проблемы на все отзывы не переходят */
+  const leaveProblem = view === 'summary' && state.problem !== null ? { problem: null, reviews: tableView(REVIEWS_FILTER) } : {};
+  Object.assign(state, { view, returnTop: null, ...leaveProblem });
+  rerenderInPlace(block, context);
+  if (returnTop === null) return;
+  afterFrame(block, (page) => {
+    page.scrollBy(0, block.element.getBoundingClientRect().top - returnTop);
+    /* Переключатель остался выше экрана — фокус на кнопке, с которой ушли */
+    block.element.querySelector('.problem-spotlight__reviews')?.focus({ preventScroll: true });
+  });
+}
+
+function viewTabs(block, context, state) {
+  return segmented({ label: VIEW_LABEL, className: 'problem-views', options: VIEWS, selected: state.view, onSelect: (view) => showView(block, context, state, view) });
+}
+
+const focusViewTab = (block) => [...block.element.querySelectorAll('.segmented')].find((group) => group.getAttribute('aria-label') === VIEW_LABEL)
+  ?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+
+/* Из карточки проблемы — вид «Отзывы» только с её отзывами; начало карточки под шапкой страницы — доезжаем до него, «Сводка» вернёт назад */
+function openProblemReviews(block, context, state, item) {
+  const top = block.element.getBoundingClientRect?.().top ?? 0;
+  Object.assign(state, { problem: item.key, selected: item.key, reviews: tableView(REVIEWS_FILTER) });
+  showView(block, context, state, 'reviews');
+  focusViewTab(block);
+  afterFrame(block, (page) => {
+    if (block.element.getBoundingClientRect().top >= headerHeight(page)) return;
+    state.returnTop = top;
+    block.element.scrollIntoView({ block: 'start' });
+  });
 }
 
 function cutTabs(block, context) {
@@ -364,7 +394,7 @@ export function shortBucket({ from, to }) {
   if (from.slice(0, 7) === to.slice(0, 7)) return from === to ? dayMonth(from) : `${from.slice(8, 10)}–${dayMonth(to)}`;
   return `${dayMonth(from)}–${dayMonth(to)}`;
 }
-const headCaption = (bucket) => (selectedScale === 'month' ? formatBucket(bucket.from, 'month') : shortBucket(bucket));
+const headCaption = (bucket, buckets) => (selectedScale === 'month' ? formatMonth(bucket.from, spansYears(buckets)) : shortBucket(bucket));
 /* J-142: значение шага по выбранной динамике; урон — доля негатива шага × разрыв VOC шага */
 export function stepValue(bucket, positive, gap, metric = selectedDynamics) {
   if (metric === 'count') return bucket.count || null;
@@ -517,9 +547,7 @@ const NO_PATTERN = new Set(['few', 'none']);
 function textCell(text, className = 'problem-table__text') {
   if (text === null) return valueCell(null, className);
   const cell = element('td', className);
-  const value = element('span', null, text);
-  value.title = text;
-  cell.append(value);
+  cell.append(overflowTitle(element('span', null, text)));
   return cell;
 }
 
@@ -569,8 +597,7 @@ function problemRow(item, { columns, selected, onSelect, base, groupPick, onGrou
   const was = !Number.isFinite(item.previousCount) ? '' : absent ? ', в прошлом периоде не было' : `, было ${formatCount(item.previousCount)}`;
   button.setAttribute('aria-label', `${item.group ? `${item.group}: ` : ''}${nameOf(item)}. ${complaints(item.count)} за период${was}, ${formatShare(item.currentShare)}${absent ? '' : `, ${trend.label}`}${shareText}. ${comments(item.feed.length)}. Показать комментарии`);
   /* Название длиннее двух строк обрезается многоточием (на внутреннем span: у button clamp работает не везде) — целиком в подсказке */
-  const label = element('span', 'problem-table__name-text', nameOf(item));
-  label.title = nameOf(item);
+  const label = overflowTitle(element('span', 'problem-table__name-text', nameOf(item)));
   button.append(label);
   head.append(button);
 
@@ -619,7 +646,7 @@ function problemRow(item, { columns, selected, onSelect, base, groupPick, onGrou
   if (pattern) {
     const lines = element('span', 'problem-table__peak-lines');
     for (const line of item.peak.lines ?? [item.peak.label]) lines.append(element('span', null, line));
-    if (item.peak.title) lines.title = `${item.peak.label}. ${item.peak.title}`;
+    if (item.peak.title) lines.title = item.peak.title;
     peak.append(lines);
   } else peak.title = item.peak.kind === 'few' ? `Меньше ${complaints(PEAK_RULE.minComplaints)} — закономерность не ищется` : 'Закономерности нет';
   if (columns.analyst) row.append(peak);
@@ -749,7 +776,7 @@ function tableHead(context, columns) {
     if (title) cell.title = title;
     return cell;
   };
-  const { groupHead, groupTitle, nameHead, nameTitle } = grouping();
+  const { groupHead, groupTitle, nameHead } = grouping();
   /* J-521: сортировка — кнопкой в шапке колонки, у активной — треугольник направления и aria-sort */
   const sortable = (text, key, name, title) => {
     const cell = th(null, title);
@@ -783,17 +810,17 @@ function tableHead(context, columns) {
   head.append(parts);
   /* Шапки названия и группы — с источником классификации: разметка или категория из выгрузки */
   const hint = selectedCut === 'categoryPair' ? CLASSIFICATION_HINTS.dko : CLASSIFICATION_HINTS.labeling;
-  const nameCell = sortable(nameHead, 'value', `${nameHead} ${valueSortBasis(columns.analyst)}`, `${nameTitle ?? nameHead}. ${hint}`);
+  const nameCell = sortable(nameHead, 'value', `${nameHead} ${valueSortBasis(columns.analyst)}`, hint);
   nameCell.append(columns.resizer);
   /* Шапка группы — по левому краю, над значениями: значения группы стоят у названий */
   const groupCell = sortable(groupHead, 'group', `${groupHead} по частотности`, `${groupTitle}. ${hint}`);
   groupCell.classList.add('problem-table__group-head');
   row.append(nameCell, groupCell);
   /* J-139: «было» — за какой период. J-195: период — в подсказке шапки и «было», а не второй строкой шапки */
-  const was = columns.previousPeriod ? `было — за ${formatInterval(columns.previousPeriod)}` : null;
+  const was = columns.previousPeriod ? `Было — за ${formatInterval(columns.previousPeriod)}` : null;
   /* J-348: при выбранном накале или тоне числитель — жалобы выбора, база — весь срез: так и названо в подсказках шапки */
   const zoneBase = columns.tilePick ? `. ${PICK_BASE}` : '';
-  row.append(th('Жалоб', `Жалоб за период${was ? `; ${was}` : ''}${zoneBase ? `. Только жалобы: ${pickName(columns.tilePick)}` : ''}`),
+  row.append(th('Жалоб', [was, columns.tilePick && `Только жалобы: ${pickName(columns.tilePick)}`].filter(Boolean).join('. ')),
     th('Доля', `Доля жалоб — от кейсов с обратной связью, где проблема выявлена: без недозвонов, «без категории» и «Невозможно выделить проблему». Треугольник — изменение доли к прошлому периоду${zoneBase}`));
   const coverage = columns.coverage === null ? '' : `. Размечено ${formatNegative(columns.coverage)} оценок 1–4`;
   if (columns.analyst) {
@@ -811,7 +838,7 @@ function tableHead(context, columns) {
   peakHead.classList.add('problem-table__peak-head');
   if (columns.analyst) row.append(peakHead);
   columns.buckets.forEach((bucket, index) => {
-    const cell = th(headCaption(bucket), `${DYNAMICS[columns.metric].of} за ${bucketCaption(bucket)}`);
+    const cell = th(headCaption(bucket, columns.buckets), `${DYNAMICS[columns.metric].of} за ${bucketCaption(bucket)}`);
     /* Шапка шага — той же ширины, что колонка пилюль, подпись по центру в строку */
     cell.classList.add('problem-table__step');
     if (index === 0) cell.classList.add('problem-table__step--first');
@@ -925,7 +952,7 @@ function spotlightTrend(item, columns) {
   const titles = item.buckets.map((bucket, index) => stepTitle(columns.buckets[index], bucket, values[index], columns.metric));
   const chart = columnBars(values, { tone: trendTone(item.positive, columns.metric),
     label: (value, index) => (value === null || !valued.has(index) ? null : stepText(value, columns.metric)),
-    axis: columns.buckets.map((bucket, index) => (labelled(index) ? headCaption(bucket) : '')), title: (index) => titles[index] });
+    axis: columns.buckets.map((bucket, index) => (labelled(index) ? headCaption(bucket, columns.buckets) : '')), title: (index) => titles[index] });
   chart.setAttribute('aria-hidden', 'true');
   wrap.append(element('figcaption', 'problem-spotlight__caption', caption), chart, element('p', 'visually-hidden', titles.join('; ')));
   return wrap;
@@ -950,9 +977,18 @@ function spotlightTitle(item) {
   return title;
 }
 
-function spotlightSummary(item, { columns, base }) {
+function reviewsButton(item, onReviews) {
+  const button = element('button', 'problem-spotlight__reviews', 'Открыть отзывы');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Открыть отзывы: ${nameOf(item)}`);
+  button.addEventListener('click', () => onReviews(item));
+  return button;
+}
+
+function spotlightSummary(item, { columns, base, onReviews }) {
   const summary = element('div', 'problem-spotlight__summary');
-  summary.append(...[spotlightTitle(item), spotlightFigures(item, columns, base), spotlightTrend(item, columns)].filter(Boolean));
+  summary.append(...[spotlightTitle(item), spotlightFigures(item, columns, base), spotlightTrend(item, columns),
+    reviewsButton(item, onReviews)].filter(Boolean));
   return summary;
 }
 
@@ -968,7 +1004,7 @@ const noQuotes = (className) => statusPanel(className, { title: 'Коммент�
 /* Страница роли: справа от таблицы — сводка выбранной проблемы и под ней её цитаты */
 function spotlightSide(item, options, context) {
   const panel = spotlightSection(item, 'problem-spotlight problem-spotlight--side');
-  panel.append(...expandButton(options), spotlightSummary(item, options), quoteColumn(item, context));
+  panel.append(spotlightSummary(item, options), quoteColumn(item, context));
   return panel;
 }
 
@@ -1002,11 +1038,9 @@ export function quoteColumn(item, context) {
   return list;
 }
 
-const expandButton = ({ expand }) => (expand ? [actionNode(expand)] : []);
-
-function spotlightPanel(item, state, context, { columns, base, expand }) {
+function spotlightPanel(item, state, context, options) {
   const panel = spotlightSection(item, 'problem-spotlight');
-  const summary = spotlightSummary(item, { columns, base });
+  const summary = spotlightSummary(item, options);
   const quotes = element('div', 'problem-spotlight__quotes');
   quotes.setAttribute('aria-label', `Комментарии: ${nameOf(item)}`);
   quotes.setAttribute('role', 'group');
@@ -1038,22 +1072,43 @@ function spotlightPanel(item, state, context, { columns, base, expand }) {
   };
   paint();
   quotes.append(list, actions);
-  panel.append(...expandButton({ expand }), summary, quotes);
+  panel.append(summary, quotes);
   return panel;
 }
 
-/* Слой «Таблица отзывов»: та же таблица, что «Прямая речь» у аналитика, — строки выбранной проблемы; вид живёт, пока выбрана она */
-function reviewsTable(item, state, context, expand) {
-  if (state.reviews?.key !== item.key) state.reviews = { key: item.key, view: tableView('problem-reviews-filter') };
-  const rows = buildVerbatimRows(item.rows, context.verbatim.data, context.reference);
-  const { content, search, download } = detailTable(rows, context, state.reviews.view, {
-    name: 'Отзывы по проблеме', parameters: [['Проблема', nameOf(item)], ...(item.group ? [['Группа', item.group]] : [])],
+const withoutRepeats = (rows) => [...new Set(rows)];
+
+/* Вид «Отзывы» — строки того же среза, что сводка: выбор плитки, группы и проблемы сужает оба вида и виден чипами */
+function reviewRows(state, { cards, current }) {
+  if (state.problem !== null) return cards.find(({ key }) => key === state.problem).rows;
+  if (state.groupPick !== null) return withoutRepeats(filterByGroup([...cards, ...cards.withoutQuotes], state.groupPick).flatMap((card) => card.rows));
+  return state.tilePick === null ? current : current.filter(pickMatch(state.tilePick));
+}
+
+function reviewsView(context, state, { cards, current, driver, chips }) {
+  const problem = cards.find(({ key }) => key === state.problem);
+  const rows = buildVerbatimRows(reviewRows(state, { cards, current }), context.verbatim.data, context.reference);
+  const toolbar = element('div', 'problem-toolbar');
+  const content = element('div', 'problem-reviews');
+  if (!rows.length) {
+    toolbar.append(...chips);
+    content.append(toolbar, unavailable('Нет отзывов с текстом', 'В выбранном срезе нет комментариев и экспертизы.'));
+    return { content, actions: [] };
+  }
+  const { nameHead, groupHead } = grouping();
+  const { content: table, search, download } = detailTable(rows, context, state.reviews, {
+    name: problem ? 'Отзывы по проблеме' : 'Отзывы',
+    parameters: [
+      ...(problem ? [[nameHead, nameOf(problem)]] : []),
+      ...(problem?.group || state.groupPick !== null ? [[groupHead, problem?.group ?? state.groupPick]] : []),
+      ...(state.tilePick ? [['Только отзывы', pickName(state.tilePick)]] : []),
+      ...driverParameter(context, driver),
+    ],
   });
-  const panel = spotlightSection(item, 'problem-reviews');
-  const head = element('div', 'problem-reviews__head');
-  head.append(spotlightTitle(item), search, actionNode(download), actionNode(expand));
-  panel.append(head, content);
-  return panel;
+  search.classList.add('problem-search');
+  toolbar.append(search, ...chips, element('p', 'problem-toolbar__hint', 'Фильтры и сортировка — в заголовках колонок'));
+  content.append(toolbar, table);
+  return { content, actions: [download] };
 }
 
 const SKELETON_ENTRY = { comment: '\u00a0', date: '2026-01-01', rating: 3, segment: '\u00a0', products: [], triggers: [] };
@@ -1275,6 +1330,17 @@ function waitingForTexts(block, context, head) {
   return false;
 }
 
+/* Чипы вида «Отзывы»: плитки и выбранной строки сводки там нет, поэтому сужение называет чип */
+function problemChip(item, onClear) {
+  const { nameHead } = grouping();
+  return selectionChip({ caption: nameHead, value: nameOf(item), action: 'problem-clear', label: `Показать все отзывы, снять выбор: ${nameOf(item)}`,
+    title: `Только отзывы: ${nameOf(item)}`, onClear });
+}
+
+function pickChip(pick, onClear) {
+  return selectionChip({ caption: 'Только', value: pickName(pick), action: 'pick-clear', label: `Снять выбор: ${pickName(pick)}`, onClear });
+}
+
 /* Чип фильтра по группе в шапке карточки: что сужает таблицу и цитаты; клик снимает (по образцу чипа антидрайвера) */
 function groupChip(group, onClear) {
   const { groupHead, groupTitle } = grouping();
@@ -1342,7 +1408,7 @@ function emptyProblemRow(table) {
 }
 
 /* Выбор проблемы меняет только карточку выбранной проблемы: таблица и фокус остаются */
-function problemTable(context, state, { cards, ordered, columns, base, onGroup, split, expand }) {
+function problemTable(context, state, { cards, ordered, columns, base, onGroup, split, onReviews }) {
   const items = () => ordered().filter((item) => matchesProblemQuery(item, problemQuery));
   const visible = () => items().slice(0, state.shown);
   /* Выбор остаётся видимым: иначе — первое показанное значение */
@@ -1370,8 +1436,8 @@ function problemTable(context, state, { cards, ordered, columns, base, onGroup, 
   const feedSlot = element('div', 'problem-view__spotlight');
   const showFeed = () => {
     const item = cards.find(({ key }) => key === state.selected);
-    if (!split) return feedSlot.replaceChildren(...(item ? [spotlightPanel(item, state, context, { columns, base, expand })] : []));
-    feedSlot.replaceChildren(...(item ? [spotlightSide(item, { columns, base, expand }, context)] : []));
+    if (!split) return feedSlot.replaceChildren(...(item ? [spotlightPanel(item, state, context, { columns, base, onReviews })] : []));
+    feedSlot.replaceChildren(...(item ? [spotlightSide(item, { columns, base, onReviews }, context)] : []));
   };
   const buttonOf = (key) => [...body.querySelectorAll('.problem-table__name')].find((node) => node.dataset.problemKey === key);
   /*
@@ -1398,8 +1464,7 @@ function problemTable(context, state, { cards, ordered, columns, base, onGroup, 
     const panel = feedSlot.firstElementChild;
     const view = panel?.ownerDocument?.defaultView;
     const reveal = () => {
-      const header = parseFloat(view.getComputedStyle?.(panel.ownerDocument.documentElement).scrollPaddingTop) || 0;
-      if (panel.isConnected && panel.getBoundingClientRect().bottom < header + panel.offsetHeight / 2) panel.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      if (panel.isConnected && panel.getBoundingClientRect().bottom < headerHeight(view) + panel.offsetHeight / 2) panel.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
     };
     /* После кадра keepPagePosition: его выравнивание иначе оборвало бы плавную прокрутку */
     if (panel?.getBoundingClientRect && view?.requestAnimationFrame) view.requestAnimationFrame(reveal);
@@ -1481,6 +1546,9 @@ function restoreTableScroll(restoreScroll) {
 const valueSortBasis = (analyst) => (selectedCut === 'categoryPair' && analyst ? 'по урону' : 'по частотности');
 const SORT_COLUMNS = { value: (analyst) => `${grouping().nameHead} ${valueSortBasis(analyst)}`, group: () => grouping().groupHead, heat: () => 'Накал' };
 const SORT_DIRECTIONS = { asc: 'по возрастанию', desc: 'по убыванию' };
+const driverParameter = (context, driver) => (driver
+  ? [['Выбор в ключевых срезах', driver.cut === 'app_version' ? driver.key : context.label(driver.cut, driver.key)]] : []);
+
 export function problemExport(context, { rows, columns, base, groupPick = null, tilePick = null, driver = null }) {
   const { nameHead, groupHead } = grouping();
   const { metric, analyst } = columns;
@@ -1514,7 +1582,7 @@ export function problemExport(context, { rows, columns, base, groupPick = null, 
     ...(groupPick === null ? [] : [[groupHead, groupPick]]),
     ...(query ? [['Поиск', query]] : []),
     ...(tilePick ? [['Только жалобы', pickName(tilePick)]] : []),
-    ...(driver ? [['Выбор в ключевых срезах', driver.cut === 'app_version' ? driver.key : context.label(driver.cut, driver.key)]] : []),
+    ...driverParameter(context, driver),
   ];
   return { header, rows: body, extra };
 }
@@ -1536,6 +1604,7 @@ export function renderVerbatimCards(block, context) {
     state.selected = null;
     state.feedShown = FEED_PAGE;
     rerenderInPlace(block, context);
+    if (state.view === 'reviews') return focusViewTab(block);
     const kept = [...block.element.querySelectorAll('.problem-table__group-button')].find((node) => node.dataset.group === group);
     (kept ?? block.element.querySelector('.problem-table__name'))?.focus?.({ preventScroll: true });
   };
@@ -1563,20 +1632,29 @@ export function renderVerbatimCards(block, context) {
   /* Чип группы — только когда фильтр проверен по текущему срезу (ниже): до этого выбор мог остаться от другого среза */
   let shownGroup = null;
   const groupFilterChip = () => (shownGroup === null ? null : groupChip(shownGroup, () => pickGroup(shownGroup)));
-  const controls = () => [driverChip(context), groupFilterChip(), cutTabs(block, context), metricTabs(), stepTabs(context)].filter(Boolean);
-  /* J-?: свой период и шаг «Топ проблем» — в шапке карточки, а не в строке группы */
+  /* Выбор чипа снят — фокус на переключатель вида: чипа больше нет */
+  const clearing = (change) => () => {
+    Object.assign(state, change);
+    rerenderInPlace(block, context);
+    focusViewTab(block);
+  };
+  /* Переключатель вида — последним в шапке, перед «Скачать»; чипы одного вида — в строке поиска, иначе длинный сдвинул бы переключатель */
+  const controls = () => [driverChip(context), groupFilterChip(), viewTabs(block, context, state)].filter(Boolean);
+  /* J-?: свой период «Топ проблем» — в шапке карточки, а не в строке группы */
   const period = context.setStep && context.periodControl ? { ...context.period, picker: context.periodControl } : null;
   const head = (extra = {}) => block.setHead({ ...(period ? { period } : {}), controls: controls(), ...extra });
-  /* Без выбранной проблемы кнопки «Свернуть таблицу отзывов» нет — слой не остаётся развёрнутым */
-  const leaveReviewsView = () => block.isExpanded() && block.setExpanded(false);
+  /* Поиск, разрез, динамика и шаг — одной строкой под заголовком: всё это настраивает сводку, в виде «Отзывы» строки нет целиком */
+  const toolbarWith = (search) => {
+    const toolbar = element('div', 'problem-toolbar');
+    toolbar.append(...[search, cutTabs(block, context), metricTabs(), stepTabs(context)].filter(Boolean));
+    return toolbar;
+  };
   if (outside) {
-    leaveReviewsView();
     head();
     block.setContent(unavailable('Выбранная ячейка ключевых срезов — вне периода «Топ проблем»', 'Выберите период карточки, который её включает, или снимите выбор в шапке блока.'));
     return;
   }
   if (current.length === 0) {
-    leaveReviewsView();
     head();
     if (driver) block.setContent(unavailable('Нет оценок с выбранной строкой ключевых срезов', 'Снимите выбор в шапке блока или выберите другую строку.'));
     else block.setState(EMPTY);
@@ -1598,26 +1676,35 @@ export function renderVerbatimCards(block, context) {
   /* Выбор плитки (накал или тон), которого нет в новом срезе, снимается */
   const tilePick = state.tilePick;
   if (!context.analyst || (tilePick && !cardRows.some(pickMatch(tilePick)))) state.tilePick = null;
-  const strip = context.analyst ? summaryTiles(block, context, state, { complaintRows, cardRows, current }) : null;
+  const strip = context.analyst && state.view === 'summary' ? summaryTiles(block, context, state, { complaintRows, cardRows, current }) : null;
   /* Выбор сужает жалобы строк и цитаты; базы доли, урона и накала — от всего среза (only в buildProblemCards) */
   const chosen = state.tilePick;
   const cards = chosen === null ? allCards : build(pickMatch(chosen));
   /* Группа, которой нет в новом срезе или выборе плитки, снимается: иначе таблица осталась бы пустой без видимой причины */
   if (state.groupPick !== null && !cards.some((card) => card.group === state.groupPick)) state.groupPick = null;
   shownGroup = state.groupPick;
+  if (state.view === 'reviews') {
+    const reviewed = cards.find(({ key }) => key === state.problem);
+    if (!reviewed) state.problem = null;
+    const chips = [
+      ...(state.tilePick ? [pickChip(state.tilePick, clearing({ tilePick: null }))] : []),
+      ...(reviewed ? [problemChip(reviewed, clearing({ problem: null }))] : []),
+    ];
+    const { content, actions } = reviewsView(context, state, { cards, current, driver, chips });
+    head({ actions });
+    block.setContent(content);
+    return;
+  }
   /* Табы остаются и у пустого разреза: иначе из него не вернуться; полоса зон — тоже, иначе выбор зоны не снять */
   if (!cards.length) {
-    leaveReviewsView();
     head();
     const marked = CUT_OPTIONS.find(({ value }) => value === selectedCut).empty;
     const empty = state.tilePick === null
       ? unavailable('Нет размеченной прямой речи', `Для выбранного среза нет комментариев ${marked}.`)
       : unavailable('В выбранном накале или тоне нет размеченных жалоб', 'Нажмите выбранное ещё раз, чтобы снять выбор.');
-    if (strip) {
-      const wrap = element('div', 'verbatim-problems__list');
-      wrap.append(strip, empty);
-      block.setContent(wrap);
-    } else block.setContent(empty);
+    const wrap = element('div', 'verbatim-problems__list');
+    wrap.append(toolbarWith(null), ...(strip ? [strip] : []), empty);
+    block.setContent(wrap);
     return;
   }
 
@@ -1631,44 +1718,26 @@ export function renderVerbatimCards(block, context) {
     rerenderInPlace(block, context);
     block.element.querySelector('.problem-table [aria-sort] .sort-button')?.focus({ preventScroll: true });
   };
-  const reviewsView = block.isExpanded();
-  const opened = state.selected;
   const split = isSideBySide(context);
-  const expand = reviewsAction(block, context);
-  const { scroll, buttons, feedSlot, refilter } = problemTable(context, state, { cards, ordered, columns, base, onGroup: pickGroup, split, expand });
-  const reviewed = reviewsView ? cards.find(({ key }) => key === opened) : null;
-  if (reviewsView && !reviewed) {
-    leaveReviewsView();
-    renderVerbatimCards(block, context);
-    return;
-  }
-  /*
-    J-136: разрез и динамика — в строке поиска, а не в шапке блока; сортировка — в шапке таблицы. Карточка выбранной проблемы с
-    цитатами — над таблицей, под плитками: выбор строки меняет только её
-  */
-  const toolbar = element('div', 'problem-toolbar');
-  toolbar.append(...[problemSearch(refilter), cutTabs(block, context), metricTabs()].filter(Boolean));
+  const { scroll, buttons, feedSlot, refilter } = problemTable(context, state, { cards, ordered, columns, base, onGroup: pickGroup, split,
+    onReviews: (item) => openProblemReviews(block, context, state, item) });
+  /* J-136: карточка выбранной проблемы с цитатами — над таблицей, под плитками: выбор строки меняет только её; сортировка — в шапке таблицы */
+  const toolbar = toolbarWith(problemSearch(refilter));
   const column = element('div', 'verbatim-problems__list');
   const tableParts = [scroll, ...(columns.os ? [versionLegend()] : []), buttons];
   /* На страницах ролей и «Для продакта» — таблица слева, справа сводка с динамикой и цитаты под ней; у аналитика — карточка над таблицей */
-  /* За первой порцией строк таблица проблем сменила бы выбор, слой остаётся на своей проблеме */
-  if (reviewed) {
-    state.selected = opened;
-    column.append(reviewsTable(reviewed, state, context, expand));
-  }
-  else if (split) column.append(toolbar, splitLayout(tableParts, feedSlot));
+  if (split) column.append(toolbar, splitLayout(tableParts, feedSlot));
   else column.append(toolbar, ...(strip ? [strip] : []), feedSlot, ...tableParts);
   const content = element('div', 'problem-view');
   content.append(column);
   /* J-147: метки «Сделано с AI» у «Топ проблем» пока нет — по просьбе заказчика */
-  /* J-?: свои период и шаг «Топ проблем» — в шапке карточки, рядом с названием: управляют всей карточкой */
   /* Поиск меняется без перерисовки шапки — строки книги собираются в момент нажатия */
   const download = downloadAction(() => exportFileName('Топ проблем', context), () => problemSheets(context, problemExport(context, {
     rows: ordered().filter((item) => matchesProblemQuery(item, problemQuery)), columns, base,
     groupPick: state.groupPick, tilePick: chosen, driver,
   })));
-  if (reviewed) head({ controls: [driverChip(context)].filter(Boolean) });
-  else head({ controls: [driverChip(context), groupFilterChip(), stepTabs(context)].filter(Boolean), actions: [download] });
+  head({ actions: [download] });
   block.setContent(content);
-  restoreTableScroll(restoreScroll);
+  restoreTableScroll(state.restoreTable ?? restoreScroll);
+  state.restoreTable = null;
 }

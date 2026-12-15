@@ -12,11 +12,11 @@ import { legendItem, legendList } from '../components/legend.js';
 import { sparkline } from '../components/sparkline.js';
 import { chartDomain } from '../core/chart-geometry.js';
 import { clampToDomain, domainWithBand, sharedTrendDomain } from '../core/segment-trend.js';
-import { ROLE_AGREEMENT_DATE, SHOWN_GROUPS, STABILITY_PLAN, buildDigest, filledFrom, buildPlatforms, buildRoles, buildTriggers, defaultMonth, labelledPoints, monthsOf, shareScale, TINT_HOT, trendLabelSides } from '../core/digest.js';
+import { ROLE_AGREEMENT_DATE, SHOWN_GROUPS, STABILITY_PLAN, buildDigest, filledFrom, buildPlatforms, buildRoles, buildTriggers, defaultMonth, labelledPoints, monthsOf, shareScale, TINT_HOT, trendLabelSides, weekLabelSide } from '../core/digest.js';
 import { latestDate } from '../core/dates.js';
-import { element } from '../ui/dom.js';
+import { element, overflowTitle } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
-import { MONTHS, bindShortWords, formatBucket, formatCount, formatInterval, formatImpact, formatRatings, formatShare, formatVoc, monthName, plural } from '../core/format.js';
+import { MONTHS, bindShortWords, formatBucket, formatCount, formatInterval, formatImpact, formatMonth, formatRatings, formatShare, formatVoc, monthName, plural } from '../core/format.js';
 import { roundImpact, roundVoc } from '../core/round.js';
 import { MOBILE_CHANNEL } from '../core/dimensions.js';
 import { MINIMUM_RATINGS } from '../core/sufficiency.js';
@@ -26,6 +26,7 @@ import { ratingsForecast } from '../core/forecast.js';
 import { valueDelta } from '../components/value-delta.js';
 import { hoverTooltip } from '../components/hover-tooltip.js';
 import { ruleHint } from '../components/rule-hint.js';
+import { spansYears } from '../core/timeseries.js';
 import { monthTitle } from '../components/month-picker.js';
 import { roleAvatar } from '../components/role-avatar.js';
 import { pageLink } from '../shell/page-link.js';
@@ -130,11 +131,14 @@ function weeklyNode(weeks, plan) {
   const band = plan ? { min: plan.min, max: plan.max } : null;
   /* Под точками — даты начала недель: в узкой карточке — через одну, последняя подписана всегда */
   const tick = ({ from }, index) => (points.length > 4 && (points.length - 1 - index) % 2 ? '' : dayMonth(from));
-  const shown = labelledPoints(points.map(({ voc }) => voc));
+  const values = points.map(({ voc }) => voc);
+  const shown = labelledPoints(values);
+  const below = (index) => shown.has(index) && weekLabelSide(values, index) === 'below';
   const pointTitle = (index) => `${formatInterval(points[index])}: VOC ${vocText(points[index].voc)}`;
   /* Коридор плана — зелёным градиентом, как у всех линий дайджеста (решение пользователя, 14.11) */
-  wrap.append(sparkline(points.map(({ voc }) => voc), { tone: 'neutral', wide: true, fill: true, band, glow: true,
-    label: (value, index) => (shown.has(index) ? vocText(value) : null), axis: points.map(tick),
+  wrap.append(sparkline(values, { tone: 'neutral', wide: true, fill: true, band, glow: true,
+    label: (value, index) => (shown.has(index) ? vocText(value) : null),
+    ...(values.some((_value, index) => below(index)) ? { labelBelow: below } : {}), axis: points.map(tick),
     pointTitle }), pointsSummary(points, pointTitle));
   return wrap;
 }
@@ -308,6 +312,7 @@ function hbars(items, tone) {
     row.append(title, track,
       element('span', 'digest-hbars__value digest-hbars__impact', impact));
     if (hint) row.title = hint;
+    row.dataset.overflowLead = name;
     row.setAttribute('aria-label', `${name}: VOC ${value}, вклад ${impact}${few ? `. ${FEW_RATINGS_NOTE}` : ''}`);
     list.append(row);
   }
@@ -347,7 +352,7 @@ export function renderDigestDko(block, context) {
       name: category.name,
       cells: valuesOf(category).map((value, index) => {
         const pill = heatPill(text(value), value === null ? null : scale(category.shares[index]));
-        if (value !== null) pill.title = `${category.name}, ${monthLabel(digest.months.table[index])}: ${formatCount(category.complaints[index])} ${plural(category.complaints[index], ['жалоба', 'жалобы', 'жалоб'])}`;
+        if (value !== null) pill.title = `${formatCount(category.complaints[index])} ${plural(category.complaints[index], ['жалоба', 'жалобы', 'жалоб'])}`;
         return pill;
       }),
     })),
@@ -356,9 +361,7 @@ export function renderDigestDko(block, context) {
   content.append(monthTable(digest.months.table, rows));
   if (rest.length) {
     const names = bindShortWords(`Ещё: ${rest.map((group) => `${text(damage ? group.damage : group.share)} — ${group.name}`).join(', ')}`);
-    const note = element('p', 'digest-caption digest-dko__rest', names);
-    note.title = names;
-    content.append(note);
+    content.append(overflowTitle(element('p', 'digest-caption digest-dko__rest', names)));
   }
   block.setContent(content);
 }
@@ -457,7 +460,7 @@ export function renderDigestTriggers(block, context) {
     const list = hbars(items.map((item) => ({
       name: item.name, size: Math.abs(item.impact) / peak, voc: vocText(item.voc), impact: formatImpact(roundImpact(item.impact)),
       few: item.ratings < MINIMUM_RATINGS,
-      hint: `${item.name}: VOC ${vocText(item.voc)}, ${formatRatings(item.ratings)}`,
+      hint: `VOC ${vocText(item.voc)}, ${formatRatings(item.ratings)}`,
     })), tone);
     section.append(list);
     content.append(section);
@@ -514,8 +517,8 @@ function rolesOf(context) {
   страницы, как «Урон / Доля» ДКО. Переключение перерисовывает шапку и все плитки ролей
 */
 const ROLE_SCALES = [
-  { value: 'weeks', label: 'Недели', title: 'VOC по неделям выбранного месяца' },
-  { value: 'months', label: 'Месяцы', title: 'VOC по месяцам: полгода по выбранный месяц' },
+  { value: 'weeks', label: 'Недели' },
+  { value: 'months', label: 'Месяцы' },
 ];
 let roleScale = 'weeks';
 const roleTiles = new Map();
@@ -589,7 +592,7 @@ function factorRow(factor, tone, role, context) {
   const influence = formatImpact(roundImpact(factor.influence));
   item.append(element('span', 'role-card__factor-name', bindShortWords(name)), element('span', `role-card__factor-value role-card__factor-value--${tone}`, influence));
   hoverTooltip(item, [name, `Влияние на VOC роли ${influence}`, `VOC продукта ${vocText(factor.voc)}, ${formatRatings(factor.mentions)}`,
-    `Без него VOC роли ${vocText(factor.vocWithout)} вместо ${vocText(role.voc)}`]);
+    `Без него VOC роли ${vocText(factor.vocWithout)} вместо ${vocText(role.voc)}`], { follow: true });
   return item;
 }
 
@@ -677,13 +680,13 @@ function roleTrend(role, data) {
   const months = roleScale === 'months';
   const points = roleSeries(role).slice(roleStart(data));
   const values = points.map(({ voc }) => voc);
+  const withYear = months && spansYears(points.map(({ month }) => ({ from: month })));
   const domain = roleDomain(data);
   const band = data.plan ? { min: data.plan.min, max: data.plan.max } : null;
   const wrap = element('div', 'digest-trend digest-trend--fill');
-  wrap.title = `VOC ${months ? 'по месяцам' : 'по неделям'}${data.plan ? `; полоса — план ${formatVoc(data.plan.min)}–${formatVoc(data.plan.max)}` : ''}`;
   /* Точки роли с малой выборкой за краем общей шкалы прижаты к краю (clampToDomain), подписи — настоящие значения */
   wrap.append(sparkline(clampToDomain(values, domain), { tone: 'neutral', wide: true, fill: true, label: (_value, index) => vocText(values[index]), band, planFill: true,
-    ...(domain ? { domain } : {}), axis: points.map((point) => (months ? monthShort(point.month) : dayMonth(point.from))),
+    ...(domain ? { domain } : {}), axis: points.map((point) => (months ? formatMonth(`${point.month}-01`, withYear) : dayMonth(point.from))),
     pointTitle: (index) => rolePointTitle(points[index], months) }));
   return wrap;
 }
@@ -786,7 +789,7 @@ export const digestRole = (index) => (block, context) => {
     roleMetaRow(role, data, hasPrevious));
   lead.append(vocFigure);
   const side = element('div', 'role-card__side');
-  /* Подписи «По неделям · план» над линией нет: шаг и план — в шапке страницы, план ещё и в подсказке линии */
+  /* Подписи «По неделям · план» над линией нет: шаг и план — в шапке страницы */
   side.append(roleTrend(role, data), roleFactorsNode(role, context));
   content.append(lead, side);
   block.setContent(content);
