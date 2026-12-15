@@ -12,7 +12,7 @@ import { legendItem, legendList } from '../components/legend.js';
 import { sparkline } from '../components/sparkline.js';
 import { chartDomain } from '../core/chart-geometry.js';
 import { clampToDomain, domainWithBand, sharedTrendDomain } from '../core/segment-trend.js';
-import { ROLE_AGREEMENT_DATE, SHOWN_GROUPS, STABILITY_PLAN, buildDigest, filledFrom, buildPlatforms, buildRoles, buildTriggers, defaultMonth, labelledPoints, monthsOf, shareScale, TINT_HOT, trendLabelSides, weekLabelSide } from '../core/digest.js';
+import { ROLE_AGREEMENT_DATE, SHOWN_GROUPS, STABILITY_PLAN, buildDigest, collidingLabels, filledFrom, buildPlatforms, buildRoles, buildTriggers, defaultMonth, labelledPoints, monthsOf, shareScale, TINT_HOT, trendLabelSides, weekLabelSide } from '../core/digest.js';
 import { latestDate } from '../core/dates.js';
 import { element, overflowTitle } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -132,23 +132,37 @@ function weeklyNode(weeks, plan) {
   /* Под точками — даты начала недель: в узкой карточке — через одну, последняя подписана всегда */
   const tick = ({ from }, index) => (points.length > 4 && (points.length - 1 - index) % 2 ? '' : dayMonth(from));
   const values = points.map(({ voc }) => voc);
-  const shown = labelledPoints(values);
-  const below = (index) => shown.has(index) && weekLabelSide(values, index) === 'below';
+  const below = (index) => values[index] !== null && weekLabelSide(values, index) === 'below';
   const pointTitle = (index) => `${formatInterval(points[index])}: VOC ${vocText(points[index].voc)}`;
   /* Коридор плана — зелёным градиентом, как у всех линий дайджеста (решение пользователя, 14.11) */
   wrap.append(sparkline(values, { tone: 'neutral', wide: true, fill: true, band, glow: true,
-    label: (value, index) => (shown.has(index) ? vocText(value) : null),
+    label: vocText,
     ...(values.some((_value, index) => below(index)) ? { labelBelow: below } : {}), axis: points.map(tick),
     pointTitle }), pointsSummary(points, pointTitle));
+  thinLabels(wrap, values);
   return wrap;
 }
 
-/* J-153: антидрайверы ДКО — доля негатива или урон; живёт до закрытия страницы */
+/* Узкая карточка с шестью неделями: задевающие соседей числа скрываются, их значение — в подсказке точки */
+function thinLabels(wrap, values) {
+  if (typeof ResizeObserver !== 'function') return;
+  const known = values.flatMap((value, index) => (value === null ? [] : [index]));
+  const keys = labelledPoints(values);
+  const labels = [...wrap.querySelectorAll('.sparkline-labels__value')];
+  const observer = new ResizeObserver(() => {
+    if (!wrap.isConnected) return observer.disconnect();
+    const hidden = collidingLabels(labels.map((node) => node.getBoundingClientRect()), labels.map((_node, order) => keys.has(known[order])));
+    labels.forEach((node, order) => node.classList.toggle('sparkline-labels__value--hidden', hidden.has(order)));
+  });
+  observer.observe(wrap);
+}
+
+/* J-153: антидрайверы ДКО — доля жалоб или урон; живёт до закрытия страницы */
 let dkoMetric = 'share';
 
 /*
   Пилюля тепловой карты главной: от доли 2 % — заливка тем сильнее, чем больше доля (`shareScale`), меньше — серая плитка.
-  И урон, и доля негатива — по одной шкале (правка 17.11 вернула раскраску доли, снятую редизайном)
+  И урон, и доля жалоб — по одной шкале (правка 17.11 вернула раскраску доли, снятую редизайном)
 */
 function heatPill(text, highlight) {
   /* Нет жалоб за месяц — та же серая плитка с общим прочерком, как в «Ключевых срезах»: сетка месяцев ровная */
@@ -332,7 +346,7 @@ export function renderDigestDko(block, context) {
   const damage = dkoMetric === 'damage';
   block.setHead({ controls: [segmented({
     label: 'Числа антидрайверов дайджеста',
-    options: [{ value: 'damage', label: 'Урон', title: 'На сколько VOC был бы выше без этих жалоб, в пунктах VOC: доля негатива × (5 − VOC)' }, { value: 'share', label: 'Доля негатива', title: 'Доля категории в потерях VOC: сумма (5 − оценка) её жалоб ко всем потерям месяца. Это не доля жалоб по числу: оценка 1 весит больше, чем 4' }],
+    options: [{ value: 'damage', label: 'Урон', title: 'На сколько VOC был бы выше без этих жалоб, в пунктах VOC: доля потерь × (5 − VOC). Оценка 1 весит больше, чем 4' }, { value: 'share', label: 'Доля жалоб', title: 'Доля жалоб категории среди жалоб с любой категорией за месяц, по числу' }],
     selected: dkoMetric,
     onSelect: (value) => {
       dkoMetric = value;
@@ -342,7 +356,7 @@ export function renderDigestDko(block, context) {
   const shown = digest.groups.slice(0, SHOWN_GROUPS);
   const rest = digest.groups.slice(SHOWN_GROUPS);
   const valuesOf = (category) => (damage ? category.damages : category.shares);
-  /* Тон — всегда по доле негатива: при переключении на «Урон» плитки не перекрашиваются */
+  /* Тон — всегда по доле жалоб: при переключении на «Урон» плитки не перекрашиваются */
   const scale = shareScale(shown.flatMap(({ categories }) => categories.flatMap(({ shares }) => shares)));
   const text = (value) => (value === null ? null : damage ? formatImpact(roundImpact(value)) : percent(value));
   /* Одна шапка месяцев на всю карточку: группа — строкой-подзаголовком с числом месяца */
