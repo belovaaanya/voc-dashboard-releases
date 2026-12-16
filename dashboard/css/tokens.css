@@ -453,6 +453,11 @@
   --motion-base: 220ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Новогодние снежинки: белые на тёмном, синие на светлом; шапка снеговика на кнопке — украшение, а не тон «плохо» */
+  --snow-color: #FFFFFF;
+  --snow-hat: #E5354B;
+  --snow-hat-muted: 0.55;
+
   /* Угол плитки без тона плана при наведении — нейтральный */
   --pointer-glow-color: #34353F;
   --pointer-glow-strength: 55%;
@@ -631,11 +636,15 @@
   --plan-glow-rim-strong: 90%;
   /* Зелёный угол и свечение плитки роли — оттенком коридора плана на её линии */
   --role-glow-positive: var(--color-positive);
-  /* Плитка роли ниже плана: красный угол втрое тише сегментов — плитка крупнее, а угол ещё и тянется к курсору под текст */
-  --role-glow-below-soft: 10%;
-  --role-glow-below-strong: 16%;
-  --role-glow-below-rim-soft: 22%;
-  --role-glow-below-rim-strong: 34%;
+  /* Плитка роли ниже плана: красный угол — самый плотный, на котором текст проходит AA (test/pointer-glow.test.js); силу отклонения показывает кромка */
+  --role-glow-below-soft: 17%;
+  --role-glow-below-strong: 17%;
+  /* Заметнее — не плотностью, а размером: цвет держится до этой доли радиуса и только потом гаснет */
+  --role-glow-below-hold: 30%;
+  --role-glow-below-width: var(--role-glow-width);
+  --role-glow-below-height: 85%;
+  --role-glow-below-rim-soft: 55%;
+  --role-glow-below-rim-strong: 80%;
   /* Влияние продуктов на плитке роли — 60 % тона по решению пользователя: ниже D-28 в тёмной, принято осознанно */
   --role-factor-tone: 60%;
   /* J-101: наведённая цветная карточка — тот же тон плотнее и шире, а не белая рамка */
@@ -828,6 +837,7 @@
   от 4,5 на любой из них; проверяет test/theme.test.js
 */
 :root[data-theme='light'] {
+  --snow-color: #3D74B8;
   /* J-?: тёмный текст на светлом не утолщается — начертания на шаг плотнее тёмной темы */
   --weight-text: 400;
   --weight-accent: 500;
@@ -1022,8 +1032,10 @@
   --role-glow-width: calc(var(--space-10) * 3.5);
   --role-glow-height: 42%;
   /* Плотнее — текст плитки на красном углу опускается ниже AA (test/pointer-glow.test.js) */
-  --role-glow-below-soft: 8%;
+  --role-glow-below-soft: 12%;
   --role-glow-below-strong: 12%;
+  --role-glow-below-width: calc(var(--space-10) * 5);
+  --role-glow-below-height: 60%;
   --plan-fill-below-mid-opacity: 0;
   --summary-glow-shape: ellipse 76% 83%;
   --summary-glow-x: 50%;
