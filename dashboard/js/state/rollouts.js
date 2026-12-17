@@ -1,9 +1,5 @@
-/*
-  Сохранённые раскатки: название, дата начала и список пинов. Пины — персональные данные, поэтому они живут только в хранилище
-  этого окна: не в URL, не в данных дашборда и не в запросах. В URL — случайный id (`rollout`).
-  Новая версия списка получает новый id: блоки перерисовываются по изменению состояния, а не по содержимому списка.
-  Прежние id остаются в `previous`: закладка и «Назад» открывают текущую версию
-*/
+
+
 
 export const ROLLOUTS_KEY = 'voc.rollouts';
 export const NAME_MAX = 40;
@@ -21,7 +17,7 @@ function storedRaw() {
   }
 }
 
-/** Списки по текущему хранилищу: второе окно дашборда могло записать своё. */
+ 
 export function listRollouts() {
   const raw = storedRaw();
   if (raw === savedRaw) return saved;
@@ -35,7 +31,7 @@ export function listRollouts() {
   return saved;
 }
 
-/* Не записалось (нет места, хранилище закрыто) — список живёт до закрытия страницы, и блок это говорит */
+ 
 function write(next) {
   saved = next;
   try {
@@ -49,7 +45,7 @@ function write(next) {
   }
 }
 
-/** `replaces` — id прежней версии: новая встаёт на её место. Возвращает `{ id, stored }`. */
+ 
 export function saveRollout({ name, date = null, pins }, replaces = null) {
   const id = globalThis.crypto.randomUUID().slice(0, 8);
   const list = listRollouts();
@@ -62,7 +58,7 @@ export function removeRollout(id) {
   return write(listRollouts().filter((item) => item.id !== id));
 }
 
-/** Раскатка из URL, в том числе по id прежней версии; без id — последняя сохранённая; неизвестный id — `null`. */
+ 
 export function currentRollout(id) {
   const list = listRollouts();
   return id ? list.find((item) => item.id === id || item.previous?.includes(id)) ?? null : list.at(-1) ?? null;

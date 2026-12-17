@@ -1,9 +1,5 @@
-/*
-  Слой загрузки данных. Единственный модуль, который ходит за данными дашборда.
 
-  Контракт — docs/data-model.md §7. Держится тонким намеренно: контракт
-  уточняется сессией data pipeline, и правка затрагивает только этот файл.
-*/
+
 
 import { expandFirings } from '../core/firings.js';
 
@@ -20,10 +16,8 @@ async function fetchJson(url, cache) {
   return response.json();
 }
 
-/*
-  Расхождение с контрактом обязано падать здесь и с указанием файла: тихо
-  подставленный пустой массив выглядел бы как «нет данных за период»
-*/
+
+
 function assertManifest(manifest, url) {
   if (!manifest || typeof manifest !== 'object') {
     throw new Error(`${url}: манифест не является объектом`);
@@ -31,7 +25,7 @@ function assertManifest(manifest, url) {
   if (!Array.isArray(manifest.files)) {
     throw new Error(`${url}: в манифесте нет массива files`);
   }
-  /* Десктопное приложение без загруженных листов: пустой дашборд, а не фикстура и не ошибка */
+   
   if (manifest.empty === true) return manifest;
   if (!manifest.files.some((file) => file?.role === 'ratings')) {
     throw new Error(`${url}: в files нет записи с role "ratings"`);
@@ -41,18 +35,13 @@ function assertManifest(manifest, url) {
 
 async function loadManifestFrom(dir) {
   const url = `${dir}manifest.json`;
-  /*
-    Заголовки кэширования на Pages не настраиваются, поэтому «не кэшировать
-    манифест» из D-36 обеспечивает страница: иначе браузер отдаст старый
-    манифест и запросит по нему уже удалённые конвертером файлы
-  */
+  
+
   return assertManifest(await fetchJson(url, 'no-store'), url);
 }
 
-/*
-  Порядок источников: сначала настоящие данные, при их отсутствии — фикстура.
-  Fallback обязан быть видимым, поэтому вызывающий получает и source, и причину.
-*/
+
+
 async function loadSource() {
   try {
     const manifest = await loadManifestFrom(DATA_DIR);
@@ -67,7 +56,7 @@ async function loadSource() {
   }
 }
 
-/* Имя файла несёт хэш содержимого, поэтому берётся из манифеста по role (D-36) */
+ 
 function fileUrl(source, role) {
   const entry = source.manifest.files.find((file) => file?.role === role);
   if (typeof entry?.name !== 'string') {
@@ -84,10 +73,8 @@ function loadRatings(source) {
   return fetchJson(fileUrl(source, 'ratings'), 'default');
 }
 
-/*
-  Листы раскаток, аварий (R-39), аудитории (неделя 16–22.11, воронка «Конверсии опроса в оценку») вех раскатки фич и срабатываний триггеров (VOC 2.1) необязательны:
-  нет ключа — пустой массив, не массив — ошибка контракта
-*/
+
+
 export function normalizeReference(reference, url = 'reference') {
   if (!reference || typeof reference !== 'object') throw new Error(`${url}: справочник не является объектом`);
   const events = {};
@@ -99,13 +86,13 @@ export function normalizeReference(reference, url = 'reference') {
   return { ...reference, ...events };
 }
 
-/* Справочник: подписи, join триггер → КП/продукт, плановые коридоры, раскатки и аварии */
+ 
 export async function loadReference(source) {
   const url = fileUrl(source, 'reference');
   return normalizeReference(await fetchJson(url, 'default'), url);
 }
 
-/* Срабатывания — отдельным файлом и только если лист загружен (data-model §3.8); без них работает всё, кроме VOC 2.1 */
+ 
 async function loadFirings(source) {
   if (!hasRole(source, 'firings')) return null;
   const url = fileUrl(source, 'firings');
@@ -116,7 +103,7 @@ async function loadFirings(source) {
 
 let opening = null;
 
-/** Данные открытия страницы: манифест, затем ratings и reference параллельно; один запуск на страницу. */
+ 
 export function startLoading() {
   if (!opening) {
     opening = loadSource().then(async (source) => {
@@ -131,19 +118,19 @@ export function startLoading() {
       ]);
       return { source, rows, reference: reference && firings ? { ...reference, firings } : reference };
     });
-    /* Ошибку обрабатывает main.js; до его подписки она не должна считаться необработанной */
+     
     opening.catch(() => {});
   }
   return opening;
 }
 
-/* Пины всех оценок — только для страницы «Сравнение выборок»; выгрузка без колонок пинов файла не даёт — null */
+ 
 export async function loadPins(opened, { fresh = false } = {}) {
   const source = fresh ? { ...opened, manifest: await loadManifestFrom(opened.dir) } : opened;
   return hasRole(source, 'pins') ? fetchJson(fileUrl(source, 'pins'), 'default') : null;
 }
 
-/* Тексты грузятся по требованию, а не при открытии страницы (data-model §7) */
+ 
 export function loadVerbatim(source) {
   return fetchJson(fileUrl(source, 'verbatim'), 'default');
 }

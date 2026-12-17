@@ -1,4 +1,4 @@
-/* R-50: пятна стекла шапки совпадают с подсветкой страницы без background-attachment: fixed (ui-shell — Стекло) */
+ 
 
 import { NAV_MOTION_END, NAV_MOTION_START } from './nav-motion.js';
 
@@ -27,7 +27,7 @@ export function alignHeaderAmbient(header, win = globalThis, { onStuck = () => {
     for (const [name, value] of Object.entries(next)) {
       if (written[name] !== value) header.style.setProperty(name, value);
     }
-    /* Прилипшая шапка получает плотную полосу: на месте она — часть панели рабочей области и своей полосы не рисует */
+     
     header.toggleAttribute?.('data-stuck', box.top <= 0);
     if (stuck !== box.top <= 0) {
       stuck = !stuck;
@@ -41,7 +41,7 @@ export function alignHeaderAmbient(header, win = globalThis, { onStuck = () => {
   };
   win.addEventListener('scroll', write, { passive: true });
   win.addEventListener('resize', measure);
-  /* Переход меню двигает панель transform, без смены размера: ResizeObserver этого не видит, пятна идут за шапкой покадрово */
+   
   let frame = null;
   const follow = () => {
     write();
@@ -55,7 +55,7 @@ export function alignHeaderAmbient(header, win = globalThis, { onStuck = () => {
     frame = null;
     measure();
   });
-  /* Сворачивание меню сдвигает шапку без смены размера окна: меняется ширина страницы или, уже --content-min, body; полоса прокрутки меняет html */
+   
   const observer = new win.ResizeObserver(measure);
   observer.observe(header);
   if (header.parentElement) observer.observe(header.parentElement);

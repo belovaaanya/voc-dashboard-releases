@@ -1,10 +1,10 @@
-/* Выбранная дата в шапке блока, который она сузила: текст даты и сброс одной кнопкой (`D-31`, `R-41`) */
+ 
 
 import { element } from '../ui/dom.js';
 import { formatDate } from '../core/format.js';
 import { icon } from '../ui/icons.js';
 
-/* J-46: выбор заметен — значение крупнее и ярче подписи, сброс — иконкой закрытия, а не символом «×» */
+ 
 export function selectionChip({ caption, value, label, title = label, action, onClear }) {
   const chip = element('button', 'focus-chip');
   chip.type = 'button';

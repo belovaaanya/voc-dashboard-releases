@@ -1,4 +1,4 @@
-/* Скачивание книги Excel (J-15): кнопка в шапке блока и сохранение файла браузером */
+ 
 
 import { buildXlsx } from '../core/xlsx.js';
 
@@ -16,7 +16,7 @@ export function downloadXlsx(fileName, sheets, doc = document) {
   doc.body.append(link);
   link.click();
   link.remove();
-  /* Safari и Firefox читают Blob после click асинхронно: ранний отзыв URL срывает скачивание */
+   
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }
 

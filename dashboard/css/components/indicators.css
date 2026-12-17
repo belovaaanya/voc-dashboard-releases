@@ -1,10 +1,6 @@
-/* ── Индикаторы: дельта, точка статуса, тег, бейдж (C-04) ───────────── */
 
-/*
-  Тон задаёт цвет любого индикатора; смысл дублирован текстом, знаком или стрелкой (D-26).
-  J-70: текст индикатора — `--tone-ink`. Каждый тон объявляет его сам: иначе тег оранжевого
-  тона внутри красной карточки унаследовал бы красный цвет текста
-*/
+
+
 [class*='tone--'] {
   --tone-ink: var(--tone);
 }
@@ -21,32 +17,26 @@
 
 .tone--neutral {
   --tone: var(--color-neutral);
-  /* Нейтральный текст (дельта объёма, «В плане») — обычный уровень текста, а не отдельный серый #A4A4A5 */
+  
   --tone-ink: var(--color-text-secondary);
 }
 
-/* Нейтральное без своего серого: второй серый текста. Бейдж «В плане» и рост числа оценок в шапке — не четвёртый серый
-   карточки */
+
 .tone--quiet {
   --tone: var(--color-text-secondary);
 }
 
-/* Главный ряд среди нескольких линий — цветом основного текста */
+
 .tone--strong {
   --tone: var(--color-text-strong);
 }
 
-/* Третий серый текста: дельта, у которой ещё нет смысла, — оценки незаконченного месяца против целого прошлого */
+
 .tone--faint {
   --tone: var(--color-text-tertiary);
 }
 
-/*
-  Бейдж плана с силой (`badge(..., { strength })`) — тот же приём, что у плиток тепловой карты (heat-cell.css): тон
-  светится от края, радиус свечения — по `--badge-strength` (та же формула, что у `--heat-strength`), край — полным тоном, текст — цветом текста. «В плане» — слабый
-  зелёный, «Выше плана» — сильнее, «Ниже плана» — тот же приём красным: разница — насыщенностью одного вида.
-  В светлой теме форма плашки фиксирована по макету (`--badge-heat-rx/ry`): сила — только в подсказке и доступном имени
-*/
+
 .badge--heat {
   --pill-rx: calc(267% - 1.89 * var(--badge-strength, 0%));
   --pill-ry: calc(405% - 3 * var(--badge-strength, 0%));
@@ -54,7 +44,7 @@
   color: var(--color-text-strong);
 }
 
-/* Серая линия рядом с главной (iOS на дайджесте): в тёмной теме тусклее третьего серого текста */
+
 .tone--dim {
   --tone: var(--chart-line-dim);
 }
@@ -75,7 +65,7 @@
   --tone: var(--color-indigo);
 }
 
-/* Палитра J-20 общая для трёх вкладок, область действия — календарь. */
+
 .insights .tone--positive { --tone: var(--color-positive); }
 .insights .tone--mint { --tone: var(--calendar-mint); }
 .insights .tone--yellow { --tone: var(--calendar-yellow); }
@@ -83,25 +73,21 @@
 .insights .tone--accident { --tone: var(--accident-tone, var(--color-negative)); }
 .insights .tone--negative { --tone: var(--color-negative); }
 
-/*
-  J-69, J-70: в светлой теме точки и заливки календаря — те же чистые цвета, что в тёмной
-  (зелёный и красный — тоны референса); текст тегов — тот же оттенок темнее, иначе светлые
-  мятный и жёлтый на белом не читаются (D-28)
-*/
-/* Точки — знак при подписанном теге (D-26): светлые мятный и жёлтый в светлой теме плотнее */
+
+
 :root[data-theme='light'] .insights .tone--mint { --tone-ink: var(--calendar-mint-ink); }
-/* J-71: жёлтый тёмным текстом становится оливковым — тег светлой темы: чистый жёлтый фон плотнее и тёмный текст */
+
 :root[data-theme='light'] .insights .tone--yellow { --tone-tint: 32%; --tone-ink: var(--color-text-strong); }
 :root[data-theme='light'] .insights .tone--orange { --tone-ink: var(--calendar-orange-ink); }
-/* Цвет аварии считает J-25 по светлой шкале (от светло-жёлтого к красному): в светлой теме тяжесть несёт заливка тега, текст — тёмный */
+
 :root[data-theme='light'] .insights .tone--accident {
-  /* Светлое начало шкалы J-25 на белом не видно: тон сдвинут к янтарному, тяжесть остаётся различимой */
+  
   --tone: color-mix(in srgb, var(--accident-tone, var(--color-negative)) 70%, var(--calendar-accident-amber));
   --tone-tint: 28%;
   --tone-ink: var(--color-text-strong);
 }
 
-/* Тоны подсветки heatmap: точка легенды того же цвета, что рамка и край ячейки (D-45, D-46, J-15) */
+
 .tone--heat-bad {
   --tone: var(--color-negative);
 }
@@ -118,7 +104,7 @@
   --tone: var(--color-plan-band);
 }
 
-/* Дни «в плане»: серый тон с прозрачностью рамки, как дуга кольца */
+
 .tone--plan-in {
   --tone: var(--plan-days-in-mark);
 }
@@ -141,7 +127,7 @@
 
 .delta--plain {
   color: var(--color-text-strong);
-  /* Число — величина, а не изменение: обычного веса, как соседние числа строки (аудит 13.11) */
+  
   font: var(--type-caption);
   letter-spacing: var(--tracking-caption);
 }
@@ -150,16 +136,12 @@
   color: var(--tone-ink, var(--tone));
 }
 
-/* J-136: без сравнения треугольник невидим, но держит место — доли строк в одну колонку */
+
 .delta--no-arrow .delta__arrow {
   visibility: hidden;
 }
 
-/*
-  Дельта VOC карточек метрик (редизайн пользователя): зелёный макета — в светлой теме светлее ink (`--color-delta-positive`; красный — общий ink, #F15D8F), поэтому
-  текст не меньше 14 px SemiBold — решение пользователя, исключение из AA описано в test/theme.test.js. Роль
-  `--type-delta-strong`: в светлой SemiBold, в тёмной (цвета — тона темы, AA проходит) — акцент темы, тоньше (правка 17.11)
-*/
+
 .delta--strong {
   font: var(--type-delta-strong);
   letter-spacing: var(--tracking-delta-strong);
@@ -180,7 +162,7 @@
   border-radius: var(--radius-pill);
 }
 
-/* Кольцо: тёмная середина, цвет тона к краю (Figma 3204:2746) */
+
 .status-dot--card {
   width: var(--status-dot-size);
   height: var(--status-dot-size);
@@ -195,12 +177,7 @@
   box-shadow: 0 0 var(--space-1) var(--tone);
 }
 
-/*
-  Иконка типа события календаря (неделя 16–22.11, референс дизайнера): круг со светящимся градиентом —
-  тёмная сердцевина сверху и яркий край тона снизу. Сердцевина — поверхность темы, поэтому в светлой теме она светлая:
-  градиент «наоборот», тон по-прежнему виден краем и свечением. Только CSS, без картинок. Круг меньше иконки
-  интерфейса (14 и 10 px): квадрат с ярким краем спорил с текстом строки
-*/
+
 .status-dot--event {
   width: calc(var(--icon-size) - var(--space-1) / 2);
   height: calc(var(--icon-size) - var(--space-1) / 2);
@@ -223,18 +200,14 @@
   box-shadow: 0 0 var(--space-1) color-mix(in srgb, var(--tone) 40%, transparent);
 }
 
-/*
-  Правка пользователя к 1.4.20: в светлой теме иконка типа — мягкое пятно тона из центра, без тёмной сердцевины и свечения
-  (светлый макет: пункт ленты 5366:10015, чип 5366:9965 — тон 100 % в центре, 9 % у края). Тёмная тема — прежний
-  «шар» по тёмному макету 5362:5506
-*/
+
 :root[data-theme='light'] .status-dot--event,
 :root[data-theme='light'] .status-dot--event-sm {
   background: radial-gradient(circle closest-side, var(--tone), color-mix(in srgb, var(--tone) var(--tone-fade), transparent));
   box-shadow: none;
 }
 
-/* Длинный тег переносится, а не режется многоточием */
+
 .tag {
   display: inline-block;
   max-width: 100%;
@@ -247,7 +220,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Тесная шапка карточки: одна строка, полный текст — в подсказке (R-49) */
+
 .tag--truncate {
   overflow: hidden;
   min-width: 0;
@@ -255,7 +228,7 @@
   white-space: nowrap;
 }
 
-/* Pill тона (J-15): градиент считается на самом элементе — на :root ещё нет его --tone */
+
 .tone-pill {
   --tone-pill: radial-gradient(ellipse var(--pill-rx, var(--tone-pill-rx)) var(--pill-ry, var(--tone-pill-ry)) at 50% 50%, transparent, color-mix(in srgb, var(--tone) calc(var(--pill-edge, 100%) / 2), transparent) 50%, color-mix(in srgb, var(--tone) var(--pill-edge, 100%), transparent));
 }
@@ -268,7 +241,7 @@
   padding: 0 var(--space-4);
   border: var(--hairline) solid color-mix(in srgb, var(--tone) var(--tone-rim), transparent);
   border-radius: var(--radius-pill);
-  /* Текст бейджа — цвет тона на его же градиенте: край приглушён до --tone-glow, иначе AA не проходит (D-28, V-40) */
+  
   --pill-edge: var(--tone-glow);
   background: var(--tone-pill);
   color: var(--tone-ink, var(--tone));
@@ -278,13 +251,12 @@
   white-space: nowrap;
 }
 
-/* После .badge: та же специфичность, побеждает порядок. Статус по ширине текста: общая минимальная ширина — для бейджей плана, чтобы они не прыгали; заголовок узкой карточки она переносит */
+
 .badge--fit {
   min-width: 0;
 }
 
-/* Бейдж отклонения (редизайн пользователя): край свечения — `--badge-heat-edge` (тёмная 80 %, светлая — как у бейджа).
-   После .badge: та же специфичность, иначе его `--pill-edge` побеждает */
+
 .badge.badge--heat {
   --pill-edge: var(--badge-heat-edge);
   background: radial-gradient(ellipse var(--badge-heat-rx) var(--badge-heat-ry) at var(--badge-heat-at),
@@ -294,35 +266,25 @@
   color: var(--badge-heat-ink, var(--tone-ink, var(--tone)));
 }
 
-/*
-  Бейдж плана (`badgeNode`): все статусы — одна роль 12 px SemiBold в обеих темах, ширина и высота пилюли общие
-  (`--badge-min-width`, `--space-6`): бейджи не скачут. SemiBold держит белый текст на розовой плашке светлой темы
-*/
+
 .badge--plan {
   font: var(--type-caption-bold);
   letter-spacing: var(--tracking-caption-bold);
 }
 
-/*
-  J-191: проблема со сбором оценок — провал оценок, релиз без оценок или с задержкой. Аудит 13.11: жёлтый путался со
-  светлым концом шкалы аварий (J-25), поэтому тон — холодный бирюзовый между фиолетовым «Нового среза» и зелёным:
-  в тёплой шкале аварий и снижений VOC такого нет
-*/
+
 .tone--data-loss { --tone: color-mix(in oklab, var(--color-purple), var(--color-positive)); }
-/* Инцидент — свой цвет иконки между красным снижения и фиолетовым нового среза: тип читается и без подписи */
+
 .tone--incident { --tone: color-mix(in oklab, var(--color-negative), var(--color-purple)); }
-/* Затяжное снижение — голубой: тёплые тона заняты авариями и снижениями дня, жёлтый путался бы с ними */
+
 .tone--long-decline { --tone: color-mix(in oklab, var(--color-purple) 65%, var(--color-positive)); }
-/* В светлой теме бирюзовый текстом на белом тусклее 4,5:1 — текст тега тёмный, тон несёт заливка и точка (D-28) */
+
 :root[data-theme='light'] .tone--data-loss,
 :root[data-theme='light'] .tone--long-decline { --tone-ink: var(--color-text-strong); }
-/*
-  Выбранная строка календаря — плашка канала: текст тега её цветом, заливка тона остаётся. Правило сильнее светлых
-  переопределений тонов выше (`:root` в селекторе и место после них), иначе на тёмной плашке тег был бы тёмным
-*/
+
 :root .insights .insight-row[aria-pressed='true'] .tag { --tone-ink: var(--channel-selected-text); }
 
-/* Значение и дельта — неразрывная пара: дельта справа в строке числа, не переносится под него (value-delta.js) */
+
 .value-delta {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -331,7 +293,7 @@
   white-space: nowrap;
 }
 
-/* Вариант `wrap`: не помещаясь, дельта уходит под число */
+
 .value-delta--wrap {
   flex-wrap: wrap;
   row-gap: var(--space-1);
@@ -342,12 +304,12 @@
   flex: none;
 }
 
-/* Прочерк «нет значения» — второстепенный цвет на всех страницах (empty-value.js) */
+
 .value-empty {
   color: var(--color-text-tertiary);
 }
 
-/* Горизонтальная прокрутка: затухает край, за которым ещё есть содержимое (h-scroll.js); снизу — место полосе */
+
 .h-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -355,13 +317,13 @@
   padding-block-end: var(--space-2);
 }
 
-/* Маска погасила бы кольцо фокуса на затухающем крае: в фокусе её нет */
+
 .h-scroll[tabindex]:focus-visible {
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-/* `--fade-end`: слева закреплённая колонка, маска погасила бы её; `--fade-none`: затухание рисует блок */
+
 .h-scroll:where([data-fade-start='true']:not(.h-scroll--fade-end, .h-scroll--fade-none)) {
   -webkit-mask-image: var(--h-scroll-mask-start);
   mask-image: var(--h-scroll-mask-start);
@@ -377,10 +339,7 @@
   mask-image: var(--h-scroll-mask-both);
 }
 
-/*
-  Договорённость 19.11 о подсчёте ролей: «i» с правилом в подсказке — у названия роли и у чипа фильтра «Роли».
-  Цвет и размер — как у «?» карточек (`metric__forecast`): знак справки второстепенный, а не акцент
-*/
+
 .rule-hint {
   display: inline-flex;
   flex-shrink: 0;
@@ -394,7 +353,7 @@
   height: var(--icon-size);
 }
 
-/* «*» у строки с малой выборкой (D-25), сноска — внизу блока */
+
 .few-ratings {
   flex: none;
   color: var(--color-text-tertiary);

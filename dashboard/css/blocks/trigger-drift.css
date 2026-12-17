@@ -1,4 +1,4 @@
-/* «Сдвиг за квартал»: портрет слева, список сдвигов справа — шириной колонки календаря, как у «Пути до оценки» */
+
 .card--trigger-drift .card__body {
   container: trigger-drift / inline-size;
 }
@@ -16,14 +16,14 @@
   background-position: calc(100% - var(--list-width) - var(--list-gap) / 2) 0;
 }
 
-/* Пустой портрет: разрез над текстом состояния, списка справа нет */
+
 .trigger-drift--status {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   background-image: none;
 }
 
-/* Разрез — строкой над портретом, как над картой антидрайверов */
+
 .trigger-drift__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -43,7 +43,7 @@
   gap: var(--space-3);
 }
 
-/* Список — по высоте портрета, лишнее прокручивается внутри: выбор не меняет высоту карточки */
+
 .trigger-drift__side {
   position: absolute;
   inset: 0;
@@ -133,7 +133,7 @@
   cursor: pointer;
 }
 
-/* Первая неделя сдвига — полый знак: направление видно, подтверждения ещё нет */
+
 .trigger-drift__mark.is-early {
   fill: var(--color-surface);
 }
@@ -210,7 +210,7 @@
   text-align: end;
 }
 
-/* Без заметного сдвига число не окрашивается: цвет — только у сдвига больше разброса */
+
 .trigger-drift__row.is-flat .trigger-drift__shift {
   color: var(--color-text-tertiary);
 }

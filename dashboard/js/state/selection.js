@@ -13,9 +13,9 @@ function matchesFilters(row, state, dimensions, reference) {
   return true;
 }
 
-/* Тот же срез — тот же массив: кэши блоков по срезу переживают перерисовку */
+ 
 const slices = recentCache(4 * 8);
-/* `cacheKey` — измерение со своим правилом значений: его срез не смешивается с обычным */
+ 
 const canonical = (dimension) => Boolean(dimension.cacheKey) || DIMENSIONS.find(({ key }) => key === dimension.key)?.values === dimension.values;
 const filterKey = (dimensions, state) => dimensions.map(({ key, cacheKey }) => [cacheKey ?? key, state.filters?.[key] ?? []]);
 
@@ -26,7 +26,7 @@ function sliceRows(rows, state, period, dimensions, reference) {
   return slices(rows, key, () => ({ reference, rows: compute() }), (cached) => cached.reference === reference).rows;
 }
 
-/* Строки канала и фильтров без периода — общие для всех периодов: протягивание таймлайна меняет только период */
+ 
 const bases = recentCache(4);
 
 function baseRows(rows, state, dimensions, reference) {
@@ -38,7 +38,7 @@ function baseRows(rows, state, dimensions, reference) {
   return bases(rows, key, compute, (cached) => cached.reference === reference);
 }
 
-/* Первая строка с датой не раньше `date` (`after` — позже `date`) в отсортированном по дате срезе */
+ 
 function boundary(rows, date, after = false) {
   let low = 0;
   let high = rows.length;
@@ -50,9 +50,9 @@ function boundary(rows, date, after = false) {
   return low;
 }
 
-/* Порядок строк сохраняется: при дублях кода первая запись побеждает */
+ 
 function filterRows(rows, state, period, dimensions, reference) {
-  /* Измерения не из DIMENSIONS кэш обходят: один проход без отдельных строк канала */
+   
   if (!dimensions.every(canonical)) {
     return rows.filter((row) => (!state.channel || row.channel === state.channel) && row.appeal_date >= period.from
       && row.appeal_date <= period.to && matchesFilters(row, state, dimensions, reference));

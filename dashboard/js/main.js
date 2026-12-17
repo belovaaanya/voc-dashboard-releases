@@ -1,14 +1,5 @@
-/*
-  Сборка каркаса и реестр блоков.
 
-  Блок — модуль `blocks/<id>.js` с функцией `render(block, context)`. Реестр
-  ниже — единственное место, где блок объявляется, и все блоки получают **один
-  и тот же** объект контекста: разойтись в том, что считает срез, они не могут
-  по построению. Контракт контекста — docs/ui-shell.md.
 
-  Добавить блок = новый файл и одна строка в BLOCKS. Строки без `render` —
-  места следующих слайсов.
-*/
 
 import { EMPTY, ERROR, LOADING, NO_DATA, READY, createBlock } from './shell/block.js';
 import { renderVocChannel } from './blocks/voc-channel.js';
@@ -80,23 +71,23 @@ const BLOCKS = [
   { id: 'antidrivers', title: 'Ключевые срезы', host: 'drivers', modifier: 'card--antidrivers', render: renderAntidrivers, heavy: true },
   { id: 'verbatim-cards', title: 'Топ проблем', host: 'problems', modifier: 'card--verbatim', heavy: true, render: renderVerbatimCards, verbatim: true },
   { id: 'insights', title: 'Календарь событий', host: 'rail-main', modifier: 'card--insights card--fill', render: renderInsights, ready: calendarReady, prepare: prepareCalendar },
-  /* «Для аналитика»: сфера и портрет — сразу под группой, ниже — блоки обратной связи, «Топ проблем» и таблица */
+   
   { id: 'rating-path', title: 'Путь до оценки', host: 'analyst-top', modifier: 'card--rating-path', render: renderRatingPath, page: ANALYST_PAGE },
-  /* Сдвиг триггеров за квартал: история канала до конца периода с фильтрами шапки */
+   
   { id: 'trigger-drift', title: 'Сдвиг триггеров за квартал', host: 'analyst-top', modifier: 'card--trigger-drift', render: renderTriggerDrift, page: ANALYST_PAGE, heavy: true },
-  /* J-151: таблица прямой речи — на странице «Обратная связь» */
-  /* Неделя 16–22.11: таблица прямой речи — внизу «Для аналитика», только в этом режиме; на главной её нет (цитаты — в «Топ проблем») */
-  /* Неделя 16–22.11: статистика обзвона по месяцам — над таблицей прямой речи, только «Для аналитика» */
+   
+   
+   
   { id: 'call-stats', title: 'Статистика обзвона', host: 'analyst-top', modifier: 'card--call-stats', page: ANALYST_PAGE, render: renderCallStats, verbatim: true },
-  /* J-348: эмоции — таблица и лента отзывов, только «Для аналитика», над таблицей прямой речи */
+   
   { id: 'emotions', title: 'Эмоции', host: 'analyst-top', modifier: 'card--emotions', page: ANALYST_PAGE, render: renderEmotions, verbatim: true },
   { id: 'verbatim-table', title: 'Прямая речь: детализация', host: 'full', modifier: 'card--verbatim-table', page: ANALYST_PAGE, render: renderVerbatimTable, verbatim: true },
-  /* Сравнение выборок: список пинов, сравнение групп, динамика и «Где разница»; период и фильтры — шапки */
+   
   { id: 'rollout', title: 'Сравнение выборок', host: 'rollout', modifier: 'card--rollout card--page-head card--bare', render: renderRollout, page: 'rollout' },
   { id: 'rollout-compare', title: 'В раскатке и вне её', host: 'rollout', modifier: 'card--rollout-compare', render: renderRolloutCompare, page: 'rollout' },
   { id: 'rollout-dynamics', title: 'Динамика VOC', host: 'rollout', modifier: 'card--rollout-dynamics', render: renderRolloutDynamics, page: 'rollout' },
   { id: 'rollout-cuts', title: 'Где разница', host: 'rollout', modifier: 'card--rollout-cuts', render: renderRolloutCuts, page: 'rollout' },
-  /* J-151: VOC-дайджест — месяц канала по макету */
+   
   { id: 'digest-summary', title: 'VOC-дайджест', host: 'digest-top', modifier: 'card--digest-summary card--page-head card--bare', render: renderDigestSummary, page: 'digest' },
   { id: 'digest-segment-1', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(0), page: 'digest' },
   { id: 'digest-segment-2', title: 'Сегмент', host: 'digest-segments', modifier: 'card--digest-segment', render: digestSegment(1), page: 'digest' },
@@ -105,13 +96,13 @@ const BLOCKS = [
   { id: 'digest-products', title: 'Продукты: драйверы и антидрайверы', host: 'digest-side', modifier: 'card--digest-products', render: renderDigestProducts, page: 'digest' },
   { id: 'digest-stability', title: 'Категории негатива: стабильность', host: 'digest-side', modifier: 'card--digest-stability', render: renderDigestStability, page: 'digest' },
   { id: 'roles', title: 'VOC ролей', host: 'roles', modifier: 'card--roles card--page-head card--head-end card--bare', render: renderRoles, ready: rolesReady, page: 'roles' },
-  /* J-197: плитка на роль, сетка 2×2 — по слоту на каждую из ROLE_SLOTS ролей */
+   
   ...Array.from({ length: ROLE_SLOTS }, (_, index) => ({ id: `role-${index + 1}`, title: 'Роль', host: 'roles', modifier: 'card--role card--avatar-head card--plan-glow pointer-lean-host pointer-lean-host--corner', render: digestRole(index), ready: rolesReady, page: 'roles' })),
-  /* Оценки ролей вне четырёх плиток — тихой строкой внизу страницы ролей */
+   
   { id: 'roles-other', title: 'Другие роли', host: 'roles', modifier: 'card--roles-other card--bare', render: renderOtherRoles, ready: rolesReady, page: 'roles' },
-  /* «Роли 2»: плитки ролей над блоками главной, блоки считаются по выбранной роли */
+   
   ...Array.from({ length: ROLE_SLOTS }, (_, index) => ({ id: `role-tile-${index + 1}`, title: 'Роль', host: 'role-tiles', modifier: 'card--metric card--role-tile card--avatar-head', compact: true, render: roleTile(index), page: ROLE_FOCUS_PAGE })),
-  /* «Подбор инцидентов»: пороги правил ползунками на всей выгрузке канала */
+   
   { id: 'incident-rules', title: 'Подбор инцидентов', host: 'incidents', modifier: 'card--incident-rules card--page-head card--bare', render: renderIncidentRules, page: 'incidents' },
   { id: 'incident-plan', title: 'Ниже плана', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(PLAN_RULE), page: 'incidents' },
   { id: 'incident-series', title: 'Ниже плана несколько дней подряд', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(SERIES_RULE), page: 'incidents' },
@@ -119,10 +110,8 @@ const BLOCKS = [
   { id: 'incident-decline', title: 'Затяжное снижение', host: 'incidents', modifier: 'card--incident-rule', render: incidentRule(DECLINE_RULE), page: 'incidents' },
   { id: 'feature-rollouts', title: 'Раскатки фич по версиям', host: 'features', modifier: 'card--feature-rollouts', render: renderFeatureRollouts, page: 'features' },
 ];
-/*
-  J-?: видимый заголовок главной — «Для продакта», в паре с «Для аналитика»: «Главная» на главной ничего не различала.
-  Пункт меню «Главная» и маршрут прежние; заголовок вкладки браузера — по заголовку страницы
-*/
+
+
 const PRODUCT_TITLE = 'Для продакта';
 const BASE_DOCUMENT_TITLE = 'Дашборд VOC для PO B2B';
 function pageTitleOf(page) {
@@ -131,10 +120,10 @@ function pageTitleOf(page) {
   return text;
 }
 
-/* J-151: страница блока; без поля — «Главная» */
-/* Блок с `page: ANALYST_PAGE` — только в режиме «Для аналитика» (вид главной); остальные — на своей странице */
-/* J-?: блок «в разработке» вне режима разработчика не показывается нигде (core/features.js) */
-/* «Роли 2» берёт с главной группу аналитики и «Топ проблем», остальное — свои плитки */
+ 
+ 
+ 
+ 
 const ROLE_FOCUS_BLOCKS = new Set(['dynamics', 'insights', 'antidrivers', 'verbatim-cards']);
 const ROLE_PAGE_HIDDEN = new Set(['voc-segment-1', 'voc-segment-2', 'voc-segment-3', 'distribution']);
 const shownOn = (spec, page) => blockShown(spec.id, isDeveloperMode())
@@ -143,10 +132,8 @@ const shownOn = (spec, page) => blockShown(spec.id, isDeveloperMode())
     : spec.page === ROLE_FOCUS_PAGE ? false
     : spec.page === ANALYST_PAGE ? page === ANALYST_PAGE : (spec.page ?? DEFAULT_PAGE) === viewOf(page));
 
-/*
-  J-?: статус карточек. Вне режима разработчика карточка блока «в разработке» скрыта целиком; в режиме — метка
-  «В разработке» у такого блока. Статус страницы — у её h1 в шапке (`pageStatusTag`). Метку «Бета» видят все
-*/
+
+
 function applyFeatureStatus(blocks) {
   const developer = isDeveloperMode();
   for (const spec of BLOCKS) {
@@ -161,12 +148,10 @@ function pageStatusTag(page) {
   const status = pageStatus(page);
   return status === BETA || isDeveloperMode() ? statusTag(status) : null;
 }
-/*
-  `heavy`: расчёт дольше кадра — в кадре действия стоит прежнее содержимое, блок рисуется следом; на кадрах жеста таймлайна —
-  по отпусканию. `ready` — то же, пока расчёта нет в кэше (docs/ui-shell.md#скорость)
-*/
+
+
 const waits = (spec, context, acting) => (spec.heavy && !acting) || (spec.ready && !spec.ready(context));
-/* Оценки канала до переключателя кэшбека: дайджест показывает VOC и с поправкой, и без */
+ 
 const channelRowsCache = new WeakMap();
 function channelRowsOf(rows, channel) {
   const saved = channelRowsCache.get(rows);
@@ -176,23 +161,18 @@ function channelRowsOf(rows, channel) {
   return picked;
 }
 
-/*
-  J-40: группа аналитики, строка-заголовок над двумя карточками (J-?; J-357 разрезал на три): «Динамика, события и
-  антидрайверы» и «Топ проблем» с лентой. J-?: у каждой карточки свои период и шаг — в её шапке, а не в строке группы:
-  период `dynamics` и `step` — графика, календаря и антидрайверов (выбор — в шапке «Динамики VOC»), `problems` и
-  `problems-step` — «Топ проблем».
-  J-128: выбор антидрайвера сужает «Топ проблем»; день графика — нет (J-49)
-*/
+
+
 const ANALYSIS_TITLE = 'Динамика и проблемы';
-/* На «Для аналитика» «Топ проблем» уходит вниз к таблице — в группе остаются график, события и антидрайверы */
+ 
 const ANALYST_ANALYSIS_TITLE = 'Динамика, события и ключевые срезы';
 const ANALYSIS_BLOCKS = ['dynamics', 'insights', 'antidrivers'];
 const PROBLEMS_PERIOD = 'problems';
-/* Колонки внутри группы: заголовок блока там — h3 под заголовком группы; «Топ проблем» вне группы — `placeProblems` */
+ 
 const GROUPED_HOSTS = ['main', 'rail-main', 'drivers', 'problems'];
 
 const TEXT_BLOCKS = BLOCKS.filter((spec) => spec.verbatim);
-/* Считают по среднему всех оценок — влияние, урон, снижения: формулы VOC 2.1 у них нет, поэтому в VOC 2.1 подписаны */
+ 
 const PLAIN_VOC_BLOCKS = new Set(['summary', 'insights', 'antidrivers', 'verbatim-cards']);
 function plainVocTag() {
   const node = tag('VOC 1.0', 'neutral');
@@ -202,7 +182,7 @@ function plainVocTag() {
 
 const PIN_BLOCKS = BLOCKS.filter((spec) => spec.page === 'rollout');
 
-/* Скелет своей композиции держит высоту колонки; без своего — общий */
+ 
 function showPlaceholder(spec, block) {
   if (spec.placeholder) {
     spec.placeholder(block);
@@ -212,25 +192,23 @@ function showPlaceholder(spec, block) {
   block.setState(LOADING);
 }
 
-/* rAF срабатывает до кадра, таймер из него — уже после отрисовки; в скрытой вкладке rAF стоит, кадра нет */
+ 
 function afterPaint(callback) {
   const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
   if (typeof requestAnimationFrame === 'function' && !hidden) requestAnimationFrame(() => setTimeout(callback, 0));
   else setTimeout(callback, 0);
 }
 
-/* Шапка закреплена: прокрутка к фокусу оставляет цель под ней, если не отступить на её высоту */
+ 
 function keepScrollClearOfHeader(header) {
   const sync = () => document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
   new ResizeObserver(sync).observe(header);
 }
 
-/*
-  J-136: календарь событий справа можно скрыть, чтобы график шёл во всю ширину карточки; кнопка — в
-  строке графика, выбор живёт до закрытия страницы. Графики сами перерисовываются по новой ширине (ResizeObserver)
-*/
+
+
 let eventsHidden = false;
-/* J-148: кнопка календаря — та же, что у ленты отзывов: круг в правом верхнем углу строки группы, свёрнутый календарь — полоса «События» */
+ 
 function eventsToggle(row) {
   return sideToggle({
     label: 'События',
@@ -263,9 +241,9 @@ function pageHosts() {
   return hosts;
 }
 
-/* Карточки групп и блоков в скелете; `setAll` ставит всем одно служебное состояние */
+ 
 function mountCards(hosts) {
-  /* J-40: строка-заголовок группы аналитики; периоды и шаги — в шапках её карточек (J-?) */
+   
   const analysis = groupFromSlot({ id: 'analysis', title: ANALYSIS_TITLE, modifier: 'card--group card--analysis' });
   problemsInGroup = document.getElementById('problems')?.parentElement ?? null;
 
@@ -279,7 +257,7 @@ function mountCards(hosts) {
   const setAll = (state, detail) => {
     analysis.setHead();
     for (const block of blocks.values()) {
-      /* Отложенный блок мог остаться без действий (`inert`) до кадра, который ошибка отменила */
+       
       const body = block.element.querySelector('.card__body');
       if (body) body.inert = false;
       block.setHead();
@@ -291,7 +269,7 @@ function mountCards(hosts) {
   return { analysis, blocks, setAll };
 }
 
-/* Приложение без листов: пустой дашборд с кнопкой «Обновить данные»; считать и фильтровать нечего */
+ 
 function showEmptyApp(hosts, cards, manifest) {
   renderEmptyHeader(hosts.header);
   renderSideNav(hosts.nav, null);
@@ -299,36 +277,36 @@ function showEmptyApp(hosts, cards, manifest) {
   mountFeedback(document.querySelector('.page'), manifest);
 }
 
-/* Шапка тоже строится из данных, поэтому при их отсутствии несёт только диагностику */
+ 
 function showLoadError(hosts, cards, error) {
   hosts.header.replaceChildren(statusPanel('shell-head__notice', { title: 'Данные не загрузились — дашборд показан без шапки' }));
-  /* Шапка могла успеть нарисоваться до ошибки: без неё заголовок и база дельт вводили бы в заблуждение */
+   
   hosts['page-title'].replaceChildren();
   hosts['page-meta'].replaceChildren();
   hosts['page-meta'].hidden = true;
   cards.setAll(ERROR, error.message);
 }
 
-/* Достроенное по умолчанию состояние дописывается в URL: пересланная ссылка обязана быть полной (D-31) */
+ 
 const currentLocation = () => window.location.search || window.location.pathname;
 
 function keepUrlComplete(state) {
   if (toSearch(state) !== currentLocation()) syncState(state);
 }
 
-/* Один контекст на отрисовку: все блоки получают одну ссылку на срез (контракт — docs/ui-shell.md) */
+ 
 function sliceContext(env, { state, period, eligible, allRoles, dimensions }, { setState, verbatim, requestVerbatim, pins, requestPins }) {
   const select = createSelector({ rows: eligible, state, period, dimensions, reference: env.reference });
   const current = select();
   const context = {
-    /* Режим «Для аналитика»: та же главная, блоки сами решают, что показать (docs/ui-shell.md) */
+     
     analyst: state.page === ANALYST_PAGE,
-    /* J-?: режим разработчика — блок не ссылается на скрытые блоки «в разработке» (`blockShown`) */
+     
     developer: isDeveloperMode(),
     rows: eligible,
-    /* Оценки до сужения ролью «Роли 2»; на других страницах — те же `rows` */
+     
     allRoles,
-    /* Фильтр шапки из блока — поверх текущего состояния: блок мог не перерисовываться с тех пор */
+     
     setFilter: (dimension, values) => {
       const latest = env.latest();
       setState({ ...latest, filters: withFilter(latest.filters, dimension, values), detailEvent: null });
@@ -340,45 +318,43 @@ function sliceContext(env, { state, period, eligible, allRoles, dimensions }, { 
     period,
     previousPeriod: current.previousPeriod,
     reference: env.reference,
-    /* VOC 2.1 роли страницы: `(оценки, период) → { voc, … }`; null — блок считает VOC 1.0 */
+     
     weighted: state.weighted && state.roleFocus ? weightedMeasure({ reference: env.reference, channel: state.channel, role: state.roleFocus }) : null,
     label: env.label,
     dimensions,
     segments: env.segments,
     select,
     setState,
-    /* Переход на страницу из блока (плитка роли → страница роли) — как из меню */
+     
     navigate: (page, slice) => openPage({ ...env.latest(), ...slice }, setState, page),
     verbatim,
     requestVerbatim,
-    /* Пины всех оценок (персональные данные) — только страница «Сравнение выборок»; `data: null` — в выгрузке их нет */
+     
     pins,
     requestPins,
     channelRows: channelRowsOf(env.rows, state.channel),
-    /* Аудитория и опрос (лист audience) — воронка «Конверсии опроса в оценку»; без фильтров среза, нет листа — [] */
+     
     audience: env.reference?.audience ?? [],
-    /* J-?: с какого месяца канал размечен по эмоциям («YYYY-MM» или null) — блок подписывает, если период шире */
+     
     emotions: { labelledFrom: env.reference?.emotions?.labelled_from?.[state.channel] ?? null },
   };
   return context;
 }
 
-/*
-  «Роли 2» снимает фильтры (`resolveState`); уход со страницы возвращает те, с которыми на неё пришли, и роль
-  при новом заходе. Выбор события и антидрайвера относится к своему срезу — между видами не переносится
-*/
+
+
 let beforeRoleFocus = null;
 let lastRoleFocus = null;
 function withRoleFocusPage(state, page) {
   const entering = page === ROLE_FOCUS_PAGE;
   const selection = { days: [], focus: null, detailEvent: null, driver: null };
   if (entering === (state.page === ROLE_FOCUS_PAGE)) {
-    /* Страница роли — другой срез: выбор прежней роли на нём не держится */
+     
     const sameRows = (ROLE_PAGES[page] ?? null) === (ROLE_PAGES[state.page] ?? null);
     return sameRows ? { ...state, page } : { ...state, ...selection, page };
   }
   if (entering) {
-    /* ОС и «С кэшбеком» видны на обеих страницах — выбор идёт за зрителем */
+     
     beforeRoleFocus = { filters: state.filters };
     return { ...state, ...selection, page, roleFocus: ROLE_PAGES[state.page] ?? lastRoleFocus };
   }
@@ -386,7 +362,7 @@ function withRoleFocusPage(state, page) {
   return { ...state, ...selection, page, filters: withFilter(beforeRoleFocus?.filters ?? {}, 'os', state.filters.os) };
 }
 
-/* Боковое меню и шапка страницы: их действия пишут состояние через тот же setState, что и блоки */
+ 
 function renderNav(env, context) {
   const { hosts, source } = env;
   const { state, setState } = context;
@@ -398,35 +374,30 @@ function renderNav(env, context) {
     onVersionChange: (vocVersion) => setState({ ...state, vocVersion, detailEvent: null }) });
 }
 
-/*
-  Переход на другую страницу — из меню, переключателя ролей и плиток ролей. Другая страница читается с начала, и
-  «Главная» ↔ «Для аналитика» тоже: страницы разной длины, и с длинной «Для аналитика» прежняя прокрутка оставляла на
-  низу главной. Фильтры и выбор внутри страницы прокрутку не трогают
-*/
+
+
 function openPage(state, setState, page) {
-  /* До setState: состояние меняется на месте */
+   
   const otherPage = page !== state.page;
   setState(withRoleFocusPage(state, page));
   if (otherPage) globalThis.scrollTo?.({ top: 0 });
 }
 
-/* Альфа-Босс АБМ считается в Кубе: страница роли пуста не потому, что не было оценок, — объяснить и предложить другой канал */
+ 
 function externalRoleNotice({ state, rows }, channels, onChannelChange) {
   const role = ROLE_PAGES[state.page];
   if (!role || !roleRule(state.channel, role).external || (state.weighted && rows.length)) return null;
   const other = channels.find((channel) => channel !== state.channel && !roleRule(channel, role).external);
-  const ruleText = roleRule(state.channel, role).rule.map((phrase) => phrase.join(' ')).join('. ');
   const notice = statusPanel('shell-head__role-notice', {
     title: `Оценок роли «${role}» в ${state.channel} в дашборде нет — блоки ниже пустые`,
-    detail: other ? `${ruleText}. В ${other} роль считается по выгрузке.` : `${ruleText}.`,
     action: other ? { className: 'shell-head__role-notice-action', text: `Показать ${other}`, onClick: () => onChannelChange(other) } : null,
   });
-  /* Пояснение статично и перерисовывается с шапкой: живой регион объявлялся бы при каждой смене периода */
+   
   notice.removeAttribute('role');
   return notice;
 }
 
-/* Тумблер VOC 2.1 общий, а расчёт определён для роли: страница по всем ролям говорит, что на ней VOC 1.0 */
+ 
 function plainVocNotice(state) {
   if (!state.vocVersion || state.weighted || state.page === 'features') return null;
   return element('span', 'shell-head__compared', bindShortWords('На этой странице VOC 1.0: VOC 2.1 считается только по ролям — на «Главной» и страницах ролей'));
@@ -437,25 +408,25 @@ function renderPageHeader(env, context) {
   const { state, setState, period, dimensions } = context;
   const onChannelChange = (channel) => setState({ ...state, channel, days: [], detailEvent: null, driver: null });
   renderHeader(hosts.header, {
-    /* Заголовок страницы — строкой над закреплёнными фильтрами, база дельт — под ними; обе прокручиваются со страницей */
+     
     titleHost: hosts['page-title'],
     metaHost: hosts['page-meta'],
-    /* J-168: на странице ролей фильтры и база дельт не действуют — в шапке канал, период, сегмент, ОС и «С кэшбеком» */
+     
     slim: state.page === 'roles',
     channelOnly: state.page === 'incidents' || state.page === 'features',
     pageChannel: pageChannel(state.page, channels),
     periodOnly: state.page === ROLE_FOCUS_PAGE,
-    /* Заголовок страницы — имя пункта меню с меткой статуса страницы на каждой странице; второго заголовка у первой карточки нет */
+     
     homeView: viewOf(state.page) === DEFAULT_PAGE,
     pageTitle: { text: pageTitleOf(state.page), statusNode: pageStatusTag(state.page),
       marker: ROLE_PAGES[state.page] ? roleAvatar(ROLE_PAGES[state.page], 'shell-head__avatar') : null,
       compactMarker: ROLE_PAGES[state.page] ? roleAvatar(ROLE_PAGES[state.page], 'shell-head__compact-avatar') : null,
       aside: ROLE_PAGES[state.page] ? roleSwitch(state.page, (page) => openPage(state, setState, page)) : null,
       notice: externalRoleNotice(context, channels, onChannelChange) ?? plainVocNotice(state) },
-    /* Дайджест считается по всему каналу за календарный месяц: в шапке канал и «Месяц», без фильтров и периода */
+     
     month: state.page === 'digest' ? digestMonthControl(context, (month) => setState({ ...state, month })) : null,
     channels,
-    /* Страница роли: роль задана страницей — фильтра «Роли» в шапке нет */
+     
     dimensions: ROLE_PAGES[state.page] ? dimensions.filter(({ key }) => key !== 'role') : dimensions,
     state,
     period,
@@ -465,10 +436,10 @@ function renderPageHeader(env, context) {
     source: source.source,
     dataError: source.dataError,
     rowsInSlice: context.slice.length,
-    /* J-65: база дельт карточек метрик — одна строка шапки вместо подписи в каждой карточке */
+     
     comparedTo: viewOf(state.page) === DEFAULT_PAGE ? metricsBase(context.previousPeriod, context.allRoles) : null,
     onChannelChange,
-    /* Новый общий период снимает local period блоков: иначе блок молча остаётся на старом */
+     
     onPeriodChange: (nextPeriod) =>
       setState({ ...state, preset: nextPeriod.preset, from: nextPeriod.from, to: nextPeriod.to, local: {}, days: [], detailEvent: null, driver: null, step: null, problemsStep: null }),
     onFilterChange: context.setFilter,
@@ -477,18 +448,18 @@ function renderPageHeader(env, context) {
   });
 }
 
-/* Чей `state.local` читает контекст группы — для входов, блокам не виден */
+ 
 const periodIds = new WeakMap();
 const periodOf = (context, id) => (periodIds.set(context, id), context);
 
-/* Блок со своим периодом получает контекст того же среза, но со своим периодом и своим select */
+ 
 function localContext(env, { localPeriods, eligible, dimensions }, context, id) {
   const { state, setState } = context;
-  /* Выбор периода сохранённой шапки — поверх текущего состояния, а не состояния её отрисовки */
+   
   const latest = env.latest;
   const local = localPeriods[id] ?? null;
-  /* Период группы снимает событие из календаря, иначе таблица осталась бы на его днях */
-  /* J-?: ручной шаг карточки — для её периода (J-181): новый период снова получает автоматический */
+   
+   
   const selectionReset = id === SHARED_PERIOD ? { days: [], focus: null, detailEvent: null, driver: null, step: null }
     : id === PROBLEMS_PERIOD ? { problemsStep: null } : { detailEvent: null };
   const periodControl = {
@@ -511,28 +482,26 @@ function localContext(env, { localPeriods, eligible, dimensions }, context, id) 
   }, id);
 }
 
-/* Период и шаг карточки группы: свой local period и свой параметр шага в URL */
-/* `shared`: период и шаг общие у нескольких блоков карточки — выбор только в шапке одного из них */
+ 
+ 
 function cardContext(env, resolved, context, { periodId, stepKey, shared = false }) {
   const baseContext = localContext(env, resolved, context, periodId);
   return periodOf({
     ...baseContext,
-    /* J-360: период карточки — пилюлей, как период в шапке дашборда */
+     
     periodControl: { ...baseContext.periodControl, pill: true, shared },
     step: groupStep(context.state[stepKey], baseContext.period, context.analyst),
-    /* Автоматический шаг блоки подбирают себе молча; подпись замены — только у выбранного вручную */
+     
     stepIsAuto: isAutoStep(context.state[stepKey]),
     setStep: (step) => context.setState({ ...env.latest(), [stepKey]: step }),
     stepKey,
   }, periodId);
 }
 
-/*
-  J-40, J-?: график, календарь и антидрайверы — один период `dynamics` и один шаг, выбор в шапке «Динамики VOC»;
-  «Топ проблем» — свой период в шапке и шаг в строке фильтров; таблица «Обратная связь» — по шапке дашборда
-*/
+
+
 function groupContexts(env, resolved, context) {
-  /* Период и шаг общие у графика, календаря и антидрайверов: выбор — в шапке «Динамики VOC», у остальных его нет */
+   
   const analysisContext = cardContext(env, resolved, context, { periodId: SHARED_PERIOD, stepKey: 'step', shared: true });
   const problemsContext = cardContext(env, resolved, context, { periodId: PROBLEMS_PERIOD, stepKey: 'problemsStep' });
   const contextFor = (id) => {
@@ -543,26 +512,26 @@ function groupContexts(env, resolved, context) {
   return { analysisContext, contextFor };
 }
 
-/* J-?: в строке группы — только заголовок; кнопка календаря событий — в строке первой карточки */
+ 
 function paintGroupHeads({ analysis }, { roleFocus, page }) {
   const title = page === ANALYST_PAGE ? ANALYST_ANALYSIS_TITLE : ANALYSIS_TITLE;
-  /* На странице роли роль — в заголовке страницы, повтор в группе не нужен */
+   
   analysis.setTitle(roleFocus && !ROLE_PAGES[page] ? `${title} · ${roleFocus}` : title);
   const analysisRow = analysis.element.querySelector('.group-row');
-  /* Кнопка календаря — в строке карточки, одна на строку */
+   
   if (analysisRow?.querySelector('#rail-main') && !analysisRow.querySelector(':scope > .side-toggle')) analysisRow.append(eventsToggle(analysisRow));
 }
 
-/* Блок, в котором нажали, рисуется сразу: его обработчик следом возвращает фокус и прокрутку в новое содержимое */
+ 
 function actsIn(card) {
   const target = globalThis.event?.target;
   return card.contains(document.activeElement) || Boolean(target?.nodeType && card.contains(target));
 }
 
-/* Блок с теми же входами стоит; блок с `ready` не из кэша рисуется следующим кадром, скелет — только у первой отрисовки */
+ 
 function renderBlocks(blocks, { only, mayDefer, page, live }, contextFor, context, paint) {
   const deferred = [];
-  /* J-151: карточки скрытых страниц не считаются и не висят в загрузке — пусты, пока страницу не откроют */
+   
   for (const spec of only.filter((item) => !shownOn(item, page))) {
     const block = blocks.get(spec.id);
     if (block.element.querySelector('.state--loading')) {
@@ -573,13 +542,13 @@ function renderBlocks(blocks, { only, mayDefer, page, live }, contextFor, contex
   }
   for (const spec of only.filter((item) => shownOn(item, page))) {
     const block = blocks.get(spec.id);
-    /* Копии контекста делят с общим состояние и тексты — сверка входов не строит срез своего периода */
+     
     if (paint.current(spec.id, context)) continue;
     const blockContext = contextFor(spec.id);
     const body = block.element.querySelector('.card__body');
     if (mayDefer && waits(spec, blockContext, !live && actsIn(block.element))) {
       if (paint.painted(spec.id)) {
-        /* Прежнее содержимое до кадра — без действий: его обработчики помнят прошлый срез */
+         
         if (body) body.inert = true;
         spec.detach?.(block);
         paint.expire(spec.id);
@@ -598,7 +567,7 @@ function renderBlocks(blocks, { only, mayDefer, page, live }, contextFor, contex
   return deferred;
 }
 
-/* Следующая часть расчёта отложенного блока; true — готово. Ошибку покажет отрисовка: она посчитает то же и упадёт в своё состояние */
+ 
 function prepared(steps) {
   try {
     return !steps || steps.next().done;
@@ -607,7 +576,7 @@ function prepared(steps) {
   }
 }
 
-/* Части страницы рисуются заново, только если прочитанное прошлой отрисовкой изменилось (docs/ui-shell.md) */
+ 
 function createPainter(latest) {
   const inputs = new Map();
   const drawnLive = new Set();
@@ -628,7 +597,7 @@ function createPainter(latest) {
     forget: (id) => inputs.delete(id),
     markLive: (id) => drawnLive.add(id),
     isLive: (id) => drawnLive.has(id),
-    /* Нарисованное на кадре жеста держит шкалу жеста: отпускание того же состояния рисует его заново */
+     
     expireLive: () => {
       for (const id of drawnLive) inputs.set(id, staleInputs());
       drawnLive.clear();
@@ -638,12 +607,12 @@ function createPainter(latest) {
   return paint;
 }
 
-/* «Для аналитика»: «Топ проблем» — внизу, вплотную к таблице прямой речи; на остальных страницах — в группе аналитики */
+ 
 let problemsInGroup = null;
 function placeProblems(analyst) {
   const problems = document.getElementById('problems');
   const home = analyst ? document.getElementById('full') : problemsInGroup;
-  /* Вне группы заголовок «Топ проблем» — для диктора на уровне карточек страницы, а не подраздел соседней */
+   
   const title = problems?.querySelector('.card__title');
   if (analyst) title?.setAttribute('aria-level', '2');
   else title?.removeAttribute('aria-level');
@@ -652,14 +621,14 @@ function placeProblems(analyst) {
   else home.append(problems);
 }
 
-/* Отрисовка разрешённого состояния: контекст, страница, шапка и блоки; возвращает отложенные блоки */
+ 
 function paintPage(env, resolved, context, { only, withHeader, mayDefer, live }) {
   const { state } = context;
   const { paint } = env;
-  /* J-151: видна одна страница; блоки других страниц не считаются. «Для аналитика» показывает вид главной */
+   
   const view = viewOf(state.page);
   for (const node of document.querySelectorAll('.page-view')) node.hidden = node.dataset.page !== view;
-  /* Слоты вида главной, которые видны не на каждой его странице: `data-mode` — список страниц */
+   
   for (const node of document.querySelectorAll('[data-mode]')) node.hidden = !node.dataset.mode.split(' ').includes(state.page);
   document.getElementById('metrics')?.classList.toggle('metrics-grid--role', Boolean(ROLE_PAGES[state.page]));
   placeProblems(state.page === ANALYST_PAGE);
@@ -672,11 +641,8 @@ function paintPage(env, resolved, context, { only, withHeader, mayDefer, live })
   return renderBlocks(env.cards.blocks, { only, mayDefer, page: state.page, live }, groups.contextFor, context, paint);
 }
 
-/*
-  Прокрутка к таблице по старой ссылке: блоки выше дорисовываются кадрами позже и сдвигают её вниз, поэтому прокрутка
-  повторяется, пока место таблицы не простоит секунду (не дольше 5 с: скелеты выше сначала выше готовых блоков); своя
-  прокрутка зрителя её останавливает. Отступ под липкую шапку даёт scroll-padding-top у html
-*/
+
+
 function scrollToTable(target) {
   if (!target?.scrollIntoView) return;
   const stopOn = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
@@ -705,9 +671,9 @@ function startDashboard(env) {
   let verbatim = { status: 'idle', data: null, error: null };
   let failed = false;
   let verbatimPromise = null;
-  /* Отложенный кадр устаревает, если до него прошла новая полная отрисовка: она запланировала свой */
+   
   let generation = 0;
-  /* Состояние последней полной отрисовки: его видят обработчики сохранённых блоков */
+   
   let current = null;
   env.latest = () => current;
   env.paint = createPainter(env.latest);
@@ -729,7 +695,7 @@ function startDashboard(env) {
   }
 
   let pins = { status: 'idle', data: null, error: null };
-  /* `fresh` — приложение дописало файл пинов к открытым данным: имя берётся из нового манифеста */
+   
   function requestPins({ fresh = false } = {}) {
     if (pins.status === 'loading' || (pins.status !== 'idle' && !fresh)) return;
     pins = { status: 'loading', data: null, error: null };
@@ -744,11 +710,8 @@ function startDashboard(env) {
       .finally(() => renderRest(PIN_BLOCKS));
   }
 
-  /*
-    J-187: на время перерисовки страница держит прежнюю высоту. Скелет отложенной карточки ниже её содержимого:
-    без scroll anchoring (WebKit — окно приложения, Safari) укоротившаяся страница прижимала прокрутку вверх.
-    Удержание снимается после догрузки; новая перерисовка до неё продлевает текущее
-  */
+  
+
   let heightHeld = false;
   const holdPageHeight = () => {
     if (heightHeld) return;
@@ -761,9 +724,9 @@ function startDashboard(env) {
     releasePage();
   };
 
-  /* Адрес до жеста таймлайна: жест — одна запись истории (docs/ui-shell.md, `setState`) */
+   
   let gestureFrom = null;
-  /* Возвращает true, если запись жеста снята: состояние до жеста нарисует popstate */
+   
   const writeGesture = (next, gesture) => {
     if (gestureFrom === null || !gesture) {
       gestureFrom = gesture === 'move' ? currentLocation() : null;
@@ -777,7 +740,7 @@ function startDashboard(env) {
     return back;
   };
 
-  /* Новые данные встают на место прежних без проявления и скелета (D-56): движение — только у нажатого контрола */
+   
   const setState = (next, { gesture = null } = {}) => {
     holdPageHeight();
     if (gesture !== 'move') env.paint.expireLive();
@@ -792,10 +755,8 @@ function startDashboard(env) {
     return paintPage(env, resolved, context, options);
   }
 
-  /*
-    Период живёт в URL и правится руками (D-31), поэтому вывернутый диапазон приходит и после загрузки — на popstate.
-    Ядро на нём падает намеренно, и падение обязано стать состоянием ошибки, а не необработанным исключением
-  */
+  
+
   function renderSafely(state, { only = BLOCKS, withHeader = true, mayDefer = true, live = false } = {}) {
     try {
       if (mayDefer) generation += 1;
@@ -803,7 +764,7 @@ function startDashboard(env) {
       failed = false;
       const scheduled = generation;
       if (live) return;
-      /* По блоку или части его расчёта за задачу: между ними браузер успевает показать готовое и принять следующий клик */
+       
       const drawNext = () => {
         if (scheduled !== generation) return;
         if (prepared(deferred[0].steps)) renderRest([deferred.shift().spec]);
@@ -821,19 +782,19 @@ function startDashboard(env) {
     }
   }
 
-  /* Догрузка перерисовывает только свои блоки; после ошибки того же состояния все уже в ошибке — не смешиваем с содержимым */
+   
   function renderRest(only) {
     if (failed) return;
     renderSafely(readState(), { only, withHeader: false, mayDefer: false });
   }
 
-  /* Старая ссылка на страницу «Обратная связь» — «Для аналитика», прокрученная к таблице прямой речи */
+   
   const toTable = opensTable(globalThis.location?.search ?? '');
   renderSafely(readState());
   if (toTable) scrollToTable(document.querySelector('.card--verbatim-table') ?? document.getElementById('full'));
   onStateChange((state) => {
     gestureFrom = null;
-    /* Back посреди жеста: жест кончился без отпускания — шапки, нарисованные в нём, следующий жест рисует заново */
+     
     env.paint.expireLive();
     renderSafely(state);
   });
@@ -848,8 +809,8 @@ function main() {
   const cards = mountCards(hosts);
   titleTooltips();
 
-  /* Загрузку обычно уже запустил boot.js */
-  /* J-?: режим разработчика решается до первой отрисовки; без ответа среды — обычный режим */
+   
+   
   Promise.all([startLoading(), developerAllowed().catch(() => false)])
     .then(([{ source, rows, reference }, developer]) => {
       setDeveloperAllowed(developer);
@@ -864,10 +825,10 @@ function main() {
         label: createLabels(reference),
         channels: channelsOf(rows),
         segments: metricSegments(),
-        /* Период по умолчанию — из манифеста, а не из часов машины (D-41) */
+         
         fallbackPeriod: defaultPeriod(source.manifest.period),
       });
-      /* Обратная связь — только в десктопном приложении; страница не ждёт ответа приложения */
+       
       mountFeedback(document.querySelector('.page'), source.manifest);
     })
     .catch((error) => showLoadError(hosts, cards, error));

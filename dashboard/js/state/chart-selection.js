@@ -1,4 +1,4 @@
-/* Дни графика фильтруют события; окно таймлайна меняет только local period. */
+ 
 import { daysBetween, isIsoDate, shiftDay } from '../core/dates.js';
 export function normalizedDays(days = []) {
  return [...new Set(days.filter(isIsoDate))].sort();

@@ -6,13 +6,11 @@ import { breakdown, UNLABELLED } from './breakdown.js';
 
 const EPSILON = 1e-12;
 
-/**
- * J-12: оба направления — итоговый вклад D-10 за один и тот же период сравнения. `dimension` — разрез подписей
- * и исключённых причин: триггер по умолчанию, пул «Главного вывода» считает так же сегмент, ОС, версию и проблему.
- */
+
+
 export function periodFactors(previous, current, project, label = (_dimension, key) => key, dimension = 'trigger') {
   const decomposition = decomposeVocChange(previous, current, project);
-  // Один факт с несколькими кодами одной подписи учитывается в объёме и среднем только один раз.
+   
   const namedKeys = row => {
     const keys = project(row) ?? [];
     return [...new Set((keys.length ? keys : [UNLABELLED]).map(key =>
@@ -47,7 +45,7 @@ export function buildConclusion(current, previous, project, label, limit = 1) {
   return conclusionGroups(periodFactors(previous, current, project, label), limit);
 }
 
-/** Строки вывода из готовых факторов `periodFactors`. */
+ 
 export function conclusionGroups(result, limit = 1) {
   const capacity = Math.max(1, Math.min(3, Math.trunc(limit) || 1));
   const groups = [

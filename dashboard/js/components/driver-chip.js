@@ -4,7 +4,7 @@ import { normalizeDriver } from '../state/driver-pick.js';
 
 const CUT_NAMES = { trigger: 'Триггер', product: 'Продукт', category: 'Категория', app_version: 'Версия' };
 
-/* J-128: чип выбранного антидрайвера — что сужает блок; клик снимает выбор во всех блоках */
+ 
 export function driverChip(context) {
   const driver = normalizeDriver(context.state.driver);
   if (!driver) return null;
@@ -16,7 +16,7 @@ export function driverChip(context) {
     action: 'driver-clear',
     label: `Снять выбор в ключевых срезах: ${CUT_NAMES[driver.cut].toLowerCase()} ${name}${range}`,
     title: 'Снять выбор',
-    /* Чипа после снятия нет: фокус — на выбранный таб разреза своей карточки, а не в начало страницы */
+     
     onClear: (chip) => {
       const card = chip.closest?.('.card') ?? null;
       context.setState({ ...context.state, driver: null });

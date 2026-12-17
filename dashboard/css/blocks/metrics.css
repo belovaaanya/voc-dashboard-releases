@@ -1,10 +1,6 @@
-/* ── Карточка метрики ──────────────────────────────────────────────── */
 
-/*
-  Содержимое занимает карточку по высоте и прижато к низу: заголовки из
-  справочника (D-02) занимают разное число строк, и без этого значения соседних
-  карточек стоят на разной высоте. Бейдж и точка остаются на первой строке
-*/
+
+
 .card--metric .card__body {
   flex: 1 1 auto;
   justify-content: flex-end;
@@ -21,7 +17,7 @@
   color: var(--color-text-strong);
   font: var(--type-value);
   letter-spacing: var(--tracking-value);
-  /* Хвост запятой уходит ниже строки (line-height 1) и наползал на подпись — запас под ним в долях кегля */
+  
   margin-block-end: 0.12em;
 }
 
@@ -31,18 +27,14 @@
   letter-spacing: var(--tracking-caption);
 }
 
-/* Пара число + дельта карточек шапки (`valueDelta`): дельта по верху поля числа, а не по базовой линии; вплотную к числу — 4 px, как в редизайне */
+
 .metric__pair {
   align-items: flex-start;
   gap: var(--space-1);
   min-width: 0;
 }
 
-/*
-  Сегмент с мини-трендом (редизайн пользователя): число и дельта справа сверху от него — левой колонкой по своей ширине,
-  тренд — остатком строки справа, от бейджа в шапке вниз, не шире бейджа. «N оценок» — строкой во всю ширину карточки
-  у нижнего края (она шире числа и иначе ограничивала бы зону). Карточка — контейнер: в узкой дельта уходит под число
-*/
+
 .metric--with-trend {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -58,12 +50,8 @@
   grid-row: 2;
 }
 
-/*
-  Узкая карточка (на 1280 — 202 px содержимого): дельта справа оставила бы тренду ≈35 px — одна подпись и штрих.
-  Тогда дельта — под числом, тренд — во всю ширину бейджа, как до редизайна. Порог — число с дельтой 14 px (≈164 px), зазор
-  и тренд с обеими подписями (56 px); с запасом под «−0,12»
-*/
-/* С «?» незаконченного периода рядом с дельтой пара шире на ≈20 px: порог выше, иначе тренд на 1440 сжимался до нуля */
+
+
 @container (width < 252px) {
   .metric--with-trend:has(.metric__lead-row) > .metric__pair {
     flex-direction: column;
@@ -83,26 +71,22 @@
   grid-row: 3;
 }
 
-/*
-  Зона тренда — ровно по краям бейджа плана в шапке (решение пользователя): ширину колонке задаёт невидимая копия
-  бейджа (`.metric__trend-sizer`), поэтому «В плане» и «Ниже плана» разной ширины ведут зону за собой. Вертикально —
-  от бейджа до строки «N оценок», не заходя на неё. Без плана бейджа нет — зона не уже двух `--space-10`
-*/
+
 .metric--with-trend > .metric__trend {
   display: flex;
   flex-direction: column;
   grid-column: 2;
   grid-row: 1 / 3;
   align-self: stretch;
-  /* По ширине бейджа (копия бейджа — `.metric__trend-sizer`), но не шире остатка строки: подписи гаснут по ширине (ниже) */
+  
   justify-self: end;
   inline-size: fit-content;
   max-inline-size: 100%;
-  /* Без плана бейджа (и его копии) нет — тренд не уже двух `--space-10`, но не шире остатка строки */
+  
   min-inline-size: min(calc(var(--space-10) * 2), 100%);
 }
 
-/* Копия бейджа нулевой высоты: задаёт только ширину колонки, не видна и не озвучивается; стоит первой в колонке */
+
 .metric__trend-sizer {
   display: block;
   order: -1;
@@ -111,25 +95,22 @@
   visibility: hidden;
 }
 
-/* Ширина линии — контейнер для правил узкой зоны ниже; сам тренд им быть не может: обнулил бы ширину копии бейджа */
+
 .metric__trend > .sparkline-labels {
   flex: 1 1 auto;
   width: 100%;
   container-type: inline-size;
-  /* Сверху — место под подпись значения самой высокой точки */
+  
   padding-block-start: var(--space-3);
 }
 
 .metric__trend .sparkline-labels__value {
   --label-shift: calc(-100% - var(--space-1));
-  /* Ореол цветом поверхности: в узком тренде линия к крайней точке проходит под подписью — подпись читается поверх */
+  
   text-shadow: 0 0 var(--space-1) var(--color-surface), 0 0 calc(var(--space-1) / 2) var(--color-surface);
 }
 
-/*
-  Подпись крайней точки, к которой линия приходит сверху, — под точкой (`labelBelow` в metric-card.trendNode): над ней
-  подпись наехала бы на линию. Место под неё — тот же запас, что сверху, а не общий `--space-5` широких линий
-*/
+
 .metric__trend .sparkline-labels__value--below {
   --label-shift: var(--space-1);
 }
@@ -138,13 +119,13 @@
   margin-block-end: var(--space-3);
 }
 
-/* Неполная точка крупнее остальных: полое кольцо 3 px не отличить от точки */
+
 .metric__trend .sparkline-labels .sparkline__marker--partial {
   width: calc(var(--sparkline-dot-sm) * 2);
   height: calc(var(--sparkline-dot-sm) * 2);
 }
 
-/* «!» малой выборки неполного шага — у его подписи на оси, тем же значком, что у «N оценок», но кеглем оси */
+
 .metric__trend-warning {
   width: var(--icon-size-sm);
   height: var(--icon-size-sm);
@@ -153,7 +134,7 @@
   color: var(--color-neutral);
 }
 
-/* Линия берёт остаток высоты, а не высоту из пропорции viewBox; ряд шагов не сжимается */
+
 .metric__trend .sparkline-labels__plot {
   flex: 1 1 0;
   width: 100%;
@@ -169,10 +150,7 @@
   margin-block-start: 0;
 }
 
-/*
-  Подписи крайних точек — внутри зоны: обе (2 × ≈23 px и зазор) помещаются от 56 px; уже — последнее значение и шаги;
-  уже 28 px — тренда нет. Зона по ширине бейджа (≈80–100 px), так что это запас
-*/
+
 @container (width < 56px) {
   .metric__trend .sparkline-labels__value--start {
     display: none;
@@ -191,7 +169,7 @@
   visibility: hidden;
 }
 
-/* Строка подписи под числом: объём или дельта с коридором — через точку */
+
 .metric__caption {
   display: flex;
   flex-wrap: wrap;
@@ -203,16 +181,12 @@
   letter-spacing: var(--tracking-caption);
 }
 
-/* Части подписи не рвутся по словам («6 240 / оценок», B-09) */
+
 .metric__caption > * {
   white-space: nowrap;
 }
 
-/*
-  J-94: пометка выборки «!» — серая иконка сразу после «N оценок»; слова и порог — в подсказке, цвет смысла не несёт
-  (D-25, D-26). «?» незаконченного периода — рядом с дельтой VOC, иконкой того же стиля: размер, круг и штрих общие
-  (редизайн); прогноз — в подсказке
-*/
+
 .metric__warning,
 .metric__forecast {
   display: inline-flex;
@@ -230,14 +204,14 @@
   height: var(--icon-size);
 }
 
-/* Дельта VOC и «?» — одна группа справа от числа: знак по центру строки дельты */
+
 .metric__lead-row {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-/* Тот же знак текстом в круге — у пояснения «С ОС» плитки роли и в дайджесте (metric__hint) */
+
 .metric__hint {
   display: inline-grid;
   place-items: center;
@@ -253,52 +227,45 @@
 }
 
 .metric__caption > * + .metric__meta::before {
-  /* Без поддержки alt-текста строка с «/ ''» отбрасывается целиком — тогда работает первая */
+  
   content: '·';
   content: '·' / '';
   margin-inline-end: var(--space-2);
   color: var(--color-text-tertiary);
 }
 
-/* ── Большая карточка (design-spec §3.1) ───────────────────────────── */
+
 
 .metric--big {
   flex: 1 1 auto;
   justify-content: flex-end;
   gap: var(--space-2);
-  /* Кегль числа считается от ширины карточки: дельта справа сверху помещается и на 1280 */
+  
   container-type: inline-size;
 }
 
-/* Коридор плана — справа сверху, под бейджем плана в шапке: свободное место карточки уходит под него, а число стоит
-   сразу над «N оценок» */
+
 .metric__plan {
   align-self: flex-end;
   margin-block-end: auto;
 }
 
-/* Низкая карточка роли: число не прижимается к коридору, запас — над ним */
+
 .metric--big > .metric__pair {
   margin-block-start: var(--space-6);
 }
 
-/*
-  Кегль числа — от ширины карточки, чтобы справа помещалась дельта 18 px со «?» (запас 112 px): до 96 px,
-  на 1440 — ≈93, на 1280 — ≈71 (роль --type-display-fit). Трекинг — в em, число ужимается
-  целиком. Поле — по цифрам, а не под весь диапазон: иначе дельта отходит от числа.
-  Градиент — от поля значения (J-17)
-*/
+
 .metric__value--big {
   align-self: flex-start;
   font: var(--type-display-fit);
   letter-spacing: var(--tracking-display-fit);
   white-space: nowrap;
-  /* Отрицательный трекинг сокращает и последний advance: сохраняем край
-     последней цифры внутри background-clip: text (J-16, V-41). */
+  
   padding-inline-end: calc(-1 * var(--tracking-display-fit));
 }
 
-/* Градиент цифр из макета (Figma 3204:2733): низ цифр проходит контраст крупного текста (D-28); без обрезки по тексту — плоский цвет, а не прямоугольник градиента */
+
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   @media not (forced-colors: active) {
     .metric__value--big {
@@ -308,13 +275,13 @@
       color: transparent;
     }
 
-    /* Крупное число цветом плана (`planToneValue`): ниже плана — красный градиент, в плане и выше — зелёный */
+    
     .metric__value--plan-below,
     .metric__value--plan-met {
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      /* Последняя цифра внутри background-clip: text, как у --big (V-41) */
+      
       padding-inline-end: calc(-1 * var(--tracking-value-lg));
     }
 
@@ -328,17 +295,9 @@
   }
 }
 
-/*
-  Большая карточка (редизайн пользователя, макет 5366:8386): число до 96 px (`--type-display-fit`, выше), справа сверху
-  от него — дельта с крупной стрелкой 22 px (`delta--lg`), по верху поля числа (`.metric__pair`). Колонка канала уже
-  сегментов не вдвое (shell.css), поэтому на 1280 число ужимается до ≈71 px, чтобы дельта со «?» оставалась справа
-*/
 
-/*
-  Пара «число → дельта» канала и сегментов «Для продакта» (правка 17.11): дельта крупнее (18 px, `--type-delta-lead`),
-  но тише числа, и отходит от него на 12 px, а не прилипает. У сегментов аналитика с мини-трендом — прежние 48 / 14 / 4:
-  тренду нужна ширина строки
-*/
+
+
 .metric--big .metric__pair,
 .metric--segment:not(.metric--with-trend) .metric__pair {
   gap: var(--space-3);
@@ -355,31 +314,27 @@
   height: var(--icon-size-lg);
 }
 
-/* ── Малая карточка (design-spec §3.2) ─────────────────────────────── */
 
-/* Сегменты в верхней строке шапки — выше своего содержимого (150 → 176 → 196 px по обратной связи): верхний ряд ровнее */
+
+
 .card--metric-segment {
   min-height: calc(var(--space-10) * 5 - var(--space-1));
 }
 
-/* J-66, J-94: содержимое сегмента прижато к нижнему краю; числа на одной линии — у подписей одна строка (B-08) */
+
 .metric--segment {
   flex: 1 1 auto;
   justify-content: flex-end;
   gap: var(--space-2);
 }
 
-/* Поле числа — по своим цифрам (решение пользователя, отменяет запас под «1,00–5,00» из J-17): остаток строки — тренду.
-   Цифры моноширинные (shell.css), поэтому число не прыгает при смене значения */
+
 .metric--segment .metric__pair > .metric__value {
   flex: none;
   white-space: nowrap;
 }
 
-/*
-  Число сегмента «Для продакта» — до 64 px: между значением аналитика (48) и каналом (до 96), иерархия «канал → сегмент»
-  сохранена. Кегль — от ширины карточки (как у канала), поэтому сегмент — контейнер
-*/
+
 .metric--segment:not(.metric--with-trend) {
   container-type: inline-size;
 }
@@ -389,16 +344,9 @@
   letter-spacing: var(--tracking-value-md);
 }
 
-/* ── Вторая строка метрик (V-10a, V-25) ────────────────────────────── */
 
-/*
-  J-87: подписи слева, кольцо справа на всю высоту карточки, вровень с заголовком.
-  J-96: поле кольца сверху, справа и снизу одно — поле карточки: кольцо стоит у нижнего правого
-  угла содержимого и выше него на шапку (строка --space-6 и зазор --space-3). Точка отсчёта — само
-  содержимое: у тела карточки на время проявления есть transform, от него кольцо меняло бы размер.
-  J-198: легенда берёт свою ширину, кольцо — остаток, не больше --plan-days-ring: в трети ширины на 1280
-  подписи не переносятся, на широкой карточке кольцо прежнего размера
-*/
+
+
 .plan-days {
   display: grid;
   flex: 1 1 auto;
@@ -423,16 +371,11 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: conic-gradient(var(--plan-days-arcs));
-  /* Тонкое кольцо: 1 px на сглаживание краёв */
+  
   mask: radial-gradient(closest-side, transparent calc(var(--plan-days-ring-inner) - 1px), var(--color-text-strong) var(--plan-days-ring-inner), var(--color-text-strong) calc(100% - 1px), transparent 100%);
 }
 
-/*
-  J-189: плитка — треть ширины второй строки шапки, поэтому строки столбиком у низа карточки.
-  J-198: строка — точка, подпись, число (до J-198 число стояло первым кеглем value-sm): числа мельче,
-  одной колонкой справа, вровень по правому краю — сетка с общими колонками для всех строк.
-  Порядок прежний: ниже → выше → в плане
-*/
+
 .plan-days__legend {
   display: grid;
   grid-template-columns: auto max-content auto;
@@ -450,7 +393,7 @@
   align-items: center;
 }
 
-/* Счётчик легенды — та же роль, что число оценки в «Распределении»: caption-strong, белый */
+
 .plan-days__count {
   justify-self: end;
   color: var(--color-text-strong);
@@ -466,7 +409,7 @@
   white-space: nowrap;
 }
 
-/* «Нет плана на этот период» — заголовок служебного состояния, как у остальных карточек, а не подпись */
+
 .card--metric-plan-days .state--compact .state__title {
   color: var(--color-text-secondary);
   font: var(--type-text-strong);
@@ -483,12 +426,12 @@
   letter-spacing: var(--tracking-value-sm);
 }
 
-/* J-96: дельта у правого края плитки; не поместившись, уходит под число */
+
 .metric--tally .metric__pair {
   justify-content: space-between;
 }
 
-/* Пустая карточка — одна строка посередине, без прочерка на месте числа; нижнее поле уравновешивает строку названия */
+
 .card--metric > .card__body:has(> .state--empty.state--compact) {
   justify-content: center;
   align-items: center;
@@ -496,17 +439,14 @@
   text-align: center;
 }
 
-/* Ряд пустых карточек — высотой как с числом: иначе соседнему «Главному выводу» не хватает места */
+
 .card--metric-big > .card__body:has(> .state--empty.state--compact) {
   min-height: calc(var(--space-10) * 4);
 }
 
-/* Свечение по плану — общее для карточек (shell.css, «Свечение по плану»); здесь — наведение сегмента */
 
-/*
-  J-101: наведение и фокус на цветной карточке — в её тоне: свечение плотнее и шире, рамка тона;
-  серый подсвет наведения остаётся фоном карточки. В плане цвета нет — наведение обычное, белое
-*/
+
+
 .card--metric-segment[data-plan-glow]:not([data-plan-glow='in']):not(:has(.state)):has(.metric__toggle:hover, .metric__toggle:focus-visible) {
   --plan-glow: var(--plan-glow-hover);
   --plan-glow-rim: var(--plan-glow-rim-hover);
@@ -514,10 +454,7 @@
   --plan-rim-shape: var(--plan-glow-shape-hover);
 }
 
-/*
-  Рамка наведения — в тоне статуса плана в обеих темах (редизайн): «Ниже плана» — красная, «Выше» — зелёная, и при
-  «Мало оценок», когда свечения нет. «В плане» — обычная рамка наведения
-*/
+
 .card--metric-segment[data-plan-status='below']:not(:has(.state)):has(.metric__toggle:hover, .metric__toggle:focus-visible) {
   border-color: color-mix(in srgb, var(--color-negative) var(--plan-glow-rim-soft), transparent);
 }
@@ -526,7 +463,7 @@
   border-color: color-mix(in srgb, var(--color-positive) var(--plan-glow-rim-soft), transparent);
 }
 
-/* ── Кликабельная карточка (P0 №7, D-31, V-26) ─────────────────────── */
+
 
 .metric__toggle {
   flex: 1 1 auto;
@@ -539,11 +476,7 @@
   cursor: pointer;
 }
 
-/*
-  Вся карточка — одна область нажатия (дефект: заголовок «VOC КИБ» и бейдж плана в шапке не нажимались). Кнопка
-  остаётся одна — один фокус, Enter и Space; её прозрачный слой растянут на всю карточку, поверх шапки и бейджа,
-  поэтому нажатие и наведение в любом месте — это нажатие и наведение кнопки
-*/
+
 .card--metric-segment:has(.metric__toggle) {
   position: relative;
 }
@@ -555,7 +488,7 @@
   border-radius: var(--radius-card);
 }
 
-/* Кольцо фокуса — по всей карточке, как область нажатия: кольцо слоя, а не рамка вокруг содержимого кнопки */
+
 .metric__toggle:focus-visible {
   outline-color: transparent;
 }
@@ -564,7 +497,7 @@
   box-shadow: 0 0 0 var(--focus-ring) var(--color-text-strong);
 }
 
-/* Подсказки пометки выборки и прогноза и тренд с подсказкой — над слоем: наведение их открывает, нажатие доходит до кнопки */
+
 .metric__toggle .metric__warning,
 .metric__toggle .metric__forecast,
 .metric__toggle .metric__trend {
@@ -572,10 +505,7 @@
   z-index: 1;
 }
 
-/*
-  Реакция на всю карточку, а не только на её содержимое: кликом читается вся плитка.
-  J-42: наведение заметно — рамка светлее и подсвет поверх поверхности; клавиатурный фокус — так же
-*/
+
 .card:has(.metric__toggle:hover),
 .card:has(.metric__toggle:focus-visible) {
   border-color: var(--card-hover-edge);
@@ -583,7 +513,7 @@
   box-shadow: var(--card-shadow-hover);
 }
 
-/* Подсвет не возвращает полупрозрачную поверхность там, где просили без прозрачности */
+
 @media (prefers-reduced-transparency: reduce) {
   .card:has(.metric__toggle:hover),
   .card:has(.metric__toggle:focus-visible) {
@@ -591,22 +521,14 @@
   }
 }
 
-/*
-  Применённый фильтр различается формой, а не только цветом (D-26): рамка
-  удваивается внутренней тенью, фон уходит вглубь. inset-тень вместо толщины
-  рамки — иначе карточка дёргается на 1px при каждом клике
-*/
+
 .card:has(.metric__toggle[aria-pressed='true']) {
   border-color: var(--color-text-tertiary);
   box-shadow: inset 0 0 0 var(--divider-width) var(--color-text-tertiary);
   background: var(--color-surface-sunken);
 }
 
-/*
-  Выбран один сегмент — остальные плитки серые (R-33): тон дельты и точки уходит
-  в серый, крупное значение — во второстепенный цвет (крупный текст, AA 3:1).
-  Всю плитку прозрачностью не гасим: мелкие подписи ушли бы ниже AA
-*/
+
 .metrics-grid:has(.metric__toggle[aria-pressed='true']) .card:has(.metric__toggle[aria-pressed='false']:not(:hover, :focus-visible)) {
   filter: grayscale(1);
 }
@@ -615,7 +537,7 @@
   color: var(--color-text-tertiary);
 }
 
-/* J-95: карточка канала при выбранном сегменте — как невыбранные сегменты: не кнопка, поэтому наведение её не проявляет */
+
 .metrics-grid:has(.metric__toggle[aria-pressed='true']) .card--metric-big {
   filter: grayscale(1);
 }
@@ -625,32 +547,54 @@
   color: var(--color-text-tertiary);
 }
 
-/*
-  ── Конверсия опроса в оценку (за целый месяц вместо дней плана) ─────────────────
-  Сетка, ступени и поток — общая воронка (funnel-flow.css); здесь — доли колонок, те же, что COLUMNS в blocks/conversion.js
-*/
+
 .conversion {
   flex: 1 1 auto;
   align-self: stretch;
   grid-template-columns: repeat(5, 1fr);
 }
 
-/* Узкая карточка («Для аналитика»): без MAU и опроса — три колонки, те же доли, что COMPACT_COLUMNS в conversion.js */
+
+.conversion > .funnel-flow {
+  opacity: var(--disabled-opacity);
+}
+
+.conversion .funnel-step + .funnel-step {
+  border-inline-start-color: color-mix(in srgb, var(--color-border) var(--tone-rim), transparent);
+}
+
+
+.conversion:not(.conversion--pending) .funnel-step__count {
+  grid-row: 2;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  row-gap: var(--space-2);
+  position: relative;
+}
+
+
+.conversion .funnel-step__chip-place {
+  display: none;
+}
+
+.conversion__count {
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+  letter-spacing: var(--tracking-caption);
+}
+
+
 .conversion--compact {
   grid-template-columns: 1.2fr 1fr 1fr;
 }
 
-/*
-  Данные MAU и рассылки собираются: раскладка заполненной карточки без итога — на месте чисел серые полосы (ни одного
-  числа: пример приняли бы за данные), поток и подписи приглушены, надпись поверх по центру. Форма потока условная —
-  PENDING_SHAPE в blocks/conversion.js
-*/
-.conversion--pending > .funnel-flow,
+
 .conversion--pending .funnel-step {
   opacity: var(--disabled-opacity);
 }
 
-/* Строка числа — во всю колонку: от неё полоса считает свою предельную ширину */
+
 .conversion--pending .funnel-step__count {
   justify-self: stretch;
   display: flex;
@@ -659,16 +603,16 @@
 
 .conversion__bar {
   display: block;
-  /* Полоса не выходит за колонку, даже узкую */
+  
   width: min(3.5em, 100%);
   height: 0.6lh;
   margin-block: 0.2lh;
   border-radius: var(--radius-control);
-  /* От цвета подписи, а не от подложки: «утопленная» поверхность в тёмной теме сливалась с карточкой */
+  
   background: color-mix(in srgb, var(--color-text-tertiary) var(--tone-rim), transparent);
 }
 
-/* Надпись — по центру всей воронки поверх приглушённой композиции (решение пользователя 10.12: не строкой итога) */
+
 .conversion__pending {
   grid-row: 1 / -1;
   grid-column: 1 / -1;
@@ -677,7 +621,7 @@
   margin: 0;
   padding-inline: var(--space-2);
   border-radius: var(--radius-pill);
-  /* Мягкая подложка цвета карточки: хвост потока уходит под надпись, а не перечёркивает её */
+  
   background: var(--color-surface);
   box-shadow: 0 0 var(--space-3) var(--space-2) var(--color-surface);
   color: var(--color-text-secondary);
@@ -687,7 +631,10 @@
   cursor: help;
 }
 
+
 .conversion__change {
-  display: inline-flex;
-  align-items: center;
+  position: absolute;
+  inset-block-start: 100%;
+  font: var(--type-caption);
+  letter-spacing: var(--tracking-caption);
 }

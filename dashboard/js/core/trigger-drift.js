@@ -1,7 +1,5 @@
-/**
- * «Сдвиг за квартал»: где элемент разреза относительно остального канала и куда его сдвинуло за квартал.
- * Почему квартал, медиана, две недели подтверждения и база версий — `docs/blocks-trigger-drift.md`.
- */
+
+
 
 import { VERSION_CHANNEL, VERSION_CUT, numberedVersionKey, offersVersions, splitVersionKey } from './antidrivers.js';
 import { compareVersions, versionParts } from './calendar.js';
@@ -14,17 +12,17 @@ export const TRIGGER_CUT = 'trigger';
 export const PRODUCT_CUT = 'product';
 export const ROLE_CUT = 'role';
 export const VERSION_DRIFT_CUT = VERSION_CUT.key;
-/** Разрезы портрета в порядке переключателя: версии — последним, как у антидрайверов. */
+ 
 export const DRIFT_CUTS = [TRIGGER_CUT, PRODUCT_CUT, ROLE_CUT, VERSION_DRIFT_CUT];
 
-/** Версии — только у своего канала и в сборке с номером версии: условие то же, что у разреза антидрайверов. */
+ 
 export function driftCuts(rows, channel) {
   return DRIFT_CUTS.filter((cut) => cut !== VERSION_DRIFT_CUT || offersVersions(rows, channel));
 }
 
 const productOf = DIMENSIONS.find(({ key }) => key === PRODUCT_CUT).values;
 
-/* Элементы оценки в разрезе: продукт — по справочнику операций, роль — по правилам «VOC ролей», версия — с номером и ОС */
+ 
 function keysOf(cut, { reference, channel }) {
   if (cut === PRODUCT_CUT) return (row) => productOf(row, reference);
   if (cut === ROLE_CUT) {
@@ -41,7 +39,7 @@ function keysOf(cut, { reference, channel }) {
   return (row) => row.operations ?? [];
 }
 
-/* Младшие версии той же ОС — от ближайшей: база сдвига версии, у которой своего прошлого квартала обычно нет */
+ 
 function olderVersions(codes) {
   const parsed = codes.map((code) => {
     const { os, version } = splitVersionKey(code);
@@ -53,13 +51,13 @@ function olderVersions(codes) {
     .map((other) => other.code)]));
 }
 
-/** Квартал в неделях: окно «сейчас» и такое же перед ним. */
+ 
 export const DRIFT_WEEKS = 13;
-/** Порог как у недели затяжного снижения: у элемента, его базы и у остального канала — от стольких оценок на неделю окна в среднем, в обоих кварталах. */
+ 
 export const DRIFT_MIN_WEEK_RATINGS = 30;
-/** Сдвиг меньше стольких стандартных ошибок — обычный разброс. */
+ 
 export const DRIFT_Z = 2;
-/** След точки — где элемент был последние столько недель. */
+ 
 export const DRIFT_TAIL_WEEKS = DRIFT_WEEKS;
 
 export const DOWN = 'down';
@@ -71,13 +69,13 @@ export const LOW_DOWN = 'low-down';
 export const HIGH_DOWN = 'high-down';
 export const LOW_UP = 'low-up';
 export const HIGH_UP = 'high-up';
-/** Порядок групп в списке: сначала то, что требует внимания. */
+ 
 export const GROUPS = [LOW_DOWN, HIGH_DOWN, LOW_UP, HIGH_UP];
 
-/** Группа подтверждённого сдвига: ниже или выше остального канала и куда сдвинулся. */
+ 
 export const groupOf = (point) => `${point.x < 0 ? 'low' : 'high'}-${point.verdict}`;
 
-/** Сколько недель истории нужно для первой подтверждённой точки: два окна и неделя подтверждения. */
+ 
 export const DRIFT_HISTORY_WEEKS = 2 * DRIFT_WEEKS + 1;
 
 function median(values) {
@@ -86,7 +84,7 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-/** Накопленные суммы по неделям: n, сумма и сумма квадратов оценок — окно любой длины за O(1). */
+ 
 function prefixed(weeks) {
   const out = [[0, 0, 0]];
   for (const [n, s, q] of weeks) {
@@ -103,7 +101,7 @@ function stats([n, s, q]) {
   return { n, voc, variance: n > 1 ? Math.max(0, (q - n * voc * voc) / (n - 1)) : 0 };
 }
 
-/** Недельные суммы канала и каждого элемента; оценка с несколькими элементами входит в каждый один раз. */
+ 
 function weeklySums(rows, weeks, keys) {
   const index = new Map();
   weeks.forEach(({ from, to }, position) => {
@@ -129,10 +127,8 @@ function weeklySums(rows, weeks, keys) {
 
 const MINIMUM = DRIFT_MIN_WEEK_RATINGS * DRIFT_WEEKS;
 
-/*
-  База сдвига на неделе `end`: у триггера, продукта и роли — свой прошлый квартал. У версии — ближайшая младшая версия
-  той же ОС, у которой хватает оценок за оба квартала: версия живёт недели, своего прошлого квартала у неё обычно нет
-*/
+
+
 function baseline(code, own, end, series, older) {
   const start = end - 2 * DRIFT_WEEKS + 1;
   if (!older) return { before: stats(windowOf(own, start, end - DRIFT_WEEKS)), against: null };
@@ -143,7 +139,7 @@ function baseline(code, own, end, series, older) {
   return { before: null, against: null };
 }
 
-/** Точка элемента на неделе `end`: отрыв от остального канала за квартал и изменение VOC к базе. */
+ 
 function rawPoint(total, code, end, series, older) {
   const start = end - 2 * DRIFT_WEEKS + 1;
   if (start < 0) return null;
@@ -151,7 +147,7 @@ function rawPoint(total, code, end, series, older) {
   const nowSum = windowOf(own, end - DRIFT_WEEKS + 1, end);
   const now = stats(nowSum);
   if (!now) return null;
-  /* Элемент без базы или без остального канала — на портрете как «мало оценок», а не пропадает */
+   
   const { before, against } = baseline(code, own, end, series, older);
   const rest = stats(windowOf(total, end - DRIFT_WEEKS + 1, end).map((value, index) => value - nowSum[index]));
   return {
@@ -162,27 +158,25 @@ function rawPoint(total, code, end, series, older) {
     se: before ? Math.sqrt(now.variance / now.n + before.variance / before.n) : 0,
     count: now.n,
     voc: now.voc,
-    /* Оценок у триггера хватает, а сравнить не с чем: остального канала почти нет */
+     
     alone: now.n >= MINIMUM && (rest?.n ?? 0) < MINIMUM,
     enough: now.n >= MINIMUM && (before?.n ?? 0) >= MINIMUM && (rest?.n ?? 0) >= MINIMUM,
   };
 }
 
-/** Медиана — от стольких элементов: медиана двух — их середина, и один из двух всегда выглядел бы растущим. */
+ 
 export const DRIFT_MEDIAN_MIN = 3;
 export const COMMON_MEDIAN = 'median';
 export const COMMON_NONE = 'none';
 
-/*
-  Общий сдвиг недели: медиана изменений, если элементов с оценками хватает; иначе не вычитается ничего. Сдвиг всего
-  канала тут не замена: две роли — почти весь канал, его сдвиг — то же среднее двух
-*/
+
+
 function commonShift(usable) {
   if (usable.length >= DRIFT_MEDIAN_MIN) return { common: median(usable), basis: COMMON_MEDIAN };
   return usable.length ? { common: 0, basis: COMMON_NONE } : { common: null, basis: null };
 }
 
-/** Все элементы на неделе: изменение каждого минус общий сдвиг — провал у всех сразу ничего не отмечает. */
+ 
 function weekPoints(total, series, older, end) {
   const raw = [...series.keys()].map((code) => [code, rawPoint(total, code, end, series, older)]).filter(([, point]) => point);
   const usable = raw.filter(([, point]) => point.enough).map(([, point]) => point.change);
@@ -196,12 +190,8 @@ function weekPoints(total, series, older, end) {
   return { common, basis, points };
 }
 
-/**
- * Портрет разреза `cut` на последнюю целую неделю до `to` по оценкам `rows` (вся история канала до `to` с фильтрами
- * шапки). `status`: `short` — истории меньше `DRIFT_HISTORY_WEEKS`; `alone` — остального канала нет (фильтр по одному
- * элементу); `few` — ни у одного элемента нет оценок на квартал и базу; `ready`. Кэш — по массиву, разрезу и `to`:
- * массив оценок одного канала, а справочник у выгрузки один.
- */
+
+
 const cache = new WeakMap();
 
 export function triggerDrift(rows, { to, cut = TRIGGER_CUT, reference = null, channel = null }) {
@@ -236,7 +226,7 @@ function computeDrift(rows, to, cut, keys) {
       if (point) tail.push(point);
     }
     const before = previous.points.get(code);
-    /* Подтверждает только та же мера: та же база версии и тот же вычтенный общий сдвиг, что неделю назад */
+     
     const confirmed = (now.verdict === UP || now.verdict === DOWN) && before?.verdict === now.verdict
       && before.against === now.against && before.basis === now.basis;
     return { code, ...now, confirmed, group: confirmed ? groupOf(now) : null, tail };
@@ -245,7 +235,7 @@ function computeDrift(rows, to, cut, keys) {
     const status = items.length && items.every(({ alone }) => alone) ? 'alone' : 'few';
     return { status, weeks: weeks.length, needed: DRIFT_HISTORY_WEEKS };
   }
-  /** Вся история точки — для выбранного элемента. */
+   
   const historyOf = (code) => {
     const out = [];
     for (let end = 2 * DRIFT_WEEKS - 1; end <= last; end++) {
@@ -269,7 +259,7 @@ function computeDrift(rows, to, cut, keys) {
   };
 }
 
-/** Подтверждённые сдвиги по группам, внутри группы — от сильного к слабому. */
+ 
 export function driftGroups(items) {
   return GROUPS.map((group) => ({
     group,
@@ -277,7 +267,7 @@ export function driftGroups(items) {
   })).filter(({ items: list }) => list.length);
 }
 
-/** Шкалы на всю историю элементов: смена недели и выбор не двигают оси. «Мало оценок» в шкалу не входят — их прижимает к краю `clampToExtent`. */
+ 
 export function driftExtent(drift) {
   let x = 0.05;
   let y = 0.05;
@@ -291,5 +281,5 @@ export function driftExtent(drift) {
   return { x: x * 1.1, y: y * 1.1 };
 }
 
-/** Точка «мало оценок» с крупным отрывом остаётся в поле — у его края. */
+ 
 export const clampToExtent = (value, span) => Math.max(-span, Math.min(span, value));

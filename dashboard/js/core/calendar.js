@@ -1,4 +1,4 @@
-/** События «Календаря событий» (R-43 – R-45); методика — `docs/calc-core.md`, «События календаря». */
+ 
 
 import { ABOVE, BELOW, VOC_METRIC, compareAnomalies, isWorkingDay, workingDays } from './anomalies.js';
 import { numberedVersionKey, splitVersionKey, versionKey } from './antidrivers.js';
@@ -13,26 +13,26 @@ import { COMPLAINT_SUBJECT, CRITICAL, NEGATIVE, NEUTRAL, POSITIVE, anomalySubjec
 export const ANOMALY_EVENT = 'anomaly';
 export const ROLLOUT_EVENT = 'rollout';
 export const INCIDENT_EVENT = 'incident';
-/* Аварии из incidents и расчётные инциденты — разные виды. */
+ 
 export const SUSTAINED_EVENT = 'sustained-incident';
-/* Спуск недельного VOC разреза за полгода: по дням и неделям его не видно */
+ 
 export const LONG_DECLINE_EVENT = 'long-decline';
-/* J-138: новый срез — впервые пришли оценки по триггеру, роли, сегменту или продукту; версии с J-191 — у релизов */
+ 
 export const NEW_SLICE_EVENT = 'new-slice';
-/* J-191: релиз версии АБМ — дата релиза из листа раскаток против даты первых оценок по версии */
+ 
 export const RELEASE_EVENT = 'release';
-/* J-191: пропажа данных — разрез с регулярным потоком оценок перестал их получать или получает в разы меньше */
+ 
 export const DATA_LOSS_EVENT = 'data-loss';
-/* Через сколько дней после релиза отсутствие оценок по версии — уже не «ещё не дошли», а сигнал */
+ 
 export const RELEASE_LAG_DAYS = 3;
 
-/* Цвет события — тон точки и тега; красный и зелёный — тоны негатива и позитива каркаса */
+ 
 export const RED = 'negative';
 export const ORANGE = 'orange';
 export const YELLOW = 'yellow';
 export const PURPLE = 'purple';
 export const GREEN = 'positive';
-/* J-191: проблема со сбором оценок — пропажа данных и релиз без оценок или с задержкой */
+ 
 export const DATA_TONE = 'data-loss';
 export const DECLINE_TONE = 'long-decline';
 
@@ -43,7 +43,7 @@ export function workingDaysCaption(count) {
 }
 
 
-/** Тип события по правилу заказчика (R-43, R-51): подпись тега и цвет; у роста числа оценок типа нет — `null`. */
+ 
 export function eventType(event) {
   if (event.kind === SUSTAINED_EVENT) return { label: `Инцидент ${event.streak}\u00a0дн`, color: RED };
   if (event.kind === LONG_DECLINE_EVENT) return { label: `Затяжное снижение ${event.weeks}\u00a0нед`, color: DECLINE_TONE };
@@ -64,7 +64,7 @@ export function eventType(event) {
   }
   if (event.calendar) {
     const color = { above: 'mint', in: 'yellow', below: RED }[event.planStatus] ?? ORANGE;
-    /* Правка к 1.4.20: серия дней канала ниже плана — одна строка с числом дней */
+     
     if (event.rule === 'plan' && event.streak > 1) return { label: `Снижение VOC ниже плана · ${event.streak}\u00a0дн`, color };
     return { label: event.planStatus === 'below' ? 'Снижение VOC ниже плана' : 'Снижение VOC', color };
   }
@@ -80,7 +80,7 @@ export function eventType(event) {
   return event.direction === BELOW ? { label: 'Снижение кол-ва оценок', color: YELLOW } : null;
 }
 
-/* Номер рабочего дня от общей точки отсчёта: по нему дни одной серии получают одно начало */
+ 
 function workingIndexer(dates, isWorkday) {
   const sorted = [...dates].sort();
   if (!sorted.length) return () => 0;
@@ -97,10 +97,8 @@ function workingDaysBack(date, count, isWorkday) {
   return days;
 }
 
-/**
- * Серия снижений одной строкой (R-44): узнаётся по началу «дата − (streak − 1)», поэтому скрытый день-копия её не рвёт.
- * `isWorkday` — те же рабочие дни, по которым считалась серия: у календаря праздник не рабочий и серию не рвёт.
- */
+
+
 export function collapseSeries(anomalies, period, isWorkday = isWorkingDay) {
   const indexOf = workingIndexer(anomalies.map(({ date }) => date), isWorkday);
   const runs = new Map();
@@ -116,7 +114,7 @@ export function collapseSeries(anomalies, period, isWorkday = isWorkingDay) {
     const last = members.at(-1);
     if (last.date < period.from) return [];
     const days = workingDaysBack(last.date, last.streak, isWorkday);
-    /* Серия целиком — для карточки над графиком: оценки отмеченных дней, их VOC и падение к средней окна */
+     
     const seriesRatings = members.reduce((sum, { ratings }) => sum + (ratings ?? 0), 0);
     const weighted = (value) => (seriesRatings ? members.reduce((sum, member) => sum + value(member) * (member.ratings ?? 0), 0) / seriesRatings : null);
     return [{
@@ -125,7 +123,7 @@ export function collapseSeries(anomalies, period, isWorkday = isWorkingDay) {
       seriesDays: members.map(({ date }) => date),
       seriesVoc: weighted(({ value }) => value ?? 0),
       seriesDelta: weighted(({ delta }) => delta ?? 0),
-      /* По дням — для вклада в VOC канала за дни, видимые на графике (серия может начаться до периода) */
+       
       seriesByDay: members.map(({ date, ratings, value, delta }) => ({ date, ratings: ratings ?? 0, voc: value ?? null, gap: -(delta ?? 0) })),
       kind: ANOMALY_EVENT,
       from: days[0],
@@ -136,7 +134,7 @@ export function collapseSeries(anomalies, period, isWorkday = isWorkingDay) {
   });
 }
 
-/* Дни ниже плана подряд до последнего дня; скрытая копия между днями ниже плана счёт не рвёт */
+ 
 function belowPlanRun(members) {
   const last = members.at(-1);
   let earliest = null;
@@ -144,13 +142,13 @@ function belowPlanRun(members) {
   return earliest ? last.streak - earliest.streak + 1 : 0;
 }
 
-/** Номер версии покомпонентно: «16.2» новее «13.15.3», суффикс сборки («16.2.0 (1234)») не мешает; без числа в начале — `null`. */
+ 
 export function versionParts(version) {
   const match = String(version ?? '').trim().match(/^\d+(\.\d+)*/);
   return match ? match[0].split('.').map(Number) : null;
 }
 
-/* Версия, с которой сравнивают: хотя бы столько оценок за всю историю или строка релиза — случайная оценка бета-сборки «99.0» не прячет релизы ОС */
+ 
 export const RELEASE_BASELINE_RATINGS = 5;
 
 export function compareVersions(left, right) {
@@ -161,10 +159,8 @@ export function compareVersions(left, right) {
   return 0;
 }
 
-/*
-  J-191: версия без строки релиза — релиз, только если она новее всех версий своей ОС, у которых оценки были раньше.
-  Старая версия, впервые давшая оценку (у кого-то ещё стоит сборка 2023 года), — не релиз; нечисловой номер — тоже
-*/
+
+
 function newerThanSeen(key, first, versions, baseline) {
   const { os, version } = splitVersionKey(key);
   const parts = versionParts(version);
@@ -178,16 +174,16 @@ function newerThanSeen(key, first, versions, baseline) {
   return true;
 }
 
-/* ОС ключа версии «iOS 15.1.1»: подписи ОС — одно слово (iOS, Android) */
+ 
 const versionOs = (key) => splitVersionKey(key).os;
 
 const isRelease = (item) => Boolean(String(item.app_version ?? '').trim());
 
-/** J-22: раскатки текущего/всех каналов; аварии любых каналов, пересекающие период. Раскатка с версией — релиз (J-191). */
+ 
 export function channelEvents(reference, { channel, period }) {
   const inScope = (item) => (item.channel === null || item.channel === channel) && item.date >= period.from && item.date <= period.to;
   const rollouts = (reference?.rollouts ?? []).filter((item) => inScope(item) && !isRelease(item)).map((item) => ({
-    /* `shownChannel` — канал ленты: раскатка «на все каналы» подписана им, как чип («Раскатка НИБ») */
+     
     kind: ROLLOUT_EVENT, date: item.date, from: item.date, days: [item.date], channel: item.channel, shownChannel: channel ?? null,
     users: item.users, feature: item.feature ?? null, tone: NEUTRAL, severity: null,
     app_version: item.app_version ?? null, os: item.os ?? null,
@@ -198,7 +194,7 @@ export function channelEvents(reference, { channel, period }) {
     if (!span || span.to < period.from || span.from > period.to) return [];
     return [{
       ...span, kind: INCIDENT_EVENT, id: accidentId(item),
-      /* Focus остаётся внутри периода; детализация получает все фактические дни. */
+       
       date: span.to > period.to ? period.to : span.to, channel: item.channel,
       effect: item.effect, description: item.description ?? null, tone: NEGATIVE, severity: CRITICAL,
       product: item.product ?? null,
@@ -207,11 +203,8 @@ export function channelEvents(reference, { channel, period }) {
   return [...incidents, ...rollouts];
 }
 
-/*
-  Первый день и оценки с ним до конца периода: по ним «Релиз АБМ» видит, когда версия появилась.
-  Первый день ищется по всей переданной истории, в том числе после периода: релиз, оценки по которому пришли после
-  конца периода, — не «без оценок»
-*/
+
+
 function firstSeen(rows, values, period) {
   const seen = new Map();
   for (const row of rows) {
@@ -231,21 +224,17 @@ function firstSeen(rows, values, period) {
   return seen;
 }
 
-/* J-138: новый срез — триггер, роль, сегмент или продукт; версии приложения с J-191 — в «Релизах АБМ» */
+ 
 const NEW_SLICE_CUTS = ['trigger', 'role', 'segment', 'product'].map((key) => DIMENSIONS.find((dimension) => dimension.key === key));
 
-/* Новый срез — когда по новому значению пошёл поток: в один день от стольких уникальных оценок (порог предложила заказчик) */
+ 
 export const NEW_SLICE_MIN_DAILY = 5;
 
-/* Служебные значения-заглушки разреза — не новые срезы: так подписаны оценки без сопоставления, сегмента, разметки */
+ 
 const PLACEHOLDERS = new Set([UNLABELLED, UNMAPPED, 'Без сегмента']);
 
-/*
-  Значение, которого раньше не было, считается новым срезом, когда по нему пошёл поток: первый день с
-  `NEW_SLICE_MIN_DAILY` уникальными оценками и больше, а до него — меньше этого числа оценок в сумме. Единичные
-  оценки нового значения событием не считаются. Значение из первого дня всей истории среза — не новое: раньше
-  данных просто нет. Оценки и VOC в строке — с дня потока до конца периода
-*/
+
+
 export function detectNewSlices({ rows, reference, period }) {
   const start = earliestDate(rows);
   if (!start) return [];
@@ -285,20 +274,15 @@ export function detectNewSlices({ rows, reference, period }) {
   return events;
 }
 
-/* Ключ версии из листа раскаток — как у строки тепловой карты (J-128): «iOS 15.1.1»; без ОС — только номер */
+ 
 function releaseVersion(item) {
   const os = osName(item.os);
   const version = versionKey(item.app_version);
   return { os, version, key: os ? `${os} ${version}` : version };
 }
 
-/*
-  J-191: «Релизы АБМ». Релиз — строка листа раскаток с версией приложения (и ОС). Рядом — первый день оценок по
-  этой версии в канале: по нему видно релиз, по которому оценки не пришли или пришли с задержкой. Версия, по
-  которой оценки появились в периоде, а строки релиза нет, — тоже релиз, без даты релиза.
-  Оценки — все оценки канала без фильтров шапки: сбор оценок по версии от сегмента или триггера не зависит.
-  Фильтр ОС шапки оставляет релизы своей ОС
-*/
+
+
 export function detectReleases({ allRows = [], reference, period, channel, filters = {}, dataEnd }) {
   const rows = allRows.filter((row) => !channel || row.channel === channel);
   const start = earliestDate(rows);
@@ -308,7 +292,7 @@ export function detectReleases({ allRows = [], reference, period, channel, filte
   const inPeriod = (date) => Boolean(date) && date >= period.from && date <= period.to;
   const matched = new Set();
   const events = [];
-  /* Повтор строки одной версии (поэтапная раскатка, строка на каждый канал) — один релиз с самой ранней датой */
+   
   const releases = new Map();
   for (const item of reference?.rollouts ?? []) {
     if (!isRelease(item) || (item.channel !== null && item.channel !== channel)) continue;
@@ -321,7 +305,7 @@ export function detectReleases({ allRows = [], reference, period, channel, filte
     }
   }
   for (const { os, version, key, item, features } of releases.values()) {
-    /* Без ОС в строке — версия обеих платформ; фильтр ОС шапки оставляет свою */
+     
     const keys = os ? [key] : [...versions.keys()].filter((candidate) => candidate.endsWith(` ${version}`) && shown(versionOs(candidate)));
     keys.forEach((candidate) => matched.add(candidate));
     const found = keys.map((candidate) => versions.get(candidate)).filter(Boolean);
@@ -334,7 +318,7 @@ export function detectReleases({ allRows = [], reference, period, channel, filte
       releaseDate: item.date, first, fromHistoryStart: Boolean(first) && first <= start, ratings: ids.size, sum, dataEnd,
     }));
   }
-  /* С чем сравнивать новую версию: версии с релизом в листе и версии с заметным числом оценок за всю историю */
+   
   const totals = new Map();
   for (const row of rows) {
     const key = numberedVersionKey(row);
@@ -365,16 +349,10 @@ function releaseEvent({ releaseDate, first, ratings, sum, dataEnd, fromHistorySt
   };
 }
 
-/*
-  Порядок и цвет типов событий — один на ленту календаря и полосу событий под графиком (J-269, неделя 16–22.11):
-  сначала то, что считается из оценок, потом внешние события. Цвет — тон иконки типа
-*/
-/*
-  Порядок строк полосы (неделя 16–22.11): сверху то, что бьёт по VOC, — снижение, авария, инцидент; затем внешние
-  изменения — релиз и раскатка рядом; новый срез; провал оценок — про сбор, а не про VOC, — внизу.
-  `sizeBy`: у снижения и аварии точка — сила события, у остальных — число событий интервала. `hint` — что это,
-  одной короткой фразой без деталей расчёта (встреча 10.12: формулы руководителям непонятны)
-*/
+
+
+
+
 export const EVENT_LANES = [
   { kind: ANOMALY_EVENT, label: 'Крит. снижение VOC', tone: 'negative', sizeBy: 'strength',
     hint: `Критические снижения VOC по ключевым разрезам; вероятность случайного срабатывания меньше ${formatNumber(CRITICAL_DROP_FDR * 100, 0)}\u00a0%` },
@@ -394,19 +372,16 @@ export const EVENT_LANES = [
     hint: 'Оценок пришло в разы меньше обычного — VOC в эти дни ненадёжен' },
 ];
 
-/** Что значит тип — одна короткая фраза для подсказок чипа, группы ленты, полосы и окна «Типы событий». */
+ 
 export const eventHint = (kind) => EVENT_LANES.find((lane) => lane.kind === kind)?.hint ?? '';
 
-/* Событие одного дня — релиз, раскатка, новый срез: точка в день события; у серий и аварий — каждый их день */
+ 
 const POINT_KINDS = new Set([RELEASE_EVENT, ROLLOUT_EVENT, NEW_SLICE_EVENT]);
 const laneDays = (event) => (POINT_KINDS.has(event.kind) ? [event.date] : event.days ?? [event.date]);
 
-/**
- * Полоса событий под графиком: для каждого типа — интервалы графика (`buckets`: `{ from, to }` подряд) с числом
- * событий, которые захватывают хотя бы один день интервала. Событие считается в интервале один раз, даже если
- * занимает в нём несколько дней. Типы без событий в интервалах графика не попадают; порядок — `EVENT_LANES`.
- */
-/** Номер интервала графика (`{ from, to }` подряд, по возрастанию), в который попадает день; `-1` — вне графика. */
+
+
+ 
 export function bucketIndex(buckets, day) {
   let low = 0;
   let high = buckets.length - 1;
@@ -419,10 +394,8 @@ export function bucketIndex(buckets, day) {
   return -1;
 }
 
-/**
- * `rows` — оценки среза графика: по ним сила снижения (вклад в VOC канала, `eventImpact`). У строк `sizeBy: 'strength'`
- * в клетке — `strength` (самое сильное событие интервала) и `level` 1–3; у остальных `level` — по числу событий.
- */
+
+
 export function eventLanes(events, buckets, rows = []) {
   if (!buckets.length) return [];
   const indexOf = (day) => bucketIndex(buckets, day);
@@ -447,12 +420,8 @@ export function eventLanes(events, buckets, rows = []) {
   });
 }
 
-/*
-  Сила точки полосы (неделя 16–22.11). Снижение — вклад в VOC канала (`eventImpact`: падение × доля оценок разреза),
-  меньше 30 оценок — ноль, самая мелкая точка. Авария — доля затронутых × длительность в часах; в источнике доля шагом
-  10 %: 0 (на экране «<10 %») считается как 5 %, пустая — так же; доля вне 0–100 % — ошибка источника, сила ноль.
-  Без длительности — час. Пороги делят реальные события примерно на половину мелких и десятую часть крупных
-*/
+
+
 const UNSTATED_SHARE = 0.05;
 const STRENGTH_STEPS = { [ANOMALY_EVENT]: [0.02, 0.08], [INCIDENT_EVENT]: [0.1, 0.5] };
 
@@ -473,7 +442,7 @@ export function coversDay(event, focus) {
   return event.days.includes(focus);
 }
 
-/* «Влияние» (R-45): аварии, ниже плана, негатив, позитив, раскатки, нейтральное */
+ 
 function influenceRank(event) {
   if (event.kind === INCIDENT_EVENT) return 0;
   if (event.kind === ROLLOUT_EVENT) return 4;
@@ -485,7 +454,7 @@ function influenceRank(event) {
 }
 
 function withinRank(left, right) {
-  /* В одном ранге бывают разные виды (релиз и раскатка, пропажа и снижение): правило вида сравнивает только свой вид */
+   
   if (left.kind !== right.kind && [RELEASE_EVENT, ROLLOUT_EVENT, DATA_LOSS_EVENT].some((kind) => kind === left.kind || kind === right.kind)) {
     return KIND_ORDER[left.kind] - KIND_ORDER[right.kind];
   }
@@ -516,22 +485,13 @@ export function sortEvents(events, mode = 'chronology') {
   throw new Error(`Режим сортировки не поддерживается: ${mode}`);
 }
 
-/*
-  Карточки крупных событий на графике (неделя 16–22.11, «Для аналитика»): авария, крит. снижение VOC и инцидент.
-  Порядок — вклад события в VOC канала (J-286): насколько VOC канала за дни события был бы выше, не будь этого
-  отклонения. У снижения и инцидента — отклонение серии (от средней окна, от нижней границы плана) × доля её оценок в
-  канале за те же дни: это слагаемое «изменение оценок» разложения `D-10` при неизменной структуре. Малый разрез с
-  большим отклонением VOC канала не двигает. Всё — только по дням серии, видимым на графике: серия могла начаться
-  до периода, а доля канала считается по его оценкам на графике. У аварии разреза нет — вклад это просадка VOC канала
-  в её дни к VOC канала за остальные дни периода: верхняя оценка, просадку того же дня авария делит с другими
-  причинами. Событие на меньше чем 30 оценках — не карточка, а точка полосы: на таком объёме отклонение — разброс. Вклад меньше
-  0,01 балла VOC канала — тоже: в подписи двух знаков он ноль, и крупным событие не назвать
-*/
+
+
 const CARD_KINDS = new Set([INCIDENT_EVENT, ANOMALY_EVENT, SUSTAINED_EVENT]);
 export const MAJOR_EVENT_MIN_RATINGS = 30;
 export const MAJOR_EVENT_MIN_IMPACT = 0.01;
 
-/* Оценки и сумма баллов канала по дням — один проход по оценкам среза; повтор `voc_ccode` за день — одна оценка */
+ 
 const channelDaysCache = new WeakMap();
 function channelDays(rows) {
   if (channelDaysCache.has(rows)) return channelDaysCache.get(rows);
@@ -553,14 +513,12 @@ function channelDays(rows) {
 
 const sumOver = (days, dates, field) => dates.reduce((total, date) => total + (days.get(date)?.[field] ?? 0), 0);
 
-/**
- * Размер события для карточки: `{ impact, ratings, gap }` — вклад в VOC канала (баллы VOC канала), оценки события
- * и отклонение, которое покажет карточка (у аварии — доля затронутых). `null` — не крупное событие.
- */
+
+
 export function eventImpact(event, rows) {
   const { days, voc } = channelDays(rows);
   if (event.kind === INCIDENT_EVENT) {
-    /* Доля вне 0–100 % — ошибка источника: такая авария во вклад не идёт. 0 (в источнике шаг 10 %) и пусто — идут */
+     
     if (Number.isFinite(event.effect) && (event.effect < 0 || event.effect > 1)) return null;
     const dates = (event.days ?? [event.date]).filter((date) => days.has(date));
     const ratings = sumOver(days, dates, 'ratings');
@@ -571,7 +529,7 @@ export function eventImpact(event, rows) {
     return { impact: Math.max(0, baseline - sumOver(days, dates, 'sum') / ratings), ratings, gap: event.effect ?? null };
   }
   if (event.kind !== ANOMALY_EVENT && event.kind !== SUSTAINED_EVENT) return null;
-  /* Отклонение вниз — положительное: падение к средней окна у снижения, отрыв от нижней границы плана у инцидента */
+   
   const byDay = event.seriesByDay ?? [{
     date: event.date, ratings: event.ratings ?? 0, voc: event.value ?? null,
     gap: event.kind === ANOMALY_EVENT ? -(event.delta ?? 0) : event.planGap ?? 0,
@@ -585,12 +543,8 @@ export function eventImpact(event, rows) {
   return { impact: Math.max(0, gap) * Math.min(1, ratings / channelRatings), ratings, gap, voc: weighted('voc') };
 }
 
-/**
- * Кандидаты в карточки: крупные события, чей последний день лежит в интервалах графика, от большего вклада в VOC
- * канала; при равном — свежее. На интервал — один кандидат, с большим вкладом: карточки одной даты встали бы друг на
- * друга, а разрезы одного снижения (канал, сегмент, триггер) заняли бы весь топ. `rows` — оценки среза графика.
- * Сколько из них встанет на график, решает раскладка.
- */
+
+
 export function majorEvents(events, buckets, rows = []) {
   const ranked = events.filter((event) => CARD_KINDS.has(event.kind))
     .map((event) => ({ event, index: bucketIndex(buckets, event.date), size: eventImpact(event, rows) }))

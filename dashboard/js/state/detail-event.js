@@ -1,4 +1,4 @@
-/** J-21: отдельный фильтр события меняет только детализацию, не общий срез. */
+ 
 import { normalizedDays } from './chart-selection.js';
 import { splitVersionKey } from '../core/antidrivers.js';
 import { DIMENSIONS, osName } from '../core/dimensions.js';
@@ -21,7 +21,7 @@ export function eventDetail(event, channel) {
   let key = event.key ?? channel;
   if (event.kind === 'rollout' && event.os) { dimension = 'os'; key = osName(event.os); }
   if (event.kind === 'incident' && event.product) { dimension = 'product'; key = event.product; }
-  /* J-191: версии нет среди измерений детализации — релиз и пропажа по версии сужают её до ОС версии */
+   
   if (event.dimension === 'app_version') {
     const os = event.os ?? splitVersionKey(event.key ?? '').os;
     dimension = os ? 'os' : 'channel';
@@ -37,7 +37,7 @@ export function sameDetailEvent(left, right) {
 
 export function detailRows(context) {
   const selected = normalizeDetailEvent(context.state.detailEvent);
-  /* J-49: день с графика детализацию не сужает; событие календаря передаёт свои дни (J-21) */
+   
   if (!selected || (context.state.channel && context.state.channel !== selected.channel)) return context.slice;
   const days = new Set(selected.days);
   const rows = context.select({ from: selected.days[0], to: selected.days.at(-1) }).rows;

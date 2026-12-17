@@ -1,8 +1,5 @@
-/*
-  Выбор месяца дайджеста (неделя 16–22.11): дайджест считается за календарный месяц, а не за период шапки —
-  период 01.04–30.06 молча показывал «Май 2026». В шапке страницы дайджеста вместо периода — «Месяц»: месяцы с
-  оценками, новые сверху, строка на год. Те же кнопки-пресеты, что у выбора периода, — выбранный подсвечен.
-*/
+
+
 
 import { MONTHS, monthName } from '../core/format.js';
 import { element } from '../ui/dom.js';
@@ -10,10 +7,10 @@ import { icon } from '../ui/icons.js';
 import { bindPopover, popoverPanel } from '../ui/popover.js';
 
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-/** «Май 2026» — подпись триггера и доступное имя кнопки месяца. */
+ 
 export const monthTitle = (month) => `${capitalized(monthName(month))} ${month.slice(0, 4)}`;
 
-/** Месяцы `YYYY-MM` по годам, новые сверху: [[год, [месяцы по убыванию]], …]. */
+ 
 export function monthRows(months) {
   const years = new Map();
   for (const month of [...months].sort().reverse()) {

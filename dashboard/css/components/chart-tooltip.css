@@ -1,4 +1,4 @@
-/* Подсказка на графике: стоит в его сцене по --tooltip-x / --tooltip-y, их ставит showChartTooltip */
+
 .chart-tooltip {
   position: absolute;
   z-index: 2;
@@ -19,7 +19,7 @@
   display: none;
 }
 
-/* J-47: значение и подсказка действия — двумя строками, подсказка тише */
+
 .chart-tooltip__value,
 .chart-tooltip__hint {
   display: block;
@@ -41,7 +41,7 @@
   transform: translate(-100%, -100%);
 }
 
-/* Над точкой по центру; translate, а не transform: проявление карточки анимирует transform и сдвигало бы подсказку */
+
 .chart-tooltip--centered {
   inset-inline-start: var(--tooltip-x);
   display: grid;

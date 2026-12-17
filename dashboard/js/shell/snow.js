@@ -1,7 +1,5 @@
-/*
-  Новогодние снежинки поверх страницы — украшение, исключение из D-56. Включены по умолчанию,
-  отказ зрителя хранится в localStorage. Убрать совсем — docs/ui-shell.md, «Снежинки».
-*/
+
+
 
 import { element, svgNode } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -10,7 +8,7 @@ import { motionAllowed } from '../ui/motion.js';
 export const SNOW_KEY = 'voc.snow';
 const OFF = 'off';
 const FLAKES = 32;
-/* Первый день без снега, по часам зрителя: праздники и первая рабочая неделя позади */
+ 
 const SEASON_END = new Date(2027, 0, 21);
 const SHAPES = ['snowflake-branch', 'snowflake-hex', 'snowflake-star', 'snowflake-fern'];
 
@@ -44,13 +42,13 @@ function flake(_, index) {
   const spin = between(6, 30);
   const twinkle = between(2, 5);
   const look = {
-    /* Запас слева за краем окна: ветер дует только вправо и иначе оголил бы левую часть */
+     
     '--snow-left': `${between(-35, 100)}%`,
     '--snow-size': `${size}px`,
     '--snow-opacity': between(0.25, 0.6),
     '--snow-drift': `${between(-60, 60)}px`,
     '--snow-fall': `${fall}s`,
-    /* Отрицательная задержка: снег уже идёт, а не начинается у верхнего края */
+     
     '--snow-delay': `${-between(0, fall)}s`,
     '--snow-spin': `${spin}s`,
     '--snow-spin-delay': `${-between(0, spin)}s`,
@@ -63,7 +61,7 @@ function flake(_, index) {
   return { node, size, blown: 0 };
 }
 
-/* Порыв сносит снежинку от места, куда её уже снесло; крупную — дальше, она кажется ближе */
+ 
 function blow(flakes) {
   const power = between(120, 360);
   for (const item of flakes) {
@@ -73,7 +71,7 @@ function blow(flakes) {
   }
 }
 
-/* Новое падение начинается над окном — там снос незаметно обнуляется */
+ 
 function settle(item) {
   item.blown = 0;
   item.node.style.setProperty('transition', 'none');
@@ -101,7 +99,7 @@ function snowLayer() {
 
 const snowPossible = () => new Date() < SEASON_END && motionAllowed();
 
-/** Приводит слой снега к выбору зрителя; после сезона и при `prefers-reduced-motion` снега нет. */
+ 
 export function syncSnow() {
   const shown = snowEnabled() && snowPossible();
   if (shown && !layer) {
@@ -120,14 +118,14 @@ function setSnow(on) {
     if (on) globalThis.localStorage?.removeItem(SNOW_KEY);
     else globalThis.localStorage?.setItem(SNOW_KEY, OFF);
   } catch {
-    /* Хранилище недоступно — выбор живёт до перезагрузки */
+     
   }
   syncSnow();
 }
 
-/** Кнопка снежинок; `null`, когда снега быть не может и выключать нечего. */
+ 
 export function snowToggle() {
-  /* Шапка перерисовывается и после смены даты или системной настройки: слой и кнопка меняются вместе */
+   
   syncSnow();
   if (!snowPossible()) return null;
   const button = element('button', 'snow-toggle');

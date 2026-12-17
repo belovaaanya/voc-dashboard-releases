@@ -1,13 +1,5 @@
-/*
-  Загрузка CSV в десктопном приложении (docs/desktop-app.md): с компьютера или
-  вложениями страницы Confluence, если ссылка задана в сборке, — в фоне, по галочке, с
-  сессией Confluence из окна приложения; логин и токен окно не спрашивает. Кнопка появляется, только если сервер страницы
-  отвечает на `api/data` — это делает лишь сервер приложения; на Pages и в
-  `start.sh` шапка прежняя.
 
-  Узел один на страницу: шапка перерисовывается на каждый фильтр, а открытое окно
-  загрузки и идущая сборка не должны сбрасываться.
-*/
+
 
 import { element, overflowTitle } from '../ui/dom.js';
 import { noticeBar } from '../components/notice-bar.js';
@@ -30,7 +22,7 @@ const POLL_IDLE_MS = 30_000;
 let control = null;
 let notice = null;
 
-/* Строка над шапкой: появилось новое из Confluence или нужен вход. Узел один, как у обновления приложения */
+ 
 function noticeNode() {
   if (notice) return notice;
   const { item, text, button: action } = noticeBar({ action: 'data-notice' });
@@ -54,20 +46,18 @@ function noticeNode() {
   return notice;
 }
 
-/* Имена и размеры файлов тела запроса: имена кириллические, поэтому заголовок — в URI-кодировке */
+ 
 export function importHeader(files) {
   return encodeURIComponent(JSON.stringify(files.map((file) => ({ name: file.name, size: file.size }))));
 }
 
-/* Новый период выгрузки выбирается по умолчанию только в адресе без параметров (README, «Данные») */
+ 
 function reloadClean() {
   location.assign(location.pathname);
 }
 
-/*
-  J-?: после переразметки лист канала заменяется одним действием — «Заменить данные АБМ»: выбранный файл встаёт вместо
-  всех частей листа, имя файла не важно. Раньше лист убирали и загружали заново
-*/
+
+
 function replaceButton(sheet, onReplace) {
   const input = element('input', 'visually-hidden');
   input.type = 'file';
@@ -101,7 +91,7 @@ function renderSheets(list, sheets, onRemove, onReplace) {
     remove.type = 'button';
     remove.setAttribute('aria-label', `Убрать лист «${sheet.name}»`);
     let timer = null;
-    /* Второе нажатие подтверждает: убранный лист вернёт только повторная загрузка */
+     
     remove.addEventListener('click', () => {
       if (remove.dataset.confirm === 'true') {
         clearTimeout(timer);
@@ -115,7 +105,7 @@ function renderSheets(list, sheets, onRemove, onReplace) {
         remove.textContent = 'Убрать';
       }, CONFIRM_MS);
     });
-    /* Время — под названием: колонка «Заменить» иначе обрезала бы «Справочник АБМ» */
+     
     const label = element('span', 'data-import__label');
     label.append(name, time);
     row.append(label, ...(sheet.rating ? replaceButton(sheet, onReplace) : [element('span')]), remove);
@@ -138,7 +128,7 @@ function renderStatus(status, { text, items = [], more = null, extra = null, act
   if (action) status.append(action);
 }
 
-/* Ответ мог не прийти и после того, как приложение всё приняло: причину не угадываем, просим сверить список листов */
+ 
 export function requestFailure(error) {
   if (error instanceof AppRefused) return 'Приложение не приняло запрос. Повторите; если не поможет, напишите через «Оставить обратную связь».';
   return 'Приложение не ответило. Закройте окно и откройте снова: если список листов не изменился, повторите. Не поможет — перезапустите приложение.';
@@ -147,10 +137,8 @@ export function requestFailure(error) {
 const RATINGS = ['оценка', 'оценки', 'оценок'];
 const RATINGS_TO_REMOVE = ['оценку', 'оценки', 'оценок'];
 
-/*
-  Прежние оценки дат нового файла, которых в нём нет: удалены в источнике или файл — правка части оценок.
-  Приложение их не различает, поэтому убирает только по кнопке; null — таких нет
-*/
+
+
 export function missingNotice(missing = []) {
   if (!missing.length) return null;
   const total = missing.reduce((sum, item) => sum + item.count, 0);
@@ -161,7 +149,7 @@ export function missingNotice(missing = []) {
   };
 }
 
-/* Итог успешной сборки для окна; null — сообщать нечего, страница открывается сразу */
+ 
 export function importOutcome({ rejected = [], warnings = [], waiting_for_ratings: waiting = false }, done) {
   const notice = 'Можно не исправлять:';
   if (waiting) {
@@ -181,7 +169,7 @@ export function importOutcome({ rejected = [], warnings = [], waiting_for_rating
   return warnings.length ? { text: `${done} ${notice}`, items: warnings } : null;
 }
 
-/* Строка состояния Confluence: подсказка отказа важнее общего текста */
+ 
 export function confluenceStatus(state) {
   if (state?.state === 'checking') return 'Проверяем Confluence…';
   if (state?.hints?.length) return state.hints.join(' ');
@@ -217,7 +205,7 @@ function diskSource() {
   const section = element('section', 'data-import__source');
   section.append(
     element('h3', 'control-popover__subtitle', 'С компьютера'),
-    /* J-126: главное — выбрать все файлы разом и как назвать часть данных канала; иначе ошибка про канал и справочник непонятна */
+     
     element('p', 'data-import__note', 'Выберите сразу все CSV из папки выгрузки (⌘A в окне выбора): оценки проверяются вместе со справочником своего канала. По имени файла приложение понимает, что в нём, поэтому имя — точно как в примерах: АБМ.csv, НИБ.csv, plan.csv, audience.csv, rollouts_data.csv, Справочник АБМ.csv. Счётчик срабатываний загружайте как есть: приложение узнает его по колонкам. Новый месяц или переразметку добавьте к прежним оценкам, дописав к имени два подчёркивания: НИБ__2026-11.csv.'),
   );
   const actions = element('div', 'control-popover__actions');
@@ -226,7 +214,7 @@ function diskSource() {
   return { section, pick, input };
 }
 
-/* Confluence: вход — на сайте Confluence в окне приложения; раздел есть, только если ссылка задана в сборке */
+ 
 function wikiSource() {
   const auto = element('input', 'control-popover__checkbox');
   auto.type = 'checkbox';
@@ -264,9 +252,9 @@ function showConfluence({ auto, wikiStatus, fetchPage }, settings, importing) {
   wikiStatus.hidden = !text;
 }
 
-/* Загрузка и удаление листов: занятость окна, итог в статусе, список листов */
+ 
 function sheetImporter({ panel, list, status, disk, wiki }) {
-  /* Последний известный список: после отказа строки рисуются заново и «Точно убрать» не остаётся взведённым */
+   
   const session = { importing: false, sheets: [] };
   const showSheets = (next) => {
     session.sheets = next;
@@ -283,7 +271,7 @@ function sheetImporter({ panel, list, status, disk, wiki }) {
   const settle = (result, done) => {
     if (result.failed) {
       showSheets(session.sheets);
-      /* Пока листов нет, «прежних данных» тоже нет */
+       
       renderStatus(status, { text: session.sheets.length ? 'Дашборд не обновлён — прежние данные на месте:' : 'Файлы не загружены:', items: result.errors });
       return;
     }
@@ -323,7 +311,7 @@ function sheetImporter({ panel, list, status, disk, wiki }) {
         renderStatus(status, { text: requestFailure(failure) });
         return;
       }
-      /* Ошибка разбора ответа — не обрыв связи: свой текст, иначе окно осталось бы на «Собираем…» */
+       
       try {
         settle(result, done);
       } catch {
@@ -355,7 +343,7 @@ function sheetImporter({ panel, list, status, disk, wiki }) {
     const files = [...disk.input.files];
     disk.input.value = '';
     if (!files.length) return;
-    /* Blob склеивает файлы без чтения в память страницы; границы сервер берёт из заголовка */
+     
     await run('Собираем дашборд…', 'Данные обновлены.', () => request(API_IMPORT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream', 'X-Import-Files': importHeader(files) },
@@ -365,7 +353,7 @@ function sheetImporter({ panel, list, status, disk, wiki }) {
   return { session, showSheets, settle };
 }
 
-/* Итог Confluence приходит не ответом на запрос, а опросом: работа идёт в потоке приложения */
+ 
 function confluenceSync({ panel, status, wiki }, importer) {
   let revision = null;
   let awaiting = false;
@@ -378,7 +366,7 @@ function confluenceSync({ panel, status, wiki }, importer) {
     if (arrived && awaiting && !panel.hidden) {
       importer.settle({ sheets: state.sheets, warnings: state.warnings, rejected: state.hints?.map((hint) => ({ hint })) }, 'Данные обновлены.');
     } else if (arrived && (awaiting || !importer.session.sheets.length)) {
-      /* Окно закрыто (вход из строки над шапкой) или дашборд пуст: показывать предупреждения негде, они останутся в окне */
+       
       reloadClean();
     } else if (arrived) {
       importer.showSheets(state.sheets ?? []);
@@ -390,7 +378,7 @@ function confluenceSync({ panel, status, wiki }, importer) {
     }
     if (state.state !== 'checking') awaiting = false;
   };
-  /* Новый опрос отменяет идущий: устаревший ответ не должен снять `awaiting` и продолжить вторую цепочку таймеров */
+   
   let pollId = 0;
   const poll = async () => {
     clearTimeout(timer);
@@ -414,7 +402,7 @@ function confluenceSync({ panel, status, wiki }, importer) {
       return;
     }
     renderStatus(status, { text: '' });
-    /* Строка «новые данные» остаётся: проверка её не отменяет */
+     
     if (noticeNode().kind === 'login') noticeNode().hide();
     applyConfluence(result);
     poll();
@@ -444,7 +432,7 @@ function buildControl() {
   panel.append(ui.list, ui.disk.section, ui.wiki.section, ui.status, ui.version);
   item.append(trigger, panel);
   bindPopover(item, trigger, panel);
-  /* У правого края окно раскрывается влево; если слева ему не хватает места — вправо */
+   
   trigger.addEventListener('click', () => {
     if (panel.hidden) return;
     const right = trigger.getBoundingClientRect().right;
@@ -456,7 +444,7 @@ function buildControl() {
     importer.showSheets(body.sheets);
     item.hidden = false;
   }).catch(() => {});
-  /* Прежняя сборка не знает `api/app`, а без ссылки в сборке Confluence выключен: загрузка с компьютера работает */
+   
   appState().then((state) => {
     if (!state) return;
     if (state.confluence?.available) {
@@ -469,13 +457,13 @@ function buildControl() {
   return item;
 }
 
-/** Строка «новые данные / нужен вход» над шапкой или null вне локального сервера. */
+ 
 export function dataNoticeControl() {
   if (!isLocalHost(globalThis.location?.hostname)) return null;
   return noticeNode().item;
 }
 
-/** Кнопка «Обновить данные» для шапки или null вне локального сервера. */
+ 
 export function dataImportControl() {
   if (!isLocalHost(globalThis.location?.hostname)) return null;
   control ??= buildControl();

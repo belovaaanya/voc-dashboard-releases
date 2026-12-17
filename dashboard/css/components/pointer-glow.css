@@ -1,8 +1,4 @@
-/*
-  Угол карточки тянется к курсору (docs/ui-library.md): пятно одно — свечение самой карточки, его центр — `--pointer-lean-at`.
-  Блок задаёт зону `--pointer-lean-zone` от левого края и предел сдвига `--pointer-lean-reach`; ширина пятна не больше
-  `--pointer-lean-width`, поэтому и в крайнем положении оно остаётся в зоне
-*/
+
 .pointer-lean-host--corner {
   --pointer-lean-at: var(--pointer-lean-x, 0px) calc(100% + var(--pointer-lean-y, 0px));
   --pointer-lean-width: calc(var(--pointer-lean-zone) - var(--pointer-lean-reach));
@@ -10,8 +6,7 @@
   isolation: isolate;
 }
 
-/* Без тона плана угол в покое пуст: нейтральный проявляется при наведении на том же месте. Переход — только у наведения:
-   при смене тона плана без курсора угол не вспыхивает (D-56) */
+
 .pointer-lean-host.pointer-lean-host--corner.card--plan-glow:not([data-plan-glow^='above'], [data-plan-glow^='below'])::after {
   content: '';
   position: absolute;

@@ -1,9 +1,5 @@
-/**
- * Периоды дашборда: preset → диапазон дат и «предыдущий аналогичный» (`D-23`, `J-85`).
- *
- * Диапазон — включительно с обеих сторон, даты — ISO `YYYY-MM-DD` в UTC:
- * дашборд сравнивает календарные сутки, а не моменты времени.
- */
+
+
 
 import { addDays, dayCount, earliestDate, isoDate, parseIso } from './dates.js';
 
@@ -16,7 +12,7 @@ export const PRESETS = [
   'calendar-year',
   'days-365',
   'years-5',
-  /* Выбор периода шапки (14.11): быстрые окна, прошлая неделя, третий месяц и квартал назад */
+   
   'days-7',
   'days-30',
   'previous-week',
@@ -24,13 +20,13 @@ export const PRESETS = [
   'previous-quarter-2',
 ];
 
-/* Окно последних N дней — до последней даты выгрузки включительно */
+ 
 const ROLLING_DAYS = { 'days-7': 7, 'days-30': 30, 'days-365': 365 };
 
-/** Границы календарного периода preset'а, внутрь которого попадает `date`. */
+ 
 const CALENDAR_BOUNDS = {
   month: (year, month) => [[year, month, 1], [year, month + 1, 0]],
-  /* J-61: прошлый месяц и квартал — полный блок перед тем, в который попадает дата */
+   
   'previous-month': (year, month) => [[year, month - 1, 1], [year, month, 0]],
   quarter: (year, month) => [[year, month - (month % 3), 1], [year, month - (month % 3) + 3, 0]],
   'previous-quarter': (year, month) => [[year, month - (month % 3) - 3, 1], [year, month - (month % 3), 0]],
@@ -42,10 +38,8 @@ const CALENDAR_BOUNDS = {
   'years-5': (year) => [[year - 4, 0, 1], [year, 12, 0]],
 };
 
-/**
- * Сдвиг назад по `from`, а не по длине блока: `CALENDAR_BOUNDS` разворачивает
- * год в блок сам, поэтому для `years-5` шаг — год, а не пятилетие.
- */
+
+
 const CALENDAR_STEP = {
   month: { months: 1 },
   'previous-month': { months: 1 },
@@ -58,7 +52,7 @@ const CALENDAR_STEP = {
   'years-5': { months: 12 },
 };
 
-/** Календарный блок preset'а целиком, без обрезки по сегодня: месяц, квартал, полугодие, год. */
+ 
 export function calendarRange(preset, date) {
   const bounds = CALENDAR_BOUNDS[preset];
   if (!bounds) throw new Error(`Неизвестный preset периода: ${preset}`);
@@ -67,7 +61,7 @@ export function calendarRange(preset, date) {
   return { from: isoDate(start), to: isoDate(end) };
 }
 
-/* Прошлая неделя — последняя полная неделя пн–вс до даты выгрузки: если выгрузка кончается воскресеньем, это её неделя */
+ 
 function previousWeek(today) {
   const day = parseIso(today);
   const sunday = addDays(day, -(day.getUTCDay() % 7));
@@ -100,16 +94,13 @@ export function customPeriod(from, to) {
   return { preset: 'custom', from: start, to: end, complete: true };
 }
 
-/**
- * Возвращает период той же формы, что `resolvePreset`: результат сам является
- * периодом, поэтому «май → апрель → март» — это повторный вызов, а не потеря
- * календарной семантики.
- */
+
+
 export function previousPeriod(period) {
   const step = CALENDAR_STEP[period.preset];
   if (!step) return precedingRange(period);
 
-  // J-85 (отменяет D-24): неполный период сравнивается с предыдущим целиком.
+   
   return { preset: period.preset, ...shiftCalendarBlock(period.preset, period.from, step.months), complete: true };
 }
 
@@ -132,7 +123,7 @@ function shiftCalendarBlock(preset, from, months) {
     start.getUTCMonth() - months,
     1,
   ]);
-  /* Прошлый месяц/квартал сдвигается как свой блок: bounds «предыдущего» от сдвинутой даты ушли бы на шаг дальше */
+   
   const [previousStart, previousEnd] = CALENDAR_BOUNDS[BLOCK_OF[preset] ?? preset](
     shifted.getUTCFullYear(),
     shifted.getUTCMonth(),
@@ -149,15 +140,8 @@ function normalize(value) {
   return isoDate(parseIso(value));
 }
 
-/**
- * Период по умолчанию берётся из выгрузки, а не из часов машины (`D-41`): на
- * фиксированных датах сэмпла «по сегодня» дало бы пустой дашборд при первой же
- * загрузке.
- *
- * Месяц раскрывается здесь, а не читается из `period.current`: строка
- * `YYYY-MM` не знает последней оценки, по которой месяц обрезан. Расхождение двух полей манифеста — ошибка
- * сборки, а не повод молча выбрать одно из них.
- */
+
+
 export function defaultPeriod({ to, current } = {}) {
   const period = resolvePreset('month', to);
   if (current && period.from.slice(0, 7) !== current) {
@@ -166,27 +150,17 @@ export function defaultPeriod({ to, current } = {}) {
   return period;
 }
 
-/**
- * J-37: подпись базы сравнения не шире данных. Прошлый период, начатый до
- * первой оценки, сравнивается только с днями, где оценки есть, — так его и
- * подписываем. Без строк период возвращается как есть.
- */
-/**
- * J-65: база дельт карточек метрик — по оценкам канала за прошлый период, а не по срезу
- * с фильтром сегмента: сегментные карточки сравнивают без этого фильтра (D-43)
- */
+
+
+
+
 export function metricsBase(period, rows) {
   if (!period || !rows?.some(({ appeal_date: date }) => date >= period.from && date <= period.to)) return null;
   return comparedPeriod(period, rows);
 }
 
-/**
- * Окно сравнения «равное число дней»: неполный календарный период (месяц, квартал по сегодня) сравнивается не
- * с прошлым целиком (J-85), а с тем же числом дней прошлого периода от его начала: 01.11–09.11 → 01.10–09.10.
- * Окно не выходит за конец прошлого периода: 30 дней марта → весь февраль. Полный период и произвольный диапазон
- * (прошлый — уже той же длины, вплотную перед ним) сравниваются с прошлым целиком. `dataFrom` — начало выгрузки:
- * окно, которое начинается раньше, — null, сравнивать не с чем
- */
+
+
 export function equalDaysPeriod(period, previous, dataFrom = null) {
   if (!period || !previous) return null;
   const end = period.complete === false

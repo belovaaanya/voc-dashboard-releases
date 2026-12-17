@@ -1,4 +1,4 @@
-/* Выгрузка блока в Excel (J-15): разрез, период и фильтры — как на экране, первым листом — параметры */
+ 
 
 import { CHANNEL_DIMENSION, DIMENSIONS } from './dimensions.js';
 import { formatDate, formatDateRange, formatInterval } from './format.js';
@@ -34,7 +34,7 @@ export function parameterSheet(context, block, extra = []) {
 const ZONE_LABELS = { [BELOW_PLAN]: 'Ниже плана', [IN_PLAN]: 'В плане', [ABOVE_PLAN]: 'Выше плана' };
 const zoneOf = (voc, plan) => ZONE_LABELS[planStatus(voc, plan)] ?? null;
 
-/* Прошлый период — та же сетка интервалов со сдвигом: строка N сравнивается с N-м интервалом прошлого */
+ 
 export function dynamicsSheets(context, { current, previous, plan }, scale) {
   const rows = current.map((bucket, index) => [
     formatDate(bucket.from),
@@ -65,7 +65,7 @@ const matrix = (name, heatmap, rowLabel, value, rowTitle = 'Элемент') => 
   ],
 });
 
-/* Все строки разреза, а не только раскрытые на экране: «Показать ещё» — про чтение, не про состав выгрузки */
+ 
 export function antidriverSheets(context, heatmap, { cut, cutKey, scale, rowTitle, extra = [] }) {
   const label = (key) => context.label(cutKey, key);
   const parameters = parameterSheet(context, 'Ключевые срезы', [['Разрез', cut], ['Гранулярность', scaleLabel(scale)], ...extra]);
@@ -86,7 +86,7 @@ export function antidriverSheets(context, heatmap, { cut, cutKey, scale, rowTitl
     matrix('VOC', heatmap, label, (cell) => roundVoc(cell.voc), rowTitle),
     matrix('Оценки', heatmap, label, (cell) => cell.mentions, rowTitle),
     matrix('Урон', heatmap, label, (cell) => (cell.voc === null ? null : roundImpact(cell.damage)), rowTitle),
-    /* J-135: VOC интервала минус VOC без оценок с элементом; пусто — элемента нет или без него оценок не остаётся */
+     
     matrix('Влияние', heatmap, label, (cell) => (cell.influence === null || cell.influence === undefined ? null : roundImpact(cell.influence)), rowTitle),
   ];
 }
@@ -96,11 +96,8 @@ export function exportFileName(block, context) {
   return safeFileName(`${block} ${context.label(CHANNEL_DIMENSION, context.state.channel)} ${from} — ${to}`);
 }
 
-/*
-  Таблица «Прямая речь: детализация» — все строки после фильтров колонок, поиска и сортировки, как на экране,
-  а не только показанная порция; колонки и их порядок — видимые колонки таблицы. Пины клиента здесь есть: таблица и
-  её Excel — единственные места, где они показываются
-*/
+
+
 export function detailSheets(context, { header, rows, extra = [] }) {
   return [
     parameterSheet(context, 'Прямая речь: детализация', extra),
@@ -108,7 +105,7 @@ export function detailSheets(context, { header, rows, extra = [] }) {
   ];
 }
 
-/* «Топ проблем» — все строки после фильтра группы и поиска в порядке сортировки, а не только показанная порция */
+ 
 export function problemSheets(context, { header, rows, extra = [] }) {
   return [
     parameterSheet(context, 'Топ проблем', extra),

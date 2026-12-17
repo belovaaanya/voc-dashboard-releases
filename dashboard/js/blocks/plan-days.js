@@ -1,8 +1,5 @@
-/*
-  Плитка второй строки метрик (J-85, композиция J-87): сколько дней периода VOC среза
-  был ниже, выше и в коридоре плана. Слева подписи с числами дней, кольцо справа —
-  их доли, поэтому цвет здесь не единственный носитель (D-26).
-*/
+
+
 
 import { EMPTY } from '../shell/block.js';
 import { element } from '../ui/dom.js';
@@ -22,11 +19,8 @@ const PARTS = [
 ];
 const CSS_STOP = (name, at) => `var(--plan-days-${name}) ${at}%`;
 
-/*
-  Каждая дуга — от насыщенного начала к прозрачному концу по ходу часовой стрелки (J-106).
-  У SVG-обводки нет градиента вдоль окружности, поэтому кольцо — конический градиент
-  с маской. Границы дуг — резкие: начало следующей стоит в той же точке, что конец прошлой
-*/
+
+
 function ringArcs(parts) {
   const shown = parts.filter(({ value }) => value > 0);
   const total = shown.reduce((sum, { value }) => sum + value, 0);
@@ -54,7 +48,7 @@ function ringNode(parts) {
 function legendNode(parts, row) {
   const legend = element(row ? 'div' : 'ul', 'plan-days__legend');
   for (const part of parts) {
-    /* J-198: точка → подпись → число: числа одной колонкой справа, вровень по правому краю */
+     
     const cells = [legendMarker(part.tone, 'dot', { large: true }), element('span', 'plan-days__caption', part.caption), element('span', 'plan-days__count', part.count)];
     const item = row ? row(part) : element('li');
     item.classList.add('plan-days__item');
@@ -64,31 +58,26 @@ function legendNode(parts, row) {
   return legend;
 }
 
-/*
-  Кольцо с легендой «Дней относительно плана» — общий вид для долей из трёх частей (плитка «Эмоции» над «Топ проблем»):
-  `parts` — { status: 'below' | 'above' | 'in' (цвета дуги --plan-days-*), caption, tone (точка легенды), value, count }.
-  `row(part)` — свой элемент строки (кнопка выбора); без него строки — пункты списка
-*/
+
+
 export function ringLegend(parts, { row } = {}) {
   const layout = element('div', 'plan-days');
-  /* Ячейка кольца: её ширину задаёт сетка — остаток после легенды, не больше токена */
+   
   const slot = element('div', 'plan-days__ring-slot');
   slot.append(ringNode(parts));
   layout.append(legendNode(parts, row), slot);
   return layout;
 }
 
-/*
-  На главной на этом месте всегда «Конверсия опроса в оценку» (решение пользователя); в разделе «Для аналитика» —
-  конверсия за целый месяц, за другой период — дни плана
-*/
+
+
 export function renderPlanDays(block, context) {
   const conversion = !context.analyst || isWholeMonth(context.period, context.rows);
   block.element?.classList.toggle('card--conversion', conversion);
-  /* Пометку заглушки ставит сама конверсия; дни плана её снимают, иначе их «Нет плана» осталось бы под заглушкой */
+   
   if (!conversion) block.element?.classList.remove('card--conversion-pending');
   if (conversion) {
-    /* «Для продакта» карточка на две колонки — пять ступеней, как в макете; у аналитика узкая (≈280 px) — три ступени */
+     
     renderConversion(block, { ...context, compact: Boolean(context.analyst) });
     return;
   }

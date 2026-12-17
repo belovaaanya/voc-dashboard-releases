@@ -1,4 +1,4 @@
-/* Переключатель «вкл / выкл» дорожкой: «С кэшбеком» в шапке и «VOC 2.1» в боковом меню */
+ 
 import { element } from '../ui/dom.js';
 
 export function switchControl({ label, checked, action, onChange, labelClass = '' }) {

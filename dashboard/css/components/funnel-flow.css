@@ -1,9 +1,4 @@
-/*
-  Воронка этапами-колонками — js/components/funnel-flow.js. Без цвета: внутренний слой — серый по колонкам от
-  `--funnel-fill-start` к `--funnel-fill-end`, внешние — непрозрачные `--funnel-layer-*` (тон, смешанный с подложкой).
-  Сетка: итог, затем ступени-колонки во всю высоту — число, чип в потоке, подпись (`--notes` — и второстепенная строка);
-  поток — в строке чипов. Доли колонок задаёт блок, `--funnel-flow-min` — наименьшая высота потока
-*/
+
 .funnel {
   --funnel-flow-min: calc(var(--space-6) + var(--space-1));
   display: grid;
@@ -46,14 +41,14 @@
   text-align: center;
 }
 
-/* Колонка каждой ступени задана явно: поток занимает среднюю строку во всю ширину, автоплейсмент увёл бы ступени вбок */
+
 .funnel-step:nth-child(1) { grid-column: 1; }
 .funnel-step:nth-child(2) { grid-column: 2; }
 .funnel-step:nth-child(3) { grid-column: 3; }
 .funnel-step:nth-child(4) { grid-column: 4; }
 .funnel-step:nth-child(5) { grid-column: 5; }
 
-/* Разделители ступеней — во всю высоту, поперёк потока, как в референсе */
+
 .funnel-step + .funnel-step {
   border-inline-start: var(--hairline) solid var(--color-border);
 }
@@ -88,10 +83,10 @@
   white-space: nowrap;
 }
 
-/* Доля от предыдущей ступени — второстепенно, под подписью */
+
 .funnel-step__note {
   grid-row: 4;
-  /* Место держится и без доли: высота карточки не прыгает при выборе месяца */
+  
   min-height: 1lh;
   color: var(--color-text-tertiary);
   font: var(--type-caption);
@@ -99,7 +94,7 @@
   white-space: nowrap;
 }
 
-/* Ответвление — не следующая ступень: отступом от потока и приглушённо, без окраски */
+
 .funnel-step--branch {
   margin-inline-start: var(--space-6);
 }
@@ -108,15 +103,12 @@
   color: var(--color-text-secondary);
 }
 
-/*
-  Края потока гаснут: слева — вместе с прогрессивным размытием (FLOW_BLUR), справа — тонкий хвост, короче.
-  `contain: size` — пропорция viewBox не растит строку потока: высоту задают соседи, поток её заполняет
-*/
+
 .funnel-flow {
   --flow-ink: var(--color-text-strong);
   display: block;
   contain: size;
-  /* Растяжение, а не height: 100% — WebKit (окно приложения) считал процент от всей сетки, и поток вылезал за карточку */
+  
   align-self: stretch;
   justify-self: stretch;
   overflow: visible;
@@ -128,14 +120,14 @@
 .funnel-flow__layer--far { fill: var(--funnel-layer-far); }
 .funnel-flow__layer--near { fill: var(--funnel-layer-near); }
 
-/* Тоны колонок — FLOW_TONES ступеней от светлого к тёмному */
+
 .funnel-flow__stop--0 { stop-color: var(--funnel-fill-start); }
 .funnel-flow__stop--1 { stop-color: var(--funnel-fill-1); }
 .funnel-flow__stop--2 { stop-color: var(--funnel-fill-2); }
 .funnel-flow__stop--3 { stop-color: var(--funnel-fill-3); }
 .funnel-flow__stop--4 { stop-color: var(--funnel-fill-end); }
 
-/* Чип доли: инверсная заливка, цвета содержимого — токены `--inverse-*` (inverse-card.css) */
+
 .funnel-chip {
   display: inline-flex;
   align-items: center;
@@ -150,15 +142,12 @@
   white-space: nowrap;
 }
 
-/* Колонка ≈70 px узкой карточки: доля помещается без наезда на разделитель */
+
 .funnel-chip--compact {
   padding-inline: var(--space-2);
 }
 
-/*
-  Итог над воронкой — одной строкой, чтобы карточка не росла выше соседей: доля, контекст по базовой линии, изменение —
-  справа; не помещаясь, изменение уходит строкой ниже. Под итогом — линия, как у сетки этапов
-*/
+
 .funnel-summary {
   display: flex;
   flex-wrap: wrap;
@@ -178,7 +167,7 @@
   letter-spacing: var(--tracking-value-sm);
 }
 
-/* Узкая карточка: итог кеглем числа ступени — карточка не выше строки шапки */
+
 .funnel-summary--compact {
   padding-block-end: 0;
 }
@@ -209,7 +198,7 @@
   white-space: nowrap;
 }
 
-/* Ступень вне потока: рамкой без заливки, цвета темы */
+
 .funnel-chip--quiet {
   border: var(--hairline) solid var(--color-border);
   background: none;

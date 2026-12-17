@@ -1,4 +1,4 @@
-/* Выбор периода: одна сборка для шапки дашборда и local period блока — preset, свой диапазон, сброс к общему */
+ 
 
 import { PERIOD_ROWS, periodForPreset, presetHasData, presetLabel, clampToData, outOfDataHint, presetName, validateCustomPeriod } from '../state/controls.js';
 import { element } from '../ui/dom.js';
@@ -20,10 +20,8 @@ function dateField(name, labelText, value, manifestPeriod, preset) {
   return { label, input };
 }
 
-/**
- * `scope` и `onReset` — только у local period: имя блока в подписях и возврат к общему периоду.
- * `align: 'end'` раскрывает popover влево — для контрола у правого края карточки.
- */
+
+
 function periodTrigger(period, scope, triggerClass, iconClass) {
   const trigger = element('button', triggerClass);
   trigger.type = 'button';
@@ -38,10 +36,8 @@ function periodTrigger(period, scope, triggerClass, iconClass) {
   return { trigger, show };
 }
 
-/*
-  Три строки — «Быстро», «Месяцы», «Кварталы» — с подписью слева, по три периода, новые слева. Период, у которого в
-  выгрузке нет ни одной даты, недоступен: выбор дал бы пустой дашборд
-*/
+
+
 function presetButtons(period, manifestPeriod, choose) {
   const presets = element('div', 'control-popover__presets');
   const buttons = [];
@@ -72,7 +68,7 @@ function presetButtons(period, manifestPeriod, choose) {
   return { presets, buttons };
 }
 
-/* Свой диапазон: даты, ошибка проверки и «Применить»; «Как у дашборда» — только у local period */
+ 
 function customRangeForm(period, manifestPeriod, { choose, onReset, close }) {
   const form = element('form', 'control-popover__custom');
   form.append(element('h3', 'control-popover__subtitle', 'Свой диапазон'));
@@ -128,7 +124,7 @@ export function periodPicker({ id, period, manifestPeriod, onChange, onReset = n
   };
   const { presets, buttons } = presetButtons(period, manifestPeriod, choose);
   const custom = customRangeForm(period, manifestPeriod, { choose, onReset, close: () => close() });
-  /* Preview таймлайна меняет представление и draft календаря, не URL и расчёт. */
+   
   onPreviewReady?.((next) => {
     show(next);
     custom.from.value = next.from;

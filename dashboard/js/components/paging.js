@@ -1,9 +1,9 @@
-/* Порции списка «Показать ещё» / «Скрыть» — правило фокуса в blocks-antidrivers, «Частотность» */
+ 
 
 import { element } from '../ui/dom.js';
 
 function pagingButton(className, text, { ariaLabel, controls, section }, onClick) {
-  /* Вид — общий класс paging-button (css/components/paging.css); className блока — только адрес для фокуса и тестов */
+   
   const button = element('button', ['paging-button', className].filter(Boolean).join(' '), text);
   button.type = 'button';
   if (section !== null) button.dataset.section = section;
@@ -13,7 +13,7 @@ function pagingButton(className, text, { ariaLabel, controls, section }, onClick
   return button;
 }
 
-/* `onMore` / `onCollapse` перерисовывают и возвращают узел для фокуса; клик указателем не прокручивает к нему */
+ 
 export function pagingButtons({
   shown, total, page, collapsible = true, moreClass, collapseClass, moreLabel = '', collapseLabel = '', controls = '', section = null,
   onMore, onCollapse = () => null,

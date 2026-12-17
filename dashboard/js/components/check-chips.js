@@ -1,4 +1,4 @@
-/* Чипы с галочкой: несколько независимых вариантов, каждый включается и выключается сам; один вариант из нескольких — `segmented` */
+ 
 
 import { element } from '../ui/dom.js';
 
@@ -16,17 +16,15 @@ function chip({ label, title, checked, locked = false, onToggle }) {
   input.addEventListener('change', () => {
     const host = input.closest('.card');
     onToggle();
-    /* Перерисованный блок уносит галочку из DOM: фокус получает она же в новой разметке */
+     
     if (!input.isConnected) [...(host?.querySelectorAll('.check-chip input') ?? [])].find((node) => node.dataset.choice === label && !node.disabled)?.focus();
   });
   field.append(input, element('span', 'check-chip__label', label));
   return field;
 }
 
-/**
- * `selected` — включённые значения, `onChange` получает новый список в порядке `options`. Последний включённый вариант не
- * выключается. `allLabel` — чип «включить всё»; выключенный, он оставляет первый вариант.
- */
+
+
 export function checkChips({ label, caption, allLabel, options, selected, onChange }) {
   const group = element('div', 'check-chips');
   group.setAttribute('role', 'group');

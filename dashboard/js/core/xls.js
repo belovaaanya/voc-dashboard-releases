@@ -1,12 +1,10 @@
-/*
-  Старый Excel (.xls, BIFF8): строки первого видимого листа. Книга — поток `Workbook` внутри контейнера OLE2;
-  читаются только значения ячеек, оформление и формулы пропускаются
-*/
+
+
 
 import { numberCell } from './pin-list.js';
 
 const SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-/* Номера секторов от этого и выше — служебные: конец цепочки, свободный сектор */
+ 
 const LAST_SECTOR = 0xfffffffa;
 const RECORD = { formula: 0x06, eof: 0x0a, password: 0x2f, continue: 0x3c, sheet: 0x85, multiRk: 0xbd, strings: 0xfc, sharedText: 0xfd, number: 0x203, text: 0x204, formulaText: 0x207, rk: 0x27e };
 
@@ -60,7 +58,7 @@ function workbookStream(bytes) {
   const book = entries.find(({ name }) => name.toLowerCase() === 'workbook');
   if (!book) throw new Error('в файле нет книги Excel 97–2003');
   if (book.size >= view.getUint32(56, true)) return read(book.start).subarray(0, book.size);
-  /* Маленькая книга лежит в мини-секторах потока корневой записи */
+   
   const small = 1 << view.getUint16(32, true);
   const store = read(entries.find(({ type }) => type === 5).start);
   const miniFat = numbers(read(view.getUint32(60, true)));
@@ -81,7 +79,7 @@ function* recordsOf(stream, from = 0) {
 
 const decodeChars = (bytes, wide) => (wide ? new TextDecoder('utf-16le').decode(bytes) : String.fromCharCode(...bytes));
 
-/* Общие строки режутся на записи CONTINUE в любом месте; разрезанный текст в новой записи начинается со своего признака ширины */
+ 
 function sharedStrings(parts) {
   let part = 0;
   let at = 0;
@@ -144,14 +142,14 @@ function bookOf(stream) {
     if (type === RECORD.password) throw new Error('книга под паролем');
     inStrings = type === RECORD.strings || (inStrings && type === RECORD.continue);
     if (inStrings) strings.push(body);
-    /* Байт 4 — видимость, байт 5 — вид: 0 — обычный лист, остальные — диаграммы и макросы */
+     
     if (type === RECORD.sheet && !(body[4] & 3) && body[5] === 0) sheets.push(view.getUint32(0, true));
   }
   if (!sheets.length) throw new Error('в книге нет видимого листа');
   return { start: sheets[0], shared: strings.length ? sharedStrings(strings) : [] };
 }
 
-/** Строки первого видимого листа: ячейки текстом, пропуски — пустой текст. */
+ 
 export function xlsRows(bytes) {
   const stream = workbookStream(bytes);
   const { start, shared } = bookOf(stream);
@@ -161,7 +159,7 @@ export function xlsRows(bytes) {
     rows[row][column] = value;
   };
   let formula = null;
-  /* Диаграмма внутри листа — вложенный поток со своим EOF: до её конца ячеек не бывает */
+   
   for (const { type, body, view } of recordsOf(stream, start)) {
     if (type === RECORD.formulaText && formula) put(...formula, shortText(body, view));
     if (![RECORD.formula, RECORD.number, RECORD.text, RECORD.rk, RECORD.multiRk, RECORD.sharedText].includes(type)) continue;
@@ -172,7 +170,7 @@ export function xlsRows(bytes) {
     else if (type === RECORD.text) put(...cell, shortText(body.subarray(6), viewOf(body.subarray(6))));
     else if (type === RECORD.multiRk) for (let at = 4; at + 6 <= body.length - 2; at += 6) put(cell[0], cell[1] + (at - 4) / 6, numberCell(rkNumber(view, at + 2)));
     else {
-      /* Итог формулы — число; 0xFFFF в старших байтах — текст, он в следующей записи */
+       
       formula = view.getUint16(12, true) === 0xffff ? cell : null;
       if (!formula) put(...cell, numberCell(view.getFloat64(6, true)));
     }

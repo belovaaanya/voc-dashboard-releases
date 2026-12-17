@@ -1,4 +1,4 @@
-/** «Затяжное снижение» календаря событий: то же правило, что на странице «Подбор инцидентов», по разрезам среза. */
+ 
 
 import { BELOW, VOC_METRIC } from './anomalies.js';
 import { topTriggers } from './calendar-analysis.js';
@@ -19,7 +19,7 @@ function cutsOf(allRows, channel, reference) {
   ];
 }
 
-/* Почти все коды в выгрузке одиночные: повторы внутри разреза проверяются только у остальных */
+ 
 function repeatedCodes(rows) {
   const seen = new Set();
   const repeated = new Set();
@@ -30,7 +30,7 @@ function repeatedCodes(rows) {
   return repeated;
 }
 
-/* Повтор `voc_ccode` за день — одна оценка, как во всех правилах календаря */
+ 
 function weeklySeries(rows, weeks, cuts) {
   const series = cuts.flatMap(({ dimension, keys }) => keys.map((key) => ({ dimension, key, seen: new Set(), weeks: weeks.map(() => ({ n: 0, sum: 0 })) })));
   const byCut = cuts.map(({ dimension, values }) => ({ values, byKey: new Map(series.filter((item) => item.dimension === dimension).map((item) => [item.key, item])) }));
@@ -54,7 +54,7 @@ function weeklySeries(rows, weeks, cuts) {
   return series.map(({ dimension, key, weeks: totals }) => ({ dimension, key, weeks: totals.map(({ n, sum }) => (n ? { n, mean: sum / n } : null)) }));
 }
 
-/* Под фильтром «Сегмент: ММБ» весь срез и сегмент — одни и те же оценки: остаётся первый по порядку разрезов */
+ 
 function withoutCopies(series) {
   const prints = new Set();
   return series.filter(({ weeks }) => {
@@ -63,10 +63,8 @@ function withoutCopies(series) {
   });
 }
 
-/**
- * Событие стоит на последней неделе, в которую правило ещё срабатывало, и видно, если она задевает период или она — последняя целая. `from` —
- * начало спуска, `days` — недели, которые правило сравнивает с началом окна, и все недели срабатывания после них.
- */
+
+
 export function detectLongDeclines({ rows, allRows = rows, reference, period, channel, dataEnd }) {
   const start = earliestDate(rows);
   if (!start || !channel) return [];
@@ -77,7 +75,7 @@ export function detectLongDeclines({ rows, allRows = rows, reference, period, ch
   const verdicts = declineVerdictsAcross(series.map((item) => item.weeks), { weeks: DECLINE_WEEKS, minDecline: DECLINE_GAP });
   return series.flatMap(({ dimension, key, weeks: samples }, at) => declineRuns(verdicts[at]).flatMap(({ first, last }) => {
     const date = weeks[last].to;
-    /* В начале месяца целой недели в периоде ещё нет: спуск, который шёл в последнюю целую неделю, не пропадает */
+     
     if (date < period.from && last < weeks.length - 1) return [];
     const begin = first + 1 - DECLINE_WEEKS;
     const covered = samples.slice(begin, last + 1);

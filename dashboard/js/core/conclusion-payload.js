@@ -1,4 +1,4 @@
-/** Вход LLM «Главного вывода» (`R-46`): только агрегаты и подписи справочника, без комментариев клиентов и текста агента. */
+ 
 
 import { elementDamage } from './antidrivers.js';
 import { candidatePool, directionCandidates } from './conclusion-pool.js';
@@ -9,7 +9,7 @@ import { roundImpact } from './round.js';
 const ANOMALY_LIMIT = 20;
 const ANTIDRIVER_LIMIT = 5;
 const DRIVER_LIMIT = 5;
-/* Лимиты повторяют проверку тела в `tools/local_server.py`: длиннее — 400 и расчётный вывод */
+ 
 const FILTER_VALUE_LIMIT = 50;
 
 const factorsBySlice = new WeakMap();
@@ -20,10 +20,10 @@ function savedFactors({ slice, previousSlice, reference, label }) {
   return saved?.reference === reference && saved.label === label ? saved.factors : null;
 }
 
-/** Пул кандидатов пары срезов уже посчитан: проверка без расчёта. */
+ 
 export const hasConclusionFactors = (context) => savedFactors(context) !== null;
 
-/** Пул кандидатов вывода (`conclusion-pool.js`): один расчёт на пару срезов для LLM-payload и расчётного вывода. */
+ 
 export function conclusionFactors({ slice, previousSlice, reference, label }) {
   const saved = savedFactors({ slice, previousSlice, reference, label });
   if (saved) return saved;
@@ -37,10 +37,8 @@ export function conclusionFactors({ slice, previousSlice, reference, label }) {
 
 const textOrNull = (value) => (typeof value === 'string' && value ? value : null);
 
-/**
- * Единственное место, знающее форму события календаря: она меняется параллельно,
- * поэтому каждое поле необязательно. Список полей закрытый — `comment` агента сюда не попадает.
- */
+
+
 export function anomalyForLlm(event, label) {
   const dimension = event?.dimension ?? null;
   const channelWide = dimension === 'channel';
@@ -71,7 +69,7 @@ function filtersOf({ state, label }) {
     }));
 }
 
-/** Факторы уже несут VOC и оценки по подписи триггера в обоих периодах: второго разреза среза не нужно. */
+ 
 function antidriverOf({ name, caption, impact, voc, ratings }, sliceSize) {
   return {
     name,
@@ -86,14 +84,14 @@ function antidriverOf({ name, caption, impact, voc, ratings }, sliceSize) {
 const driverOf = ({ name, caption, impact, voc, previousVoc }) =>
   ({ name, type: caption, contribution: roundImpact(impact), voc: roundImpact(voc), previousVoc: roundImpact(previousVoc) });
 
-/** LLM есть о чём спросить: прошлый период и кандидаты по направлению ΔVOC — без событий среза, самого долгого расчёта. */
+ 
 export function asksLlm(context) {
   const decomposition = conclusionFactors(context);
   const ranked = directionCandidates(decomposition);
   return roundImpact(decomposition.previousVoc) !== null && (ranked[0]?.impact < 0 || ranked[0]?.impact > 0);
 }
 
-/** `anomalies` — события среза (`state/event-analysis`): ядро не знает, как их собирает экран. */
+ 
 export function conclusionPayload(context, anomalies) {
   const { slice, period, state, label } = context;
   const decomposition = conclusionFactors(context);
@@ -104,7 +102,7 @@ export function conclusionPayload(context, anomalies) {
     filters: filtersOf(context),
     voc: { current: roundImpact(decomposition.currentVoc), previous: roundImpact(decomposition.previousVoc), ratings: slice.length },
     anomalies: sortInsights(anomalies, 'influence').slice(0, ANOMALY_LIMIT).map((event) => anomalyForLlm(event, label)),
-    /* Пул по направлению ΔVOC: заполнен один список — LLM называет одну главную причину из него, второй — null */
+     
     antidrivers: ranked[0]?.impact < 0 ? ranked.slice(0, ANTIDRIVER_LIMIT).map((factor) => antidriverOf(factor, slice.length)) : [],
     drivers: ranked[0]?.impact > 0 ? ranked.slice(0, DRIVER_LIMIT).map(driverOf) : [],
   };

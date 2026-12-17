@@ -1,9 +1,5 @@
-/*
-  J-115: боковое меню — разделы дашборда, данные выгрузки и методика. Сворачивается до иконок:
-  подписи уходят в подсказку и доступное имя, данные выгрузки — в подсказку иконки. Свёрнутость —
-  удобство зрителя в localStorage. По умолчанию меню свёрнуто (решение 10.12, отменяет встречу 9.12), запоминается только
-  раскрытое; без хранилища — свёрнуто. Ранний скрипт в index.html ставит атрибут до первой отрисовки, чтобы страница не прыгала.
-*/
+
+
 
 import { bindShortWords, formatCount, formatDate, formatDateRange, formatDays } from '../core/format.js';
 import { staleDays } from '../core/freshness.js';
@@ -25,7 +21,7 @@ import { pageLink } from './page-link.js';
 
 export { pageHref } from './page-link.js';
 
-/* Метка статуса — у пункта меню и в шапке карточки: «Бета» видят все, «В разработке» — режим разработчика (core/features.js) */
+ 
 const STATUS_MARKS = {
   [BETA]: { text: 'Бета', tone: 'neutral', hint: 'Бета: раздел в разработке, вид и расчёты могут измениться' },
   [DEV]: { text: 'В разработке', tone: 'orange', hint: 'В разработке: продакты эту страницу не видят' },
@@ -42,19 +38,16 @@ export function statusTag(status) {
 export const NAV_KEY = 'voc.nav';
 const COLLAPSED = 'collapsed';
 const EXPANDED = 'expanded';
-/*
-  J-151: страницы — пункты меню, страница живёт в URL (`page`). Продакты видят «Главную» (роли канала, домик), четыре
-  страницы ролей с портретом вместо иконки, «Раскатки АБМ» и «Сравнение выборок»; остальное — режим разработчика (core/features.js).
-  `hint` — чем пункт отличается от соседнего: подсказка в обоих состояниях меню
-*/
+
+
 export const SECTIONS = [
-  { id: 'roles', label: 'Главная', icon: 'home', hint: 'VOC ролей канала за месяц: категории негатива, драйверы и динамика' },
+  { id: 'roles', label: 'Главная', icon: 'home', hint: 'VOC ролей канала за период: категории негатива, драйверы и динамика' },
   ...Object.entries(ROLE_PAGES).map(([id, role]) => ({ id, label: role, role })),
   { id: 'features', label: 'Раскатки АБМ', icon: 'gantt', hint: 'Раскатки фич по версиям АБМ: когда фича дошла до 10 тыс., 100 тыс. и всех клиентов' },
   { id: 'rollout', label: 'Сравнение выборок', icon: 'rollout', hint: 'Сравнение клиентов раскатки и остальных по списку пинов' },
   { id: 'digest', label: 'VOC-дайджест', icon: 'digest', hint: 'Месяц канала на одном экране: VOC, сегменты, категории негатива и триггеры' },
   { id: 'voc', label: 'Для продакта', icon: 'grid', hint: 'Прежняя главная по всем ролям канала' },
-  /* Та же главная в режиме аналитика: продвинутые разрезы и колонки блоков (`context.analyst`) */
+   
   { id: 'analyst', label: 'Для аналитика', icon: 'analyst', hint: 'Главная с продвинутыми режимами: урон, влияние, все типы событий и колонки' },
   { id: 'roles2', label: 'Роли 2', icon: 'users', hint: 'Выбранная роль: динамика, события, ключевые срезы и проблемы' },
   { id: 'incidents', label: 'Подбор инцидентов', icon: 'sliders', hint: 'Пороги правил на всей выгрузке: сколько инцидентов даст каждое' },
@@ -76,19 +69,17 @@ export function setNavCollapsed(collapsed) {
     if (collapsed) globalThis.localStorage?.removeItem(NAV_KEY);
     else globalThis.localStorage?.setItem(NAV_KEY, EXPANDED);
   } catch {
-    /* Хранилище недоступно — состояние живёт до перезагрузки */
+     
   }
 }
 
-/* Подпись пункта — текстом в развёрнутом меню, в свёрнутом — подсказкой; screen reader читает текст всегда */
+ 
 function navLabel(text) {
   return element('span', 'side-nav__label', text);
 }
 
-/*
-  Кнопка сворачивания — последний пункт меню, в одной точке в обоих состояниях: у логотипа она меняла место
-  при сворачивании. Стрелки показывают, куда двинется край меню; в развёрнутом — с подписью
-*/
+
+
 function toggleButton(nav) {
   const button = element('button', 'side-nav__link side-nav__toggle');
   button.type = 'button';
@@ -99,7 +90,7 @@ function toggleButton(nav) {
     const label = collapsed ? 'Развернуть меню' : 'Свернуть меню';
     button.setAttribute('aria-expanded', String(!collapsed));
     button.setAttribute('aria-label', label);
-    /* Подсказка — только в свёрнутом: в развёрнутом подпись видна, как у остальных пунктов */
+     
     if (collapsed) button.title = label;
     else button.removeAttribute('title');
     button.replaceChildren(icon(collapsed ? 'chevrons-right' : 'chevrons-left', 'side-nav__icon'), navLabel(label));
@@ -115,7 +106,7 @@ function toggleButton(nav) {
   return button;
 }
 
-/* В свёрнутом меню подписи скрыты визуально — название пункта остаётся подсказкой; пояснение пункта (`hint`) — в обоих */
+ 
 function syncTitles(nav) {
   for (const node of nav.querySelectorAll('[data-nav-title]')) {
     const hint = node.dataset.navHint;
@@ -127,17 +118,15 @@ function syncTitles(nav) {
 
 function sourceLine(source, dataError) {
   if (source !== SOURCE_FIXTURE) return element('span', 'source-note', 'Данные выгрузки');
-  /* Явная пометка: молчаливый fallback маскирует сломанный pipeline */
+   
   const note = element('span', 'source-note source-note--demo');
   note.append(element('span', 'source-note__mark', 'Демо-данные'));
   note.append(element('span', null, dataError ? 'выгрузка недоступна, показана фикстура' : 'показана фикстура'));
   return note;
 }
 
-/*
-  D-35: свежесть — дата последней оценки, а не время сборки: пересобранная старая выгрузка выглядела свежей.
-  Каналы с разной датой — каждый своей строкой, отставание дальше порога — спокойной подписью под ней; у демо-данных её нет
-*/
+
+
 function freshnessLines(lastRatings, today, demo) {
   if (!lastRatings.length) return [];
   const single = lastRatings.length === 1;
@@ -151,12 +140,12 @@ function freshnessLines(lastRatings, today, demo) {
   return [{ text: 'Последняя оценка:' }, ...lastRatings.flatMap((group) => [{ text: `${group.channels.join(', ')} — ${formatDate(group.date)}` }, ...lagNote(group)])];
 }
 
-/* В свёрнутом меню всё это — подсказкой иконки */
+ 
 function dataPanel({ manifest, source, dataError, rowsInSlice, page, lastRatings = [], today }) {
   const lines = [
     ...freshnessLines(lastRatings, today, source === SOURCE_FIXTURE),
     { text: `Выгрузка: ${formatDateRange(manifest.period?.from, manifest.period?.to)}` },
-    /* У дайджеста и подбора инцидентов среза нет — число по периоду шапки спорило бы с содержимым страницы */
+     
     ...(['digest', 'incidents'].includes(page) ? [] : [{ text: `Оценок в срезе: ${formatCount(rowsInSlice)}` }]),
   ];
   const panel = element('section', 'side-nav__data');
@@ -169,7 +158,7 @@ function dataPanel({ manifest, source, dataError, rowsInSlice, page, lastRatings
   return panel;
 }
 
-/* J-43: методика в popover; с J-115 вход в неё — пункт внизу меню, подпись короткая «Справка», заголовок popover полный */
+ 
 function methodControl() {
   const item = element('div', 'side-nav__method');
   const trigger = element('button', 'side-nav__link');
@@ -188,7 +177,7 @@ function methodControl() {
   return item;
 }
 
-/* J-44: ссылка на срез — текущий адрес со срезом; пункт меню на каждой странице, подпись — начало доступного имени */
+ 
 export function copyLinkControl(copy) {
   const label = 'Поделиться: скопировать ссылку на срез';
   const item = copyButton({
@@ -208,14 +197,11 @@ export function copyLinkControl(copy) {
   return item;
 }
 
-/*
-  J-?: только где режим разработчика разрешён — переключатель «Вид продакта» ↔ «Вид разработчика» (с меткой «Вид продакта»).
-  Вид продакта — ровно то, что видят продакты; выбор помнится в этом окне. `onChange` перерисовывает дашборд,
-  без него (меню пустого приложения) страница перезагружается
-*/
+
+
 export function viewModeControl(onChange) {
   const asProduct = isViewingAsProduct();
-  /* Подпись короткая — в строку меню; что сейчас на экране, говорит метка второй строкой */
+   
   const label = asProduct ? 'Вид разработчика' : 'Вид продакта';
   const button = element('button', asProduct ? 'side-nav__link side-nav__view side-nav__view--product' : 'side-nav__link side-nav__view');
   button.type = 'button';
@@ -235,10 +221,8 @@ export function viewModeControl(onChange) {
   return button;
 }
 
-/*
-  Расчёт VOC — один на весь дашборд, поэтому над страницами, а не в шапке одной из них. Вид — как у «С кэшбеком»;
-  в свёрнутом меню остаётся дорожка, название и состояние — в подсказке
-*/
+
+
 function versionControl({ vocVersion, onVersionChange }) {
   const item = switchControl({ label: 'VOC 2.1', checked: vocVersion === VOC_21, action: 'voc-version', onChange: (on) => onVersionChange?.(on ? VOC_21 : null), labelClass: 'side-nav__label' });
   item.classList.add('side-nav__version');
@@ -247,7 +231,7 @@ function versionControl({ vocVersion, onVersionChange }) {
   return item;
 }
 
-/* Перерисовка меню не сбрасывает прокрутку списка; текущий пункт, если он за краем списка, — на виду */
+ 
 function keepListScroll(list, scrolled) {
   list.scrollTop = scrolled;
   const current = list.querySelector('[aria-current="page"]')?.getBoundingClientRect();
@@ -269,7 +253,7 @@ export function renderSideNav(host, context) {
   const list = element('ul', 'side-nav__list scroll-area');
   const page = context?.page ?? HOME_PAGE;
   const developer = isDeveloperMode();
-  /* J-?: страница «в разработке» вне режима разработчика — без пункта меню */
+   
   for (const section of SECTIONS.filter(({ id }) => pageShown(id, developer))) {
     const status = pageStatus(section.id);
     const mark = STATUS_MARKS[status];

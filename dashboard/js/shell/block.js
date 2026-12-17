@@ -1,10 +1,5 @@
-/*
-  Карточка блока и её три служебных состояния: загрузка, нет данных за период,
-  ошибка загрузки (D-34).
 
-  Состояния различаются текстом, а не только цветом, поэтому читаются
-  в grayscale (D-26).
-*/
+
 
 import { element, withFullLabel } from '../ui/dom.js';
 import { bindShortWords, formatDateRange } from '../core/format.js';
@@ -22,11 +17,11 @@ const TEXTS = {
   [LOADING]: { title: 'Загружаем данные…', detail: '' },
   [EMPTY]: {
     title: 'Нет данных за выбранный период',
-    /* J-39: узкой карточке метрики — одна короткая строка, пояснение в подсказке */
+     
     compactTitle: 'Нет данных за период',
     detail: 'Измените период или снимите часть фильтров.',
   },
-  /* Десктопное приложение, листов ещё нет: следующий шаг один на всю страницу — в шапке, а не в каждой карточке */
+   
   [NO_DATA]: { title: 'Данные не загружены', compactTitle: 'Нет данных', detail: '' },
   [ERROR]: {
     title: 'Данные не загрузились',
@@ -38,7 +33,7 @@ function renderState(state, detail, compact = false) {
   const wrap = element('div', `state state--${state}`);
   wrap.setAttribute('role', 'status');
 
-  /* Скелет своей композиции блок отдаёт в detail: загрузка тогда не меняет высоту карточки и не сдвигает колонку */
+   
   if (state === LOADING) {
     wrap.classList.toggle('state--shaped', Boolean(detail));
     wrap.append(...(detail ? [detail] : [element('div', 'state__skeleton'), element('div', 'state__skeleton')]));
@@ -46,16 +41,14 @@ function renderState(state, detail, compact = false) {
     return wrap;
   }
 
-  /* Свой текст пустого блока целиком — `{ title, detail }`: у дайджеста нет фильтров, совет «снимите фильтры» ему не подходит */
+   
   const own = typeof detail?.title === 'string' ? detail : null;
   const texts = own ? { ...TEXTS[state], ...own, compactTitle: own.title } : TEXTS[state];
   if (own) detail = own.detail ?? '';
   const detailText = own ? detail : detail || texts.detail;
-  /* J-39: компактное состояние — одна строка; пояснение мышью в подсказке, screen reader — скрытым текстом */
-  /*
-    Своя причина пустого блока («Сегмента нет в выгрузке») — сама строка: общий текст «нет данных за период»
-    её бы исказил. Ошибка оставляет свой заголовок, а техническую причину уносит в подсказку
-  */
+   
+  
+
   if (compact) {
     const ownLine = !own && state === EMPTY && detail;
     const hint = ownLine ? '' : detailText;
@@ -72,12 +65,12 @@ function renderState(state, detail, compact = false) {
   return wrap;
 }
 
-/* Генерированное содержимое помечается, посчитанное — нет (D-33) */
+ 
 const AI_LABEL = 'Сделано с AI';
 
 const listOf = (value) => (value === null || value === undefined ? [] : [value].flat());
 
-/* Подсказка периода видна мышью в title, а screen reader читает её скрытым текстом */
+ 
 function periodNode({ from, to, title }) {
   const node = element('span', 'card__period');
   node.append(icon('calendar', 'card__icon'), element('span', 'visually-hidden', 'Период: '), element('span', null, formatDateRange(from, to)));
@@ -88,7 +81,7 @@ function periodNode({ from, to, title }) {
   return node;
 }
 
-/* Период блока со своим выбором (local period): тот же контрол, что в шапке дашборда */
+ 
 function periodPickerNode(id, scope, { from, to, preset, title, picker }, registerPreview) {
   const node = periodPicker({
     id: `${id}-period-popover`,
@@ -98,14 +91,14 @@ function periodPickerNode(id, scope, { from, to, preset, title, picker }, regist
     onReset: picker.onReset,
     scope,
     itemClass: 'card__period-picker',
-    /* J-360: период карточки группы аналитики — пилюлей, как период в шапке дашборда: текстом его не опознавали как кнопку */
+     
     triggerClass: ['card__period card__period--control', picker.local && 'card__period--local', picker.pill && 'card__period--pill'].filter(Boolean).join(' '),
     iconClass: 'card__icon',
     align: 'end',
     onPreviewReady: registerPreview,
   });
   const trigger = node.querySelector('button');
-  /* Выбранный период перерисовывает шапку: setHead вернёт фокус на кнопку по data-action */
+   
   trigger.dataset.action = 'period';
   if (title) {
     trigger.title = title;
@@ -114,7 +107,7 @@ function periodPickerNode(id, scope, { from, to, preset, title, picker }, regist
   return node;
 }
 
-/* Кнопка-иконка шапки */
+ 
 function actionNode({ id, label, icon: name, onClick }) {
   const button = element('button', 'card__action');
   button.type = 'button';
@@ -133,7 +126,7 @@ function aiNode() {
   return node;
 }
 
-/* Развёрнутая карточка — модальный слой (D-32): остальное на странице инертно; возвращает отмену */
+ 
 function makePageInert(card) {
   const siblings = [];
   for (let node = card; node.parentElement && node !== document.body; node = node.parentElement) {
@@ -147,14 +140,14 @@ function makePageInert(card) {
   };
 }
 
-/** `level` — уровень заголовка: блок внутри карточки-группы — `h3` под её `h2` (J-40, J-41). */
+ 
 export function createBlock({ id, title, modifier, compact = false, level = 2 }) {
   const card = element('section', modifier ? `card ${modifier}` : 'card');
   let collapseOnEscape = null;
   let restorePage = null;
   let updatePeriodPreview = null;
 
-  /* Свернуть можно и Escape: onCollapse перерисовывает блок, чтобы кнопка в шапке сменилась */
+   
   function setExpanded(expanded, onCollapse) {
     if (collapseOnEscape) document.removeEventListener('keydown', collapseOnEscape);
     collapseOnEscape = expanded ? (event) => event.key === 'Escape' && onCollapse() : null;
@@ -165,16 +158,16 @@ export function createBlock({ id, title, modifier, compact = false, level = 2 })
   }
 
   const head = element('div', 'card__head');
-  /* Страницу называет h1 шапки: заголовок карточки-шапки страницы — только для screen reader, второго крупного нет */
+   
   const pageHead = /(^|\s)card--page-head(\s|$)/.test(modifier ?? '');
   const heading = element(`h${level}`, pageHead ? 'card__title visually-hidden' : 'card__title');
   heading.append(...withStars(bindShortWords(title)));
   const tools = element('div', 'card__tools');
   const marker = element('span', 'card__marker');
-  /* J-143: слот пояснения — сразу за текстом заголовка (значок «i» с окном); пустой не занимает места */
+   
   const help = element('span', 'card__help');
   heading.append(help);
-  /* J-?: метка статуса («Бета», «В разработке») — сразу за заголовком, видна при любой ширине; пустая не занимает места */
+   
   const status = element('span', 'card__status');
   const vocLabel = element('span', 'card__status');
   head.append(marker, heading, status, vocLabel, tools);
@@ -184,29 +177,29 @@ export function createBlock({ id, title, modifier, compact = false, level = 2 })
 
   return {
     element: card,
-    /* `hidden` — заголовок остаётся для screen reader, но не виден: когда его уже назвал заголовок группы над блоком */
-    /* `link` — ссылка, в которую встаёт текст заголовка (плитка роли ведёт на страницу роли) */
+     
+     
     setTitle(text, full, { hidden = false, link = null } = {}) {
       if (link) link.replaceChildren(...withStars(text));
       heading.replaceChildren(...(link ? [link] : withStars(text)), help);
       withFullLabel(heading, full);
       heading.classList.toggle('visually-hidden', hidden || pageHead);
     },
-    /* J-?: метка статуса карточки; null — снять. Шапка блока (setHead) её не трогает */
+     
     setStatusLabel(node) {
       status.replaceChildren(...listOf(node));
       card.classList.toggle('card--dev', Boolean(node));
     },
-    /* Каким расчётом VOC посчитан блок, если не выбранным на странице; null — снять */
+     
     setVocLabel(node) { vocLabel.replaceChildren(...listOf(node)); },
     previewPeriod(next) { updatePeriodPreview?.(next); },
     isExpanded: () => card.classList.contains('is-expanded'),
     setExpanded,
-    /* Вызов без аргументов гасит прошлую шапку; порядок слотов — как в шапке макета (Figma 3204:2866) */
+     
     setHead({ marker: lead, help: explain, note, period, controls, actions, ai } = {}) {
       updatePeriodPreview = null;
       const active = document.activeElement;
-      /* Кнопки панели периода своего action не имеют: после выбора фокус возвращается на её триггер */
+       
       const focusedAction = tools.contains(active) ? (active.closest?.('.card__period-picker') ? 'period' : active.dataset.action) : undefined;
       marker.replaceChildren(...listOf(lead));
       help.replaceChildren(...listOf(explain));
@@ -219,7 +212,7 @@ export function createBlock({ id, title, modifier, compact = false, level = 2 })
       );
       if (focusedAction) tools.querySelector(`[data-action="${focusedAction}"]`)?.focus();
     },
-    /* Служебное состояние без кнопки «Свернуть» не оставляет карточку развёрнутой */
+     
     setState(state, detail) {
       if (card.classList.contains('is-expanded')) setExpanded(false);
       body.replaceChildren(

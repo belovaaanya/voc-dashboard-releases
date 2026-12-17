@@ -1,15 +1,11 @@
-/**
- * Неаддитивные разрезы: проекция `оценка → ключи` (`D-08`, `D-09`, `D-11`, `D-12`).
- * Какие четыре числа несёт группа и почему их именно четыре — `docs/calc-core.md` §4.
- *
- * Справочник триггер → продукт остаётся снаружи: ядро знает только проекцию.
- */
+
+
 
 import { compareKeys, LOW_MARK_MAX } from './metrics.js';
 
-/** Пустая разметка — не потерянная оценка, а явная группа (`D-11`). */
+ 
 export const UNLABELLED = 'Без разметки';
-/* Продукт и КП триггера, которого нет в справочнике (D-12) */
+ 
 export const UNMAPPED = 'Без сопоставления';
 
 export function breakdown(ratings, project) {
@@ -17,7 +13,7 @@ export function breakdown(ratings, project) {
   const total = ratings.length;
 
   for (const rating of ratings) {
-    // Без идентификатора дедупликация внутри группы схлопнула бы разные оценки в одну.
+     
     if (isBlank(rating.voc_ccode)) {
       throw new Error(`Оценка без voc_ccode: ${JSON.stringify(rating)}`);
     }

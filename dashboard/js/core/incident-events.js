@@ -1,4 +1,4 @@
-/** Интервалы аварий J-22. UTC служит только арифметике: время источника не сдвигается. */
+ 
 import { daysBetween, shiftDay } from './dates.js';
 import { normalizeLabel } from './labels.js';
 
@@ -9,7 +9,7 @@ function wallTime(iso) {
   return Number.isFinite(seconds) ? BigInt(seconds) * 1000n + BigInt((match[2] ?? '').padEnd(6, '0')) : null;
 }
 
-/* J-108: Альфа-Мобайл — канал физических лиц: его аварии дашборд юрлиц не показывает. Альфа-Бизнес Мобайл — другой канал */
+ 
 const RETAIL_CHANNEL = 'альфа мобайл';
 
 export function isRetailIncident({ channel }) {
@@ -22,16 +22,16 @@ export function incidentSpan(item) {
   if (start === null || end === null || end < start) return null;
   const first = item.started_at.slice(0, 10);
   let last = item.ended_at.slice(0, 10);
-  /* Конечная полночь завершает прошлый день; точечная авария остаётся на своей дате.
-     Микросекунды сравниваем точно: Date.parse округляет их до миллисекунд. */
+  
+
   if (/T00:00:00(?:\.0+)?$/.test(item.ended_at) && end > start) last = shiftDay(last, -1);
   const days = Array.from({ length: daysBetween(first, last) + 1 }, (_, index) => shiftDay(first, index));
   return { from: days[0], to: days.at(-1), days, started_at: item.started_at, ended_at: item.ended_at,
     duration_seconds: Number(end - start) / 1_000_000 };
 }
 
-/** J-25: доля затронутых × часы; 0 / 1 / 24 эквивалентных часа → светлый / оранжевый / красный.
- * Без длительности сохраняется прежняя шкала доли, без вымышленного времени. */
+
+
 export function accidentColor(effect, durationSeconds) {
   const fraction = Number.isFinite(effect) ? Math.max(0, Math.min(1, effect)) : 1;
   const exposure = Number.isFinite(durationSeconds) && durationSeconds >= 0 ? fraction * durationSeconds / 3600 : null;
@@ -43,8 +43,8 @@ export function accidentColor(effect, durationSeconds) {
   return `#${stops[index].map((part, i) => Math.round(part + (stops[index + 1][i] - part) * weight).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
 
-/** Непрозрачный стабильный ключ: разные аварии с теми же днями имеют свой выбор.
- * В URL не попадают описание и исходные поля аварии. FNV-1a, 64 bit. */
+
+
 export function accidentId(item) {
   const source = JSON.stringify([item.channel ?? null, item.started_at ?? item.date, item.ended_at ?? null,
     item.effect, item.product ?? null, item.description ?? null]);

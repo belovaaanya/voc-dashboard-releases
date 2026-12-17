@@ -1,10 +1,4 @@
-/*
-  Токены дашборда. Единственный файл, где цвет задаётся литералом:
-  остальные стили обязаны обращаться через var().
 
-  Палитра — docs/design-spec.md §5, шкала отступов — V-02, гарнитура — D-30,
-  роли текста — D-48, контраст — D-28 (проверяется страницей site/dev/contrast.html).
-*/
 
 @font-face {
   font-family: "Manrope";
@@ -22,19 +16,14 @@
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-/*
-  J-52: Styrene, как в макете (V-33): A LC — крупные числа, B LC — заголовки. Шрифт коммерческий, репозиторий
-  публичный: файлов в нём нет, начертания берутся из установленных на компьютере (local()).
-  Где Styrene не установлен (и в Safari, который не отдаёт странице пользовательские шрифты), —
-  Manrope, как раньше
-*/
+
 @font-face {
   font-family: "Styrene Numbers";
   src: local("Styrene A LC Light"), local("StyreneALC-Light");
   font-weight: 300;
 }
 
-/* Числа карточек метрик — на шаг плотнее Light (по обратной связи): Styrene A Regular; где его нет — Manrope 400 */
+
 @font-face {
   font-family: "Styrene Numbers";
   src: local("Styrene A LC Regular"), local("StyreneALC-Regular");
@@ -47,21 +36,21 @@
   font-weight: 300;
 }
 
-/* J-170, J-171: заголовок страницы (VOC ролей) — Styrene B Regular, плотнее Light; где его нет — Manrope 400 */
+
 @font-face {
   font-family: "Styrene Headings";
   src: local("Styrene B LC Regular"), local("StyreneBLC-Regular");
   font-weight: 400;
 }
 
-/* J-?: заголовок страницы по редизайну — Medium 500; где его нет — Manrope 500 */
+
 @font-face {
   font-family: "Styrene Headings";
   src: local("Styrene B LC Medium"), local("StyreneBLC-Medium");
   font-weight: 500;
 }
 
-/* Ширина Manrope и Arial на тексте дашборда совпадает: запасной гарнитуре нужны только вертикальные метрики */
+
 @font-face {
   font-family: "Manrope Fallback";
   src: local("Arial"), local("ArialMT");
@@ -71,74 +60,64 @@
 }
 
 :root {
-  /* Поверхности */
+  
   --color-bg: #0B0B0D;
   --color-surface: #111214;
   --color-surface-sunken: #0D0D0F;
   --color-border: #232427;
   --color-border-strong: #34353A;
 
-  /* Текст */
-  /* Три уровня текста (R-36): основной, обычный и второстепенный — белый 40 % (R-37) */
+  
+  
   --color-text-strong: #FFFFFF;
   --color-text-secondary: #C3C3C3;
-  /* J-?: длинные списки (названия антидрайверов, проблематик) в тёмной теме — слегка приглушённый основной; чисто белый —
-     только выбранная или акцентная строка. В светлой — основной цвет текста */
+  
   --color-text-list: var(--color-text-secondary);
   --color-text-tertiary: rgba(255, 255, 255, 0.4);
-  /* Вторая линия рядом с белой линией канала: белый 40 % на тёмном с ней сливался */
+  
   --chart-line-dim: rgba(255, 255, 255, 0.22);
 
-  /* Акценты */
+  
   --color-positive: #2DDA93;
   --color-positive-fill: #29C083;
   --color-negative: #FF376B;
-  /*
-    Полоса вклада триггера в изменение VOC (дайджест): вклад — изменение VOC, его цвет несёт смысл (правка пользователя
-    17.11 — «раньше столбики были красные и зелёные»). Основание → кончик; в тёмной — от прозрачного к тону, как до редизайна
-  */
+  
   --contribution-up-base: transparent;
   --contribution-up-tip: var(--color-positive);
   --contribution-down-base: transparent;
   --contribution-down-tip: var(--color-negative);
-  /*
-    J-70: цвет текста тона — дельты, теги, бейджи, ошибки. В тёмной теме совпадает с тоном;
-    в светлой тон — чистый цвет заливок и свечения, а текст того же оттенка темнее для AA (D-28)
-  */
+  
   --color-positive-ink: var(--color-positive);
   --color-negative-ink: var(--color-negative);
   --color-neutral: #A4A4A5;
-  /* Цвета типов событий календаря (R-43, R-51): оранжевый — снижение VOC и рост жалоб, жёлтый — спад числа оценок, фиолетовый — раскатка */
+  
   --color-orange: #FF8A3D;
   --color-yellow: #F2C94C;
   --color-purple: #B18CFF;
-  /* Линия Android в дайджесте (выбор пользователя), один в обеих темах */
+  
   --color-indigo: #6974FF;
-  /* Воронки «Конверсия опроса в оценку» и обзвона (funnel-flow.css): серый по этапам от светлого к тёмному, внешние слои — белый с прозрачностью */
+  
   --funnel-fill-start: #C9C9CE;
   --funnel-fill-end: #3E3E44;
-  /*
-    Внешние слои — непрозрачные: смесь тона с подложкой карточки. Копии потока прогрессивного размытия лежат друг на
-    друге, полупрозрачные слои при этом складывались бы ярче. Доля ближнего — уже с дальним под ним
-  */
+  
   --funnel-layer-ink: #FFFFFF;
   --funnel-layer-far-share: 8%;
   --funnel-layer-near-share: 23%;
   --funnel-layer-far: color-mix(in srgb, var(--funnel-layer-ink) var(--funnel-layer-far-share), var(--color-surface));
   --funnel-layer-near: color-mix(in srgb, var(--funnel-layer-ink) var(--funnel-layer-near-share), var(--color-surface));
-  /* Тоны колонок воронки между светлым и тёмным — от тех же двух токенов, поэтому в светлой теме не повторяются */
+  
   --funnel-step-share: 25%;
   --funnel-fill-1: color-mix(in oklab, var(--funnel-fill-end) var(--funnel-step-share), var(--funnel-fill-start));
   --funnel-fill-2: color-mix(in oklab, var(--funnel-fill-end) calc(var(--funnel-step-share) * 2), var(--funnel-fill-start));
   --funnel-fill-3: color-mix(in oklab, var(--funnel-fill-end) calc(var(--funnel-step-share) * 3), var(--funnel-fill-start));
-  /* Палитра календаря J-20: мятный, жёлтый и оранжевый тегов и точек ленты */
+  
   --calendar-mint: #85E294;
   --calendar-yellow: #DBED99;
   --calendar-orange: #FF933C;
   --calendar-mint-ink: var(--calendar-mint);
   --calendar-orange-ink: var(--calendar-orange);
   --calendar-accident-amber: #E07800;
-  /* D-63: у каждой эмоции свой оттенок; черты лица тёмные в обеих темах, как у эмодзи */
+  
   --emotion-anger: #FF7A3D;
   --emotion-anxiety: #FFC83D;
   --emotion-disappointment: #6E9BFF;
@@ -155,11 +134,7 @@
   --emotion-rim: 60%;
   --emotion-shine: 0.5;
 
-  /*
-    J-125: переключатель чёрно-белый, без фиолетового тона J-122: включённая ручка — цвет основного текста темы
-    (в тёмной белая, в светлой почти чёрная) с мягким краем, дорожка — лёгкая заливка тем же цветом. Токены ссылаются
-    на цвета темы, поэтому одни на обе темы
-  */
+  
   --toggle-tone: var(--color-text-strong);
   --toggle-tone-edge: color-mix(in srgb, var(--color-text-strong) var(--tone-rim), transparent);
   --toggle-rim: transparent;
@@ -169,38 +144,28 @@
   --toggle-ring: transparent;
   --toggle-knob-off: linear-gradient(180deg, #3A3B41, #26272C);
 
-  /* Текст на акцентной заливке: белое на #FF376B даёт 3.49:1 и AA не проходит */
+  
   --color-on-accent: #0B0B0D;
-  /* Инверсная поверхность выбранной плитки: белая в тёмной теме, чёрная в светлой; смысловые цвета — для этого фона */
+  
   --inverse-surface: var(--color-text-strong);
   --inverse-text: var(--color-on-accent);
   --inverse-text-quiet: #54545A;
   --inverse-positive: #00704B;
   --inverse-negative: #C2184E;
 
-  /* «В плане» — серая нейтральная ячейка макета (R-16): отличима от ячейки без подсветки */
+  
   --color-heat-neutral: #2A2B30;
 
-  /*
-    Коридор плана — везде зелёный градиент (неделя 16–22.11, решение пользователя): прозрачный слева, насыщеннее к
-    текущей точке справа, как у линий дайджеста. Один источник: график VOC главной, ключ легенды «План», мини-линии.
-    --color-plan-band — насыщенный конец полосы (стоп SVG-градиента), --plan-band-gradient — тот же градиент для CSS-фона
-  */
-  /*
-    Один коридор везде; стопы 0 · 30 % · 75 % · 100 %: прозрачный → --color-plan-band-mid → --color-plan-band-high →
-    --color-plan-band. По макетам плитки роли: в каждой теме один цвет, прозрачность растёт линейно, стопы 30 % и 75 %
-    лежат на этой прямой. Тёмная (Figma 5415:21): #2DDA93, α 0 → 0,133. Светлая (Figma 5416:24): #7FF3AF, градиент
-    макета шире полосы — видимая часть от α ≈ 0,05 до 0,3; стопы 30 / 75 / 100 % взяты с неё, левый край прозрачный.
-    Блоки (роли, мини-линии) ссылаются на эти токены
-  */
+  
+  
   --color-plan-band-mid: rgba(45, 218, 147, 0.04);
   --color-plan-band-high: rgba(45, 218, 147, 0.1);
   --color-plan-band: rgba(45, 218, 147, 0.133);
   --plan-band-gradient: linear-gradient(90deg, transparent, var(--color-plan-band-mid) 30%, var(--color-plan-band-high) 75%, var(--color-plan-band));
-  /* Зона плана по вертикали — от нуля к порогу (стабильность дайджеста) */
+  
   --plan-zone-gradient: linear-gradient(transparent, var(--color-plan-band-high));
 
-  /* Шкала отступов: только кратное 4 (V-02) */
+  
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -210,96 +175,73 @@
   --space-8: 32px;
   --space-10: 40px;
 
-  /* Зазор между карточками — 8, как у дизайнера (правка пользователя 13.11, было 16): карточки на панели рабочей области
-     читаются одной сеткой. Между плитками внутри карточки — тот же шаг */
+  
   --gap-section: var(--space-2);
   --gap-tile: var(--space-2);
-  /*
-    Неделя 16–22.11, по обратной связи: на «Главной» и «Для аналитика» больше воздуха по вертикали — на экран входит
-    меньше, строки блоков не слипаются. Пересматривает 8 px между строками (J-242); между карточками в одной строке —
-    по-прежнему --gap-section. --gap-stack — между группами страницы (шапка метрик, аналитика, таблица; J-?: было 24),
-    --gap-row — между строками карточек внутри сетки метрик
-  */
+  
   --gap-stack: var(--space-8);
   --gap-row: var(--space-4);
-  /* J-?: шапка страницы — фильтры → заголовок и заголовок → первый ряд карточек, на всех страницах одинаково
-     (по правке «по вертикали слиплось»: было 12 и 8) */
+  
   --gap-page-head: var(--space-6);
-  /* J-?: между карточками внутри группы и от строки-заголовка группы до них; зоны не переопределяют (было 32 — секции одной карточки) */
+  
   --gap-group: var(--space-4);
-  /* Поле карточки — одно на все карточки */
+  
   --card-padding: var(--space-5);
 
-  /* Сетка. Рейл одной ширины во всех строках (V-01) */
+  
   --content-max: 1400px;
   --content-min: 1200px;
   --page-gutter: var(--space-6);
   --rail-width: 344px;
-  /* J-115: боковое меню — развёрнутое с подписями и свёрнутое до иконок */
+  
   --nav-width: 220px;
   --nav-width-collapsed: 64px;
-  /* Меню — своя панель: поле внутри и зазор до страницы шире зазора карточек, чтобы меню не сливалось с фильтрами */
+  
   --nav-padding: var(--space-2);
   --nav-gap: var(--space-6);
   --icon-size-nav: 20px;
-  /* Иконка пункта стоит в одной точке в обоих состояниях меню: поле пункта центрирует её в свёрнутом */
+  
   --nav-item-inset: calc((var(--nav-width-collapsed) - 2 * var(--nav-padding) - 4 * var(--hairline) - var(--icon-size-nav)) / 2);
 
-  /* Типографика: роль — начертание, размер и интерлиньяж вместе (C-01, D-48); мельче 12 px только оси (V-33) */
+  
   --font-sans: "Manrope", "Manrope Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  /* J-52: крупные числа — Styrene A, заголовки — Styrene B, текст, календарь и комментарии — Manrope */
+  
   --font-numbers: "Styrene Numbers", var(--font-sans);
   --font-headings: "Styrene Headings", var(--font-sans);
 
-  /* Неделя 16–22.11, по обратной связи «числа жирнее»: все роли значений — одно начертание Regular 400 (было Light 300;
-     value и value-lg перевела «Шапка», #171) — уже подключённое начертание Styrene A, без новых */
-  /*
-    J-?: роли Styrene тоже по правилу «тёмная тема на шаг тоньше»: заголовок блока 300 / 400, заголовок страницы
-    400 / 500, причина вывода 300 / 400, крупные числа 300 / 400 (тёмная / светлая; числа — решение пользователя 17.11)
-  */
+  
+  
   --weight-numbers: 300;
   --weight-title: 300;
   --weight-page-title: 400;
   --weight-cause: 300;
   --type-display: var(--weight-numbers) 96px/1 var(--font-numbers);
-  /*
-    Крупное значение карточки канала: до 96 px, пока справа помещается дельта 18 px со «?» (≈95 px и зазор 12 — запас 112);
-    100cqi — ширина содержимого карточки, «4,90» с запасом — 2,03 кегля. На 1440 — ≈93, на 1280 — ≈71
-  */
+  
   --type-display-fit: var(--weight-numbers) clamp(64px, calc((100cqi - 112px) / 2.03), 96px)/1 var(--font-numbers);
   --type-value: var(--weight-numbers) 48px/1 var(--font-numbers);
-  /* J-165: размер VOC роли и раскатки — между значением карточки (48) и итогом дайджеста (96) */
+  
   --type-value-lg: var(--weight-numbers) 72px/1 var(--font-numbers);
   --type-value-role: var(--weight-numbers) 72px/1 var(--font-numbers);
-  /*
-    VOC сегментов «Для продакта» (правка 17.11: «увеличить числа метрик»): до 64 px — между значением (48) и каналом (до 96),
-    пока справа помещается дельта 18 px со «?» (запас 108); «4,90» — 2,07 кегля. На 1440 и шире — 64, на 1280 — ≈53
-  */
+  
   --type-value-md: var(--weight-numbers) clamp(48px, calc((100cqi - 108px) / 2.07), 64px)/1 var(--font-numbers);
   --type-value-sm: var(--weight-numbers) 28px/1.1 var(--font-numbers);
   --type-title: var(--weight-title) 14px/1.4 var(--font-headings);
-  /* Название роли на плитке — на ступень плотнее заголовка блока: 400 / 500 */
+  
   --type-title-role: var(--weight-page-title) 14px/1.4 var(--font-headings);
-  /* J-168: заголовок страницы в карточке-шапке (VOC ролей) — крупнее заголовка блока */
-  /* J-?: по редизайну — Medium 500, 24/31,2 (Figma 5362:768) */
+  
+  
   --type-page-title: var(--weight-page-title) 24px/1.3 var(--font-headings);
-  /* h1 строки заголовка над фильтрами — единственный видимый заголовок страницы (просьба 10.12: имя роли крупнее) */
+  
   --type-page-title-lg: var(--weight-page-title) 28px/1.2 var(--font-headings);
-  /* Причина главного вывода: обычная причина («Отправка рублевого платежа юридическому лицу») — в две строки на 1440 (≈235 px текста; в 18 px — три строки, в 24 px — четыре) */
+  
   --type-cause: var(--weight-cause) 16px/1.3 var(--font-headings);
-  /*
-    J-?: начертания Manrope — по ролям, а не по блокам: текст, акцент, логотип. Светлый текст на тёмном читается
-    жирнее, поэтому тёмная тема на шаг тоньше светлой: текст 300 / 400, акцент 400 / 500; логотип 700 в обеих.
-    Роли ссылаются на эти токены; в стилях блоков начертание не пишется (docs/ui-system.md, «Начертания»)
-  */
+  
   --weight-text: 300;
   --weight-accent: 400;
   --weight-logo: 700;
-  /* J-?: 600 — дельты у крупных чисел и плашки «Ниже плана» (14 px SemiBold при светлых цветах макета). Одинаков в обеих
-     темах: «тёмная на шаг тоньше» на него не распространяется — он компенсирует низкий контраст светлых тонов */
+  
   --weight-strong: 600;
-  /* Акцент на инвертированной плашке (выбранный канал: в тёмной теме — тёмный текст на белом, в светлой — белый на тёмном)
-     берёт начертание другой темы: то же правило «светлый на тёмном читается жирнее», только полярность плашки обратная */
+  
   --weight-accent-inverse: 500;
   --type-text: var(--weight-text) 14px/1.4 var(--font-sans);
   --type-text-strong: var(--weight-accent) 14px/1.4 var(--font-sans);
@@ -307,43 +249,38 @@
   --type-caption-strong: var(--weight-accent) 12px/1.4 var(--font-sans);
   --type-text-bold: var(--weight-strong) 14px/1.4 var(--font-sans);
   --type-caption-bold: var(--weight-strong) 12px/1.4 var(--font-sans);
-  /* Дельта VOC у крупного числа (правка пользователя 17.11): в тёмной — акцент темы, тоньше; в светлой — SemiBold (ниже) */
+  
   --type-delta-strong: var(--weight-accent) 14px/1.4 var(--font-sans);
-  /* Дельта VOC у числа канала и сегментов «Для продакта» (правка 17.11: крупнее, но тише числа) — то же начертание, 18 px */
+  
   --type-delta-lead: var(--weight-accent) 18px/1.3 var(--font-sans);
   --type-quote: italic var(--weight-accent) 12px/1.4 var(--font-sans);
   --type-axis: var(--weight-text) 11px/1.2 var(--font-sans);
-  /* Числа ступеней воронок — текстом: поток несёт форму, числа не спорят с ним (200 из набора убран) */
+  
   --type-funnel-value: var(--weight-text) 18px/1 var(--font-sans);
   --type-logo: var(--weight-logo) 12px/1.4 var(--font-sans);
   --type-caption-inverse: var(--weight-accent-inverse) 12px/1.4 var(--font-sans);
-  /* Число горячей пилюли «Топ проблем»: в тёмной теме — акцент роли, в светлой — strong (макет 5366:8325) */
+  
   --type-pill-hot: var(--weight-accent) 12px/1.4 var(--font-sans);
-  /* Плитка роли: название продукта — обычный текст темы, число влияния — Regular в обеих темах */
+  
   --type-role-factor: var(--weight-text) 12px/1.3 var(--font-sans);
   --type-role-factor-value: var(--weight-accent) 12px/1.3 var(--font-sans);
 
-  /*
-    Трекинг — у каждой роли свой, в em, по кеглю (docs/visual-style.md, «Трекинг»): чем крупнее, тем плотнее,
-    мелкое — свободнее. Шкала монотонна: 96 → 11 px — от −0,083em до +0,03em. Крупные числа Styrene Light
-    калиброваны по макету (−8 px при 96 — это −0,083em); заголовки Styrene на 14 px — 0, чуть плотнее Manrope.
-    Правило рядом с ролью: `font: var(--type-x)` + `letter-spacing: var(--tracking-x)` (test/tracking.test.js)
-  */
+  
   --tracking-display: -0.083em;
-  /* --type-display-fit: число ужимается целиком, при 56–96 px — та же доля кегля */
+  
   --tracking-display-fit: -0.083em;
-  /* J-?: VOC 72 px по редизайну плотнее: −5 px при 72 (Figma 5362:790) */
+  
   --tracking-value-lg: -0.069em;
   --tracking-value-role: -0.069em;
   --tracking-value-md: -0.055em;
   --tracking-value: -0.042em;
   --tracking-value-sm: -0.035em;
   --tracking-page-title-lg: -0.03em;
-  /* J-?: заголовок страницы (24) — заметно плотнее по правке «межбуквенное очень большое» (было −0,01em); значения 28 px сдвинуты вместе с ним — шкала монотонна */
+  
   --tracking-page-title: -0.025em;
   --tracking-funnel-value: 0em;
   --tracking-cause: 0em;
-  /* J-59: заголовки блоков без разрядки — +0,02em читалась как широкий набор */
+  
   --tracking-title: 0em;
   --tracking-title-role: 0em;
   --tracking-text: 0.005em;
@@ -351,7 +288,7 @@
   --tracking-text-bold: 0.005em;
   --tracking-delta-strong: 0.005em;
   --tracking-delta-lead: 0em;
-  /* 12 px без разрядки читается сжатым */
+  
   --tracking-caption: 0.02em;
   --tracking-caption-strong: 0.02em;
   --tracking-logo: 0.02em;
@@ -362,20 +299,20 @@
   --tracking-role-factor: 0.02em;
   --tracking-role-factor-value: 0.02em;
   --tracking-axis: 0.03em;
-  /* Подпись только из цифр и дат в тесном месте (концы линии сегмента) — без разрядки: у цифр свой шаг */
+  
   --tracking-numeric: 0em;
-  /* Подписи капсом — не роль по кеглю: капс слипается, разрядка больше любой строчной */
+  
   --tracking-caps: 0.06em;
 
-  /* Поверхность карточки и её шапки — wireframe (V-32, Figma 3204:2724, 3204:2866) */
+  
   --color-card-border: rgba(61, 63, 67, 0.5);
-  /* Линии между частями внутри карточки: в светлой темнее белого края карточки — тоном края контролов */
+  
   --color-card-divider: var(--color-card-border);
-  /* Карточка — радиальный градиент макета от тёмного центра (J-15, Figma 3204:2724), полупрозрачный над подсветкой (R-50) */
+  
   --card-gradient-shape: ellipse 62% 72% at 55% 46%;
-  /* J-?: толщина рамки карточки — токеном: в светлой теме по редизайну 1 px, в тёмной — прежняя волосяная (макет 5362:3908) */
+  
   --card-border-width: var(--hairline);
-  /* Внутреннее свечение подложки — только в светлой теме (Figma 5362:778) */
+  
   --card-glow: inset 0 0 0 transparent;
   --card-fill-opacity: 88%;
   --card-fill: radial-gradient(var(--card-gradient-shape), color-mix(in srgb, var(--color-bg) var(--card-fill-opacity), transparent), color-mix(in srgb, var(--color-surface) var(--card-fill-opacity), transparent));
@@ -383,61 +320,53 @@
   --card-surface-solid: radial-gradient(var(--card-gradient-shape), var(--color-bg), var(--color-surface));
   --card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  /* Два уровня высоты (R-50, J-08): 1 — карточка без кромки (J-15), 2 — стекло окон с кромкой и тенью глубже */
+  
   --shadow-contact: 0 1px 2px rgba(0, 0, 0, 0.32);
   --card-shadow: var(--shadow-contact), 0 16px 40px -24px rgba(0, 0, 0, 0.72);
   --card-shadow-hover: var(--shadow-contact), 0 20px 44px -24px rgba(0, 0, 0, 0.84);
-  /* J-42: наведённая кликабельная карточка заметно светлее — рамка и лёгкий подсвет; выбранная остаётся тёмной с яркой рамкой */
+  
   --card-hover-edge: rgba(255, 255, 255, 0.24);
   --card-hover-wash: linear-gradient(rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.045));
 
-  /* Подсветка страницы: мягкие пятна тонов дашборда, под стеклом карточек они дают глубину, а не цвет */
+  
   --page-ambient:
     radial-gradient(960px 680px at 10% 16%, rgba(255, 255, 255, 0.055), transparent 70%),
     radial-gradient(880px 760px at 94% 30%, rgba(177, 140, 255, 0.045), transparent 70%),
     radial-gradient(1040px 800px at 32% 60%, rgba(255, 55, 107, 0.03), transparent 70%),
     radial-gradient(960px 720px at 84% 88%, rgba(255, 255, 255, 0.035), transparent 70%);
 
-  /*
-    Жидкое стекло всплывающих окон (R-50): тёмная заливка, умеренное размытие и насыщение фона,
-    светлая кромка, блик сверху и тень уровня 2. J-14: прозрачная заливка 62%; brightness в .glass сохраняет контраст над светлым фоном.
-    Неделя 16–22.11: заливка плотная (92%) — окно и подсказка не просвечивают цветом карточек под ними: с J-290 свечение
-    статусных карточек ярче, и при 62% под окном проступали пятна и градиент. Размытие и кромка остались
-  */
+  
   --glass-tint: #15171C;
   --glass-opacity: 92%;
   --glass-fill: color-mix(in srgb, var(--glass-tint) var(--glass-opacity), transparent);
-  /* Без backdrop-filter и при prefers-reduced-transparency — тот же тон, каким стекло выглядит над карточкой */
+  
   --glass-fill-solid: color-mix(in srgb, var(--glass-tint) var(--glass-opacity), var(--color-surface));
-  /* Размытие умеренное (J-08): фон под окном читается формой, а не мутным пятном */
+  
   --glass-blur: blur(12px) saturate(140%);
   --glass-edge: rgba(255, 255, 255, 0.1);
-  /* Кнопки и поля внутри стекла — светлее стекла, а не провалы в нём */
+  
   --glass-control: rgba(255, 255, 255, 0.05);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 32%, rgba(255, 255, 255, 0) 64%);
 
-  /* Кнопки, чипы и выбранный таб — тёмная подложка макета с тенью внутрь (J-15, Figma 2601:766, 3204:3034) */
+  
   --control-raised: linear-gradient(149deg, rgba(20, 22, 27, 0.5), rgba(32, 33, 40, 0.5));
   --control-raised-hover: linear-gradient(149deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.035));
   --control-raised-edge: var(--shadow-inset);
-  /*
-    Наведённая и выбранная строка — едва светлее карточки, состояние несёт рамка строки: светлее подложка
-    опустила бы красный тег на подложке тона ниже AA (D-28)
-  */
+  
   --row-hover-strength: 2%;
   --row-selected-strength: 2.5%;
   --row-hover: color-mix(in srgb, var(--color-text-strong) var(--row-hover-strength), transparent);
   --row-selected: color-mix(in srgb, var(--color-text-strong) var(--row-selected-strength), transparent);
-  /* Шапка при скролле — стекло тона страницы: на месте она не выделяется полосой, а нижний край растворяется */
-  /* Шапка непрозрачна (аудит 13.11): с 90 % при прокрутке текст карточек просвечивал сквозь строку фильтров */
+  
+  
   --header-opacity: 100%;
-  /* Прилипшая шапка — тон панели рабочей области, под которой она лежит */
+  
   --header-fill: color-mix(in srgb, var(--workspace-solid) var(--header-opacity), transparent);
-  /* Растворяется только нижнее поле шапки: строка под фильтрами остаётся на плотном стекле */
+  
   --header-pad: var(--space-3);
   --header-fade: linear-gradient(to bottom, #000 calc(100% - var(--header-pad)), transparent);
-  /* Горизонтальная прокрутка (h-scroll.js): затухает край, за которым ещё есть содержимое */
+  
   --h-scroll-fade: var(--space-8);
   --h-scroll-mask-start: linear-gradient(to right, transparent, #000 var(--h-scroll-fade));
   --h-scroll-mask-end: linear-gradient(to left, transparent, #000 var(--h-scroll-fade));
@@ -448,137 +377,128 @@
   --shadow-inset: inset 0 4px 4px rgba(0, 0, 0, 0.16);
   --hairline: 0.5px;
 
-  /* Движение подтверждает действие, смысла не несёт (D-56) */
+  
   --motion-fast: 160ms;
   --motion-base: 220ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Новогодние снежинки: белые на тёмном, синие на светлом; шапка снеговика на кнопке — украшение, а не тон «плохо» */
+  
   --snow-color: #FFFFFF;
   --snow-hat: #E5354B;
   --snow-hat-muted: 0.55;
 
-  /* Угол плитки без тона плана при наведении — нейтральный */
+  
   --pointer-glow-color: #34353F;
   --pointer-glow-strength: 55%;
   --motion-follow: 150ms;
   --motion-fade: 600ms;
   --motion-return: 500ms;
-  /* Купол «Главного вывода» идёт за курсором по горизонтали; вверх не поднимается: ядро встало бы под текст ниже AA */
+  
   --summary-lean-x: 1;
   --summary-lean-y: 0;
   --action-width: 48px;
   --icon-size: 16px;
   --icon-size-lg: 22px;
   --value-gradient: linear-gradient(142.86deg, var(--color-text-strong) 43.37%, transparent 230.47%);
-  /* От приглушённого тона к обычному, как в светлой теме: ровный яркий красный выглядел агрессивно */
+  
   --value-gradient-below: linear-gradient(to right, color-mix(in srgb, var(--color-negative) var(--tone-value-muted), #000), var(--color-negative));
   --value-gradient-met: linear-gradient(142.86deg, var(--color-positive) 43.37%, transparent 230.47%);
   --icon-size-sm: 12px;
-  /* Галочка отмеченного checkbox: чёрная на белом; цвет штриха держать равным --color-on-accent — в data URI переменная не работает */
+  
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='%230B0B0D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* Сегментный переключатель (C-03, Figma 3204:2881, 3204:2686) */
+  
   --control-surface: linear-gradient(178deg, rgba(26, 28, 34, 0.5) 37%, rgba(13, 15, 19, 0.5) 80%);
   --tab-active-surface: var(--control-raised);
-  /* Рамка выбора почти заполняет переключатель: узкий зазор у края, таб не уже макетного */
+  
   --tab-height: 24px;
   --tab-min-width: 64px;
   --segmented-inset: 2px;
   --tab-height-lg: 40px;
-  /* Высота контролов: одна внутри карточек — как у сегментного переключателя, одна у управления всей страницей в шапке */
+  
   --control-height: calc(var(--tab-height) + 2 * var(--segmented-inset) + 2 * var(--hairline));
   --control-height-lg: var(--tab-height-lg);
-  /* Переключатель «С кэшбеком» — вторичный фильтр: заметно ниже строки фильтров, не крупнее её контролов */
+  
   --switch-width: 36px;
   --switch-height: 20px;
   --switch-knob: 16px;
   --switch-inset: 2px;
 
-  /* Рабочая область (макет дизайнера 11.11): шапка и содержимое — на одной панели, над ней строка действий */
+  
   --workspace-pad: var(--space-6);
   --workspace-radius: calc(var(--radius-card) + var(--space-1));
-  /* Панель не светлее карточек на ней (правка пользователя 13.11): с 6,5 % белого (≈ #1B1B1D) карточки ролей и
-     дайджеста читались темнее подложки; 2 % ≈ #101012 — на уровне поверхности карточек */
+  
   --workspace-fill: rgba(255, 255, 255, 0.02);
-  /* Плотный тон панели — тот же цвет, что полупрозрачная заливка поверх тона страницы: для прилипшей шапки и запасного вида */
+  
   --workspace-solid: #101012;
   --workspace-edge: rgba(255, 255, 255, 0.06);
   --workspace-highlight: rgba(255, 255, 255, 0.015);
   --workspace-shadow: rgba(0, 0, 0, 0.6);
-  /* Управление в шапке — канал, период, фильтры — одной высоты и на одной поверхности */
+  
   --header-control-height: var(--control-height-lg);
   --filter-surface: linear-gradient(180deg, rgba(13, 14, 17, 0.74), rgba(16, 17, 21, 0.88));
   --filter-edge: rgba(255, 255, 255, 0.16);
   --filter-highlight: rgba(255, 255, 255, 0.025);
-  /* Выбранный канал — светлая плашка с тёмным текстом, на 3 px от краёв дорожки: дорожка 2 px + рамка 1 px */
+  
   --channel-track-inset: 2px;
   --channel-tab-height: calc(var(--header-control-height) - 2 * var(--channel-track-inset) - 2 * var(--divider-width));
   --channel-selected: #FFFFFF;
   --channel-selected-text: #17181C;
   --channel-selected-edge: rgba(0, 0, 0, 0.06);
   --channel-selected-shadow: rgba(0, 0, 0, 0.12);
-  /* Пункт меню на фоне страницы (макет дизайнера 11.11): текущий — мягкий блик слева направо и тонкая рамка */
+  
   --nav-selected: linear-gradient(112deg, rgba(255, 255, 255, 0.025) 20%, rgba(255, 255, 255, 0.09));
   --nav-selected-edge: rgba(255, 255, 255, 0.12);
   --nav-selected-highlight: rgba(255, 255, 255, 0.09);
   --filter-surface-solid: #0F1013;
 
-  /* Индикаторы, легенда и sparkline (C-04, C-05): доли цвета тона и размеры из макета */
+  
   --tone-tint: 12%;
   --tone-wash: 6%;
-  /* Правка к 1.4.20: край мягкой точки типа события в светлой теме — тон почти гаснет (Figma 5366:10015) */
+  
   --tone-fade: 9%;
   --tone-rim: 40%;
   --tone-ring-end: 8%;
-  /* Крупное число цветом плана в светлой теме: тёмный край градиента и правый край зелёного (контраст D-28) */
+  
   --tone-value-deep: 45%;
   --tone-value-muted: 72%;
   --tone-value-edge: 80%;
   --tone-glow: 40%;
-  /* Край бейджа отклонения плана — по макету редизайна (5362:3962): 0 → 20 % → 80 % тона */
+  
   --badge-heat-edge: 80%;
-  /* Заливка бейджа отклонения от центра к краю (макет 5362:3962): тёмная — пустая середина, свечение у края */
+  
   --badge-heat-center: 0%;
   --badge-heat-mid: 20%;
-  /* Без своего цвета текста бейджа отклонения (`--badge-heat-ink` не задан) — цвет тона */
+  
   --badge-heat-ink: initial;
-  /* Форма свечения бейджа: в тёмной — по силе отклонения (`--pill-rx/ry`), в светлой — фиксированная из макета */
+  
   --badge-heat-rx: 62%;
   --badge-heat-ry: 104%;
-  /* Центр свечения бейджа отклонения — ниже середины (макет 5362:3962: 52 / 15,4 в пилюле 104 × 24) */
+  
   --badge-heat-at: 50% 64%;
-  /*
-    Дельта VOC карточек метрик (редизайн): 14 px SemiBold; цвет — тон (в тёмной совпадает с макетом). Отрицательная —
-    общий ink: после #F15D8F в светлой ink совпал с цветом макета, своего токена не нужно
-  */
+  
   --color-delta-positive: var(--color-positive);
-  /* J-348: полоса зон накала — ступени тона негатива от нейтрального (0) к полному (3) и приглушение невыбранных зон */
+  
   --heat-zone-tone-0: 0%;
   --heat-zone-tone-1: 34%;
   --heat-zone-tone-2: 67%;
   --heat-zone-tone-3: 100%;
   --heat-zone-muted-opacity: 0.45;
-  /* Сфера «Пути до оценки»: линии, дальняя сторона и то, что не в подсветке */
+  
   --path-link-opacity: 0.7;
   --path-back-opacity: 0.35;
   --path-link-muted-opacity: 0.08;
   --path-node-muted-opacity: 0.2;
-  /* «Сдвиг триггеров за квартал»: хвост — прошлое точки, тише её самой; при выборе остальные уходят в фон */
+  
   --drift-tail-opacity: 0.7;
   --drift-muted-opacity: 0.2;
-  /* Переключатель ролей у заголовка: другие роли тише текущей */
+  
   --role-switch-muted-opacity: 0.6;
-  /* «Эмоции»: выраженный накал тише острого */
+  
   --emotion-marked-tone: 45%;
-  /* J-348: плитки-сводки над «Топ проблем» — нейтральный приглушённый тон столбиков и воронки (кольцо эмоций — токены --plan-days-*) */
+  
   --tile-fill: var(--color-border-strong);
-  /*
-    Горячая пилюля шага «Топ проблем» — ступени, поправленные в макете светлой темы (5366:8325) руками, по силе:
-    5 — мягкая: светлое ядро 60 %, тёмное число; 4 — светлое ядро, середина ядро+тон 55 %, белое число; 3–1 — тон в
-    центре 50 / 80 / 100 %. К краю у всех — 9 % тона. Эллипс заливки: 50 × 52 px на 64 × 32 (78 % × 163 %), у мягких —
-    37 × 38 px (58 % × 120 %). Включатель --pill-hot-on: 0 — тёмная тема, её макет 5362:3817 совпадает с прежней пилюлей
-  */
+  
   --pill-hot-on: 0;
   --pill-hot-rx: 78%;
   --pill-hot-ry: 163%;
@@ -592,16 +512,9 @@
   --pill-hot-center-2: 80%;
   --pill-hot-center-3: 50%;
   --pill-hot-core: #F5739F;
-  /*
-    J-89: угол карточки сегмента у кольца светится тоном плана — доли тона, а не новые цвета; сильное отклонение плотнее.
-    Плотность выше прежних 22/40 %: статус читается с первого взгляда, текст на свечении читается
-  */
+  
   --plan-glow-shape: ellipse 60% 70% at 100% 0;
-  /*
-    «Главный вывод» — свечение куполом из-под нижней кромки (макет редизайна 5362:4101): центр под карточкой посередине,
-    ширина 62 %, высота 89 %; стопы 0 → 22 → 44 % → прозрачный. Рост — цвета макета (`--summary-glow-positive-*`),
-    снижение и без изменений — тот же ход своим тоном: 76 % и 52 % тона (`--summary-glow-mid`, `--summary-glow-soft`)
-  */
+  
   --summary-glow-shape: ellipse 62% 89%;
   --summary-glow-x: 50%;
   --summary-glow-y: 114%;
@@ -611,7 +524,7 @@
   --summary-glow-mid: 76%;
   --summary-glow-soft: 52%;
   --summary-glow-blend: transparent;
-  /* Снижение — в тёмной тем же ходом, что остальные тоны (меняет только светлая, макет 5408:2) */
+  
   --summary-glow-negative-shape: ellipse 62% 89%;
   --summary-glow-negative-x: 50%;
   --summary-glow-negative-y: 114%;
@@ -621,12 +534,12 @@
   --summary-glow-negative-end: transparent;
   --summary-glow-negative-mid-at: 22%;
   --summary-glow-negative-soft-at: 44%;
-  /* Обводка «Главного вывода» (макет 5362:4100): 1 px, к низу — тон направления на 50 % */
+  
   --summary-border-width: 1px;
   --summary-border-tone: 50%;
-  /* Кромка статуса сегмента гаснет от правого верхнего угла (макет 5362:3956): эллипс 60 × 80 % */
+  
   --plan-glow-rim-shape: ellipse 60% 80% at 100% 0;
-  /* Плитка роли: свечение от нижнего левого угла, у крупного VOC; плитка вдвое шире сегмента — эллипс уже */
+  
   --role-glow-width: calc(var(--space-10) * 6);
   --role-glow-height: 70%;
   --plan-glow-rim-shape-bottom-start: ellipse 40% 80% at 0 100%;
@@ -634,46 +547,39 @@
   --plan-glow-strong: 52%;
   --plan-glow-rim-soft: 60%;
   --plan-glow-rim-strong: 90%;
-  /* Зелёный угол и свечение плитки роли — оттенком коридора плана на её линии */
+  
   --role-glow-positive: var(--color-positive);
-  /* Плитка роли ниже плана: красный угол — самый плотный, на котором текст проходит AA (test/pointer-glow.test.js); силу отклонения показывает кромка */
+  
   --role-glow-below-soft: 17%;
   --role-glow-below-strong: 17%;
-  /* Заметнее — не плотностью, а размером: цвет держится до этой доли радиуса и только потом гаснет */
+  
   --role-glow-below-hold: 30%;
   --role-glow-below-width: var(--role-glow-width);
   --role-glow-below-height: 85%;
   --role-glow-below-rim-soft: 55%;
   --role-glow-below-rim-strong: 80%;
-  /* Влияние продуктов на плитке роли — 60 % тона по решению пользователя: ниже D-28 в тёмной, принято осознанно */
+  
   --role-factor-tone: 60%;
-  /* J-101: наведённая цветная карточка — тот же тон плотнее и шире, а не белая рамка */
+  
   --plan-glow-hover: 56%;
   --plan-glow-rim-hover: 100%;
   --plan-glow-shape-hover: ellipse 90% 110% at 100% 0;
-  /* В плане — нейтральная стеклянная текстура: мягкий светлый градиент поверх поверхности (белый 5 %, не цвет тона) */
+  
   --plan-wash-neutral: linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 55%);
-  /* Pill тона (J-15, Figma 3204:2734): прозрачный центр, тон к краю; радиусы — доли ширины и высоты, градиент — в indicators.css */
+  
   --tone-pill-rx: 87%;
   --tone-pill-ry: 181%;
-  /* Нейтральная ячейка heatmap макета: едва заметный тон по диагонали (Figma 2601:551) */
+  
   --heat-cell-rim: rgba(49, 49, 61, 0.5);
   --heat-cell-surface: linear-gradient(251deg, rgba(49, 49, 61, 0.2) 58%, rgba(49, 49, 61, 0));
-  /*
-    Ячейка карты антидрайверов по макету пользователя (Figma 5362:3817): подложка «в плане» и «только рамка» —
-    229,28° со стопами 56,66 / 91,60 % в макете, нормализовано к 229° и 57 / 92 %
-  */
+  
   --heatmap-cell-surface: linear-gradient(229deg, rgba(49, 49, 61, 0.2) 57%, rgba(49, 49, 61, 0) 92%);
-  /*
-    Заливка от центра — только светлая карта (antidrivers.css); здесь те же значения, светлая их не меняет.
-    «Ниже плана»: розовое ядро, непрозрачность растёт с силой от 60 до 80 % (antidrivers.css), к краю 9 % тона;
-    горячая — тон 80 %. «Выше плана» — ядро оттенка коридора плана, к краю прозрачный
-  */
+  
   --heatmap-bad-core: #F5739F;
   --heatmap-bad-share-min: 60%;
   --heatmap-bad-share-max: 80%;
   --heatmap-bad-edge: 9%;
-  /* «Чуть ниже плана» (слабее отсечки): край свечения в тёмной, ядро в светлой — тише самой слабой залитой красной */
+  
   --heatmap-just-below-edge: 50%;
   --heatmap-just-below-share: 30%;
   --heatmap-bad-shape: ellipse 58% 120% at 50% 50%;
@@ -683,13 +589,13 @@
   --heatmap-good-shape: ellipse 84% 92% at 50% 50%;
   --heatmap-good-mid: 70%;
   --heatmap-good-mid-stop: 44%;
-  /* Рамка карточки прямой речи тише общей кромки тона: пять карточек подряд не сливаются в красную полосу */
+  
   --verbatim-rim: 28%;
-  /* J-73: основа плитки «Топ проблем» под заливкой тона; в светлой теме — белая, без серой подложки */
+  
   --problem-card-surface: var(--color-surface-sunken);
   --badge-min-width: 104px;
   --plan-days-ring: 124px;
-  /* J-106: каждая дуга кольца от насыщенного начала к почти прозрачному концу */
+  
   --plan-days-ring-inner: 90%;
   --plan-days-below-start: var(--color-negative);
   --plan-days-below-end: color-mix(in srgb, var(--color-negative) var(--tone-ring-end), transparent);
@@ -698,14 +604,13 @@
   --plan-days-in-start: var(--color-neutral);
   --plan-days-in-end: color-mix(in srgb, var(--color-neutral) var(--tone-ring-end), transparent);
   --plan-days-in-mark: color-mix(in srgb, var(--color-neutral) var(--tone-rim), transparent);
-  /* Сжатый фильтр шапки не уже кода сегмента с крестиком: многоточие получают длинные значения */
+  
   --filter-min-width: 72px;
   --filter-dot-size: 2px;
   --status-dot-size: 10px;
   --status-dot-size-sm: 6px;
   --glass-bar-height: var(--space-3);
-  /* Точка мини-тренда карточек метрик — 3 px, как на всех графиках (`--chart-dot`, решение пользователя); 6 px
-     (`--chart-dot-active`) — только у наведённой или выбранной точки */
+  
   --sparkline-dot-sm: var(--chart-dot, 3px);
   --legend-marker-size: 20px;
   --sparkline-width: 91px;
@@ -713,153 +618,130 @@
   --sparkline-stroke: 1.5px;
   --sparkline-fill-opacity: 0.24;
 
-  /* Радиусы */
-  /* Скругление карточки — 24 (правка пользователя 13.11, было 20); панель рабочей области на шаг больше — вложенное меньше */
+  
+  
   --radius-card: 24px;
   --radius-problem-card: 12px;
-  /* Строки, подложки, поля внутри карточки и окна — один уровень вложенности, один радиус (J-63: было 10) */
+  
   --radius-control: 8px;
-  /* Окно и подсказка скруглены меньше карточки и больше контролов внутри: радиусы вложенных слоёв убывают */
+  
   --radius-popover: 16px;
   --radius-tooltip: 12px;
   --radius-action: 8px;
   --radius-tag: 4px;
-  /* Коридор плана — скруглённая полоса: на графике 6, в мини-линиях меньше — 4, ключ легенды — 2 */
+  
   --radius-plan-band: 6px;
   --radius-plan-band-line: 4px;
   --radius-plan-band-key: 2px;
-  /* Коридор в плитке роли — 10 по макетам обеих тем (Figma 5415:21, 5416:24) */
+  
   --radius-band-tile: 10px;
-  /*
-    Ячейка карты антидрайверов — скруглённый прямоугольник с плавными углами, не пилюля (правка пользователя 17.11;
-    18.11 — «скругление сильнее»): радиус ~36 % высоты 36. Где браузер знает corner-shape, угол — superellipse(1.5),
-    плавнее дуги; у него дуга короче, поэтому радиус — полвысоты, а угол читается той же величины, что обычный 13.
-    Окно приложения (WebKit) corner-shape не знает и берёт обычный радиус
-  */
+  
   --radius-heat-tile: 13px;
   --radius-heat-tile-smooth: 18px;
   --heat-tile-corner: superellipse(1.5);
   --radius-pill: 999px;
-  /* Неделя 16–22.11: край прокручиваемого списка гаснет, а не режет строку ровной кромкой */
+  
   --scroll-edge-fade: linear-gradient(to bottom, transparent, #000 var(--space-2), #000 calc(100% - var(--space-2)), transparent);
   --scrollbar-size: 6px;
 
-  /* График VOC — замеры Figma node 3204:2865 */
-  /* Неделя 16–22.11: область графика выше на 18 % (168 → 198), блок растёт на 30 */
-  /* Правка пользователя к 1.4.20: ещё выше — 288 (область 198 → 234) */
+  
+  
+  
   --chart-plot-height: 288px;
   --chart-tooltip-max: 220px;
-  /*
-    Неделя 16–22.11 (макет пользователя): точка графика — 3×3 px, общий токен графиков страницы (динамика, мини-тренды
-    шапки, роли, дайджест). Выбранная и наведённая — чуть крупнее; свечения у линий и точек нет
-  */
+  
   --chart-dot: 3px;
   --chart-dot-active: 6px;
-  /* J-46: выбранная точка крупнее обычной — выбор виден без поиска (радиус — половина --chart-dot-active) */
+  
   --chart-point-selected-radius: calc(var(--chart-dot-active) / 2);
-  /* Полоса выбранного дня ярче выбранной строки: на графике её ищут издалека, под линией и столбиками */
+  
   --chart-selected-strength: 8%;
   --chart-selected-fill: color-mix(in srgb, var(--color-text-strong) var(--chart-selected-strength), transparent);
   --chart-fill-opacity: 0.4;
-  /* Красная заливка «ниже плана» на полпути от самой низкой точки к коридору; в тёмной — ровно половина, без излома */
+  
   --plan-fill-below-mid-opacity: calc(var(--chart-fill-opacity) / 2);
   --chart-volume-opacity: 0.32;
   --chart-voc-overlay-opacity: 0.5;
   --chart-damage-opacity: 0.8;
   --chart-previous-opacity: 0.72;
   --chart-grid-minor-opacity: 0.4;
-  /* Сетка — сплошная тонкая линия: пунктир остаётся за перекрестьем, прошлым периодом и пропуском (J-08) */
+  
   --chart-grid: rgba(255, 255, 255, 0.055);
-  /* Терминальный вид графика (R-50): заливка под линией гаснет к оси, цветная линия светится своим тоном */
+  
   --chart-depth-opacity: 0.12;
   --chart-glow-radius: 4px;
-  /* Свечение линии слабее свечения индикаторов: шире и тише, линия не расплывается */
+  
   --chart-glow-strength: 28%;
   --chart-pill-date: var(--color-text-secondary);
-  /*
-    J-71, J-72: линия VOC в коридоре плана и её точки. Тон линии плавно переходит в зелёный и красный (J-15):
-    средне-серый в таком переходе даёт мутный оливковый, поэтому в светлой теме линия светло-серая —
-    в смеси с тоном получается мятный и розовый
-  */
+  
   --chart-line-neutral: var(--color-neutral);
   --heatmap-row-title-width: 200px;
-  /* J-68: стык подписей с плитками и правый край — затуханием; пределы ширины колонки — в antidrivers.js */
+  
   --heatmap-fade: 24px;
   --heatmap-cell-width: 80px;
-  /* Ячейка карты антидрайверов на 10 % шире и выше общей пилюли (правка пользователя 17.11): 80 × 32 → 88 × 36 */
+  
   --antidriver-cell-width: 88px;
   --heatmap-legend-width: 304px;
   --antidriver-cell-height: 36px;
-  /* J-71: пустая плитка heatmap (интервал без оценок) */
+  
   --heat-cell-empty: var(--color-surface-sunken);
-  /* Липкие подписи строк — тон левой части градиента карточки (J-15): плоский --color-surface читался бы полосой */
+  
   --heatmap-sticky-share: 60%;
   --heatmap-sticky-fill: color-mix(in srgb, var(--color-surface) var(--heatmap-sticky-share), var(--color-bg));
   --verbatim-card-height: 141px;
-  /* J-128: список групп слева от таблицы топа проблем */
-  /* J-128: закреплённая колонка названия в плоской таблице — уже: рядом список групп и лента */
+  
+  
   --problem-name-flat: 240px;
-  /* J-130: поле поиска по проблематике над таблицей топа */
+  
   --problem-search-width: 320px;
-  /* J-145: колонки числа и доли в распределении оценок: «10 564» и «(93,3 %)» цифрами одной ширины */
+  
   --distribution-count-width: 6ch;
   --distribution-percent-width: 8ch;
-  /* J-120: красный сектора частой версии — цвет столбиков урона динамики (мини-график снят в J-128) */
+  
   --mini-bars-fill: color-mix(in srgb, var(--color-negative) calc(var(--chart-damage-opacity) * 100%), transparent);
   --mini-bars-fill-positive: color-mix(in srgb, var(--color-positive) calc(var(--chart-damage-opacity) * 100%), transparent);
-  /* Столбики числа («Подбор инцидентов») — градиент столбиков оценок «Динамики VOC» */
+  
   --volume-bars-fill: linear-gradient(color-mix(in srgb, var(--color-neutral) calc(var(--chart-volume-opacity) * 100%), transparent), transparent);
-  /* J-120: доля сектором — размер строчного значка, остаток круга бледным нейтральным */
+  
   --share-pie-size: 14px;
   --share-pie-track: color-mix(in srgb, var(--color-neutral) var(--tone-tint), transparent);
 
-  /* Недоступный контрол — весь элемент тише, без своих цветов текста и фона (ui-system §4) */
+  
   --disabled-opacity: 0.3;
 
-  /* Прочее */
+  
   --focus-ring: 2px;
   --divider-width: 1px;
   --label-halo: 3px;
-  /* Ореол подписи экстремума на графике — цвет поверхности под графиком (J-69: в светлой теме карточка белая, а фон страницы серый) */
+  
   --label-halo-color: var(--color-bg);
 
-  /* J-69: тема страницы для нативных контролов (календарь даты, полосы прокрутки) и яркость фона под стеклом */
+  
   --color-scheme: dark;
   --glass-backdrop-brightness: 55%;
 }
 
-/*
-  J-69: светлая тема — второй режим тех же семантических токенов, как режимы переменных
-  в Figma: блоки и компоненты не знают о теме, меняются только значения цветов, теней и
-  подложек. Размеры, шрифты и доли тона общие. Контраст текста на #FFFFFF и #F3F4F6
-  проверен по D-28 — и на подложках, где текст стоит на деле: выбранная карточка
-  (#ECEEF1), тег (12 % тона), край бейджа (18 % тона). Текст тона и второстепенный —
-  от 4,5 на любой из них; проверяет test/theme.test.js
-*/
+
 :root[data-theme='light'] {
   --snow-color: #3D74B8;
-  /* J-?: тёмный текст на светлом не утолщается — начертания на шаг плотнее тёмной темы */
+  
   --weight-text: 400;
   --weight-accent: 500;
   --weight-numbers: 400;
   --weight-title: 400;
   --weight-page-title: 500;
   --weight-cause: 400;
-  /* Цвета дельт макета светлее ink — только с 14 px SemiBold (исключение из AA, test/theme.test.js) */
+  
   --type-delta-strong: var(--weight-strong) 14px/1.4 var(--font-sans);
   --type-delta-lead: var(--weight-strong) 18px/1.3 var(--font-sans);
   --weight-accent-inverse: 400;
   --color-scheme: light;
-  /* Горячая пилюля шага «Топ проблем» — только в светлой теме, по её макету */
+  
   --pill-hot-on: 1;
   --type-pill-hot: var(--weight-strong) 12px/1.4 var(--font-sans);
   --type-role-factor-value: var(--weight-text) 12px/1.3 var(--font-sans);
 
-  /*
-    Подложка рабочей области — по редизайну (Figma 5366:8382, «Содержимое»): #EEEEF1 под бликом слева сверху.
-    Карточки прозрачны в центре, белая рамка 1 px читается только на этой подложке; на прежней почти белой
-    (rgba(245,246,249,.97)) рамка «Главного вывода» и соседних карточек сливалась с фоном
-  */
+  
   --workspace-fill: #EEEEF1;
   --workspace-solid: #EEEEF1;
   --workspace-edge: rgba(255, 255, 255, 0.5);
@@ -869,7 +751,7 @@
   --filter-edge: rgba(22, 23, 26, 0.16);
   --filter-highlight: rgba(255, 255, 255, 0.8);
   --filter-surface-solid: #FFFFFF;
-  /* Выбранный канал в светлой теме — тёмная плашка со светлым текстом: белая на почти белой дорожке не читалась */
+  
   --channel-selected: #25262C;
   --channel-selected-text: #FFFFFF;
   --channel-selected-edge: rgba(0, 0, 0, 0.2);
@@ -890,20 +772,16 @@
   --color-text-tertiary: rgba(22, 23, 26, 0.63);
   --chart-line-dim: var(--color-text-tertiary);
 
-  /*
-    J-70: чистые тона референса автора 03.11 — заливки, свечение, плитки heatmap, линии графика;
-    мелкий текст — те же оттенки без серой примеси, темнее: #FF2468 и #00CC88 на белом дают 3,7 и 2,1
-  */
+  
   --color-positive: #00CC88;
   --color-positive-fill: #00CC88;
   --color-negative: #FF2468;
   --color-positive-ink: #00704B;
-  /* J-?: решение пользователя 17.11 — красный текст тона светлой темы #F15D8F везде (было #C80045, AA); на белом 3,1 —
-     ниже AA для 12 px, принято осознанно. Насыщенный красный заливок и акцентов — --color-negative #FF2468 */
+  
   --color-negative-ink: #F15D8F;
-  /* На белом 60 % тона не читаются */
+  
   --role-factor-tone: 100%;
-  /* Слайд ролей: число от тёмного тона к яркому */
+  
   --value-gradient-below: linear-gradient(to right, color-mix(in srgb, var(--color-negative) var(--tone-value-deep), #000), var(--color-negative));
   --value-gradient-met: linear-gradient(to right, color-mix(in srgb, var(--color-positive) var(--tone-value-deep), #000), color-mix(in srgb, var(--color-positive) var(--tone-value-edge), #000));
   --color-neutral: #696C74;
@@ -915,7 +793,7 @@
   --funnel-layer-ink: #111827;
   --funnel-layer-far-share: 4%;
   --funnel-layer-near-share: 11%;
-  /* D-63: на белом те же оттенки плотнее */
+  
   --emotion-anger: #FF6A24;
   --emotion-anxiety: #F5B400;
   --emotion-disappointment: #4F83F5;
@@ -926,17 +804,17 @@
   --emotion-wish: #8494AE;
   --emotion-none: #9A9DA3;
   --emotion-glow: 30%;
-  /* J-69, J-71: в светлой теме мятный и жёлтый плотнее, текст мятного и оранжевого — темнее; аварию сдвигает к янтарному */
+  
   --calendar-mint: #2FBF71;
   --calendar-mint-ink: #00704B;
   --calendar-yellow: #F2A900;
   --calendar-orange-ink: #B84A00;
   --calendar-accident-amber: #E07800;
 
-  /* J-122, J-125: в светлой теме выключенная ручка — белая; цвета включённой — общие токены от цвета текста темы */
+  
   --toggle-knob-off: linear-gradient(180deg, #FFFFFF, #E9EBEF);
 
-  /* Заливка выбранного — тёмная (текст основного цвета), текст и галочка на ней — белые */
+  
   --color-on-accent: #FFFFFF;
   --inverse-text-quiet: #B9BABC;
   --inverse-positive: #2DDA93;
@@ -944,16 +822,12 @@
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   --color-heat-neutral: #EEF0F3;
-  /* Коридор плана светлой темы — по макету плитки роли (Figma 5416:24): #7FF3AF, α 0,12 / 0,24 / 0,3 на 30 / 75 / 100 % */
+  
   --color-plan-band-mid: rgba(127, 243, 175, 0.12);
   --color-plan-band-high: rgba(127, 243, 175, 0.24);
   --color-plan-band: rgba(127, 243, 175, 0.3);
 
-  /*
-    J-?: подложка карточки — по редизайну 1 в 1 (Figma 5362:778, плитка роли): рамка 1 px белая, заливка — радиальный
-    белый от прозрачного центра к краю (0,8), тень 0 14 18 rgba(51,51,89,.06), внутреннее свечение 8 px белого 32 %.
-    Центр градиента макета 301,66 × 179,52 на плитке 623 × 393 и радиусы ≈364 × 213 нормализованы в проценты
-  */
+  
   --color-card-border: #FFFFFF;
   --color-card-divider: var(--color-control-border);
   --card-border-width: 1px;
@@ -965,7 +839,7 @@
   --shadow-contact: 0 1px 2px rgba(17, 24, 39, 0.06);
   --card-glow: inset 0 0 8px rgba(255, 255, 255, 0.32);
   --card-shadow: var(--card-glow), 0 14px 18px rgba(51, 51, 89, 0.06);
-  /* Наведение — та же тень на шаг глубже: макет состояние не задаёт */
+  
   --card-shadow-hover: var(--card-glow), 0 18px 24px rgba(51, 51, 89, 0.1);
   --pointer-glow-color: #B7B8C4;
   --pointer-glow-strength: 30%;
@@ -979,9 +853,9 @@
     radial-gradient(1040px 800px at 32% 60%, rgba(209, 29, 82, 0.035), transparent 70%),
     radial-gradient(960px 720px at 84% 88%, rgba(11, 127, 82, 0.04), transparent 70%);
 
-  /* Стекло — светлое: фон под окном светлеет, а не темнеет */
+  
   --glass-tint: #FFFFFF;
-  /* Плотная, как в тёмной: розовое и зелёное свечение карточек под окном не проступает */
+  
   --glass-opacity: 94%;
   --glass-backdrop-brightness: 104%;
   --glass-edge: rgba(22, 23, 26, 0.1);
@@ -998,25 +872,17 @@
   --control-surface: linear-gradient(178deg, rgba(236, 238, 241, 0.9) 37%, rgba(229, 231, 235, 0.9) 80%);
 
   --plan-wash-neutral: linear-gradient(160deg, rgba(22, 23, 26, 0.03), transparent 55%);
-  /* J-71: нейтральные и пустые плитки — почти белые: серая заливка на белой карточке грязнит */
+  
   --heat-cell-rim: rgba(22, 23, 26, 0.1);
   --heat-cell-surface: linear-gradient(251deg, #FFFFFF 58%, #F8F9FA);
-  /*
-    Карта антидрайверов, светлая (Figma 5366:8325, правки пользователя): подложка — от прозрачного к #F8F9FA;
-    красная — заливка от центра, а не свечение от края: обычная — розовый #F5739F 60 % к тону 9 %,
-    сильная — тон 80 % к 9 % и белое число. Радиусы — доли ячейки 80 × 32 (46 × 38 и 59 × 49 px в макете)
-  */
+  
   --heatmap-cell-surface: linear-gradient(229deg, rgba(255, 255, 255, 0) 57%, #F8F9FA 92%);
   --heat-cell-empty: #FAFBFC;
   --problem-card-surface: #FFFFFF;
   --label-halo-color: var(--color-surface);
-  /* Край бейджа тона тише: текст тона на нём проходит AA (V-40) */
+  
   --tone-glow: 18%;
-  /*
-    Бейдж отклонения (макет 5366:8470, решение пользователя — вид по макету): мягкая плашка — 80 % тона в центре, к краю
-    9 %, эллипс 73 × 152 % пилюли, рамка 0,5 px 40 % тона, белый SemiBold 12 px. Контраст белого: в центре 3,1 : 1,
-    у краёв букв ≈1,9 : 1 — ниже 3 : 1, принято пользователем (test/theme.test.js)
-  */
+  
   --badge-heat-center: 80%;
   --badge-heat-mid: 44%;
   --badge-heat-edge: 9%;
@@ -1024,14 +890,14 @@
   --badge-heat-ry: 152%;
   --badge-heat-at: 50% 50%;
   --badge-heat-ink: #FFFFFF;
-  /* «Главный вывод» (макет 5366:8610): центр у нижней кромки, 76 × 83 %; непрозрачные стопы светлеют к белому */
-  /* Кромка статуса в светлой (макет 5366:8464) — от угла шире: 66 × 87 % */
+  
+  
   --plan-glow-rim-shape: ellipse 66% 87% at 100% 0;
   --plan-glow-rim-shape-bottom-start: ellipse 25% 46% at 0 100%;
-  /* На белом розовый расходился по всей плитке: угол — только под крупным VOC, заливка графика — у самых низких точек */
+  
   --role-glow-width: calc(var(--space-10) * 3.5);
   --role-glow-height: 42%;
-  /* Плотнее — текст плитки на красном углу опускается ниже AA (test/pointer-glow.test.js) */
+  
   --role-glow-below-soft: 12%;
   --role-glow-below-strong: 12%;
   --role-glow-below-width: calc(var(--space-10) * 5);
@@ -1046,7 +912,7 @@
   --summary-glow-mid: 79%;
   --summary-glow-soft: 57%;
   --summary-glow-blend: #FFFFFF;
-  /* Снижение (макет 5408:2): радиусы 164 × 209 px карточки 280 × 191, центр на 42 px ниже кромки */
+  
   --summary-glow-negative-shape: ellipse 59% 109%;
   --summary-glow-negative-x: 50%;
   --summary-glow-negative-y: 122%;
@@ -1056,9 +922,9 @@
   --summary-glow-negative-end: rgba(250, 174, 202, 0);
   --summary-glow-negative-mid-at: 12%;
   --summary-glow-negative-soft-at: 24%;
-  /* Цвета дельт макета (5366:8432, 5366:8479) — светлее ink: решение пользователя, текст 14 px SemiBold */
+  
   --color-delta-positive: #45CE65;
-  /* Полоса вклада в светлой — от почти прозрачного мягкого к насыщенному (#95DF93 → #45CE65, #F15D8F → #FF2468) */
+  
   --contribution-up-base: color-mix(in srgb, #95DF93 30%, transparent);
   --contribution-up-tip: #45CE65;
   --contribution-down-base: color-mix(in srgb, #F15D8F 30%, transparent);

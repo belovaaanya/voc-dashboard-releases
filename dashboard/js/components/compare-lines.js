@@ -1,8 +1,5 @@
-/*
-  Две линии VOC одного периода с закрашенным просветом: где первая группа выше — одна заливка, где ниже — другая.
-  Группы различают яркость и пунктир, а не цвет; `coloured` — тон просвета, который подтверждён: `positive`, `negative` или null;
-  просвет в другую сторону остаётся серым
-*/
+
+
 
 import { areaPaths, chartDomain, curveSamples, gapPaths, keyPoints, linePaths, placeLabels, plotPoints } from '../core/chart-geometry.js';
 import { bindShortWords, formatBucket, formatDate, formatDayRange, formatDelta, formatMonth, formatRatings, formatVoc } from '../core/format.js';
@@ -14,7 +11,7 @@ import { observeStage } from './stage-observer.js';
 
 const KEYS = ['inside', 'outside'];
 
-/** Ключ двух групп: `names` и `shapes` — `{ inside, outside }`; форма знака — как у ряда. */
+ 
 export function compareLegend(names, shapes) {
   return legendList(KEYS.map((key) => {
     const item = legendItem(names[key], null, shapes[key]);
@@ -23,12 +20,12 @@ export function compareLegend(names, shapes) {
   }));
 }
 
-/* Сверху — место под подпись точки на верхней границе шкалы */
+ 
 const MARGIN = { top: 24, right: 16, bottom: 24, left: 40 };
 const LABEL_WIDTH = 96;
 const EVENT_GAP = 8;
 const POINT = { inside: 4, outside: 3 };
-/* Ряд до стольких шагов подписан целиком, длиннее — только крайние точки, минимум и максимум */
+ 
 const LABEL_ALL = 10;
 const LABEL_OFFSET = 5;
 const LABEL_GAP = 2;
@@ -45,7 +42,7 @@ function clipOf(id, paths) {
   return clip;
 }
 
-/* Просвет между линиями: где раскатка выше — одна заливка, где ниже — другая; вторая линия обрезает площадь первой */
+ 
 function appendGap(plotGroup, defs, lines, height, coloured) {
   const sides = [
     { id: 'compare-gap-above', area: areaPaths(lines.inside, height), clip: areaPaths(lines.outside, 0), tone: 'positive' },
@@ -68,7 +65,7 @@ function tooltipContent(point, { scale, names }) {
   ];
 }
 
-/* Подпись уходит от линии туда, где места больше */
+ 
 function appendEvent(body, { at, text }, count, plot) {
   const x = (at * plot.width) / Math.max(1, count - 1);
   const left = x > plot.width / 2;
@@ -77,7 +74,7 @@ function appendEvent(body, { at, text }, count, plot) {
   return { caption, line: { x, y: 0, width: 0, height: plot.height } };
 }
 
-/* Места подписи: со своей стороны от другой линии, затем с обратной, затем сбоку */
+ 
 function labelSpots({ x, y }, { width, height }, offset, up) {
   const rows = [y - offset - height, y + offset];
   if (!up) rows.reverse();
@@ -86,7 +83,7 @@ function labelSpots({ x, y }, { width, height }, offset, up) {
     { x: x + offset, y: y - height / 2 }, { x: x - offset - width, y: y - height / 2 }].map((spot) => ({ ...spot, width, height }));
 }
 
-/* Верхняя линия подписана сверху, нижняя — снизу; одна линия — минимум снизу */
+ 
 function labelUp(points, index, key) {
   const own = points[index][key].voc;
   const other = points[index][key === 'inside' ? 'outside' : 'inside'].voc;
@@ -94,7 +91,7 @@ function labelUp(points, index, key) {
   return own > Math.min(...points.map((point) => point[key].voc).filter((voc) => voc !== null));
 }
 
-/* Подпись без чистого места не ставится: значение остаётся в подсказке шага. Сначала все замеры, потом записи */
+ 
 function appendValues(group, points, lines, plot, event) {
   const picked = KEYS.map((key) => keyPoints(points.map((point) => point[key].voc), LABEL_ALL).map((index) => ({ key, index })));
   const labels = Array.from({ length: Math.max(...picked.map(({ length }) => length)) }, (_, rank) => picked.flatMap((list) => list[rank] ?? [])).flat()
@@ -133,7 +130,7 @@ const svgText = (text, attributes) => {
 
 export function drawCompare(stage, tooltip, data, { width, height }) {
   const { points, scale, coloured, label } = data;
-  /* Перерисовка по размеру: фокус остаётся на своём шаге, подсказка не висит на старом месте */
+   
   const focused = stage.contains?.(document.activeElement) ? document.activeElement.getAttribute('data-step') : null;
   tooltip.hidden = true;
   stage.querySelector('svg')?.remove();
@@ -161,7 +158,7 @@ export function drawCompare(stage, tooltip, data, { width, height }) {
     body.append(group);
   }
   const event = data.event ? appendEvent(body, data.event, points.length, plot) : null;
-  /* Значения уже есть в имени шага — диктор их не повторяет */
+   
   const values = svgNode('g', null, { 'aria-hidden': 'true' });
   body.append(values);
   const every = Math.max(1, Math.ceil((points.length * LABEL_WIDTH) / plot.width));
@@ -199,13 +196,13 @@ export function drawCompare(stage, tooltip, data, { width, height }) {
   if (focused !== null) svg.querySelector(`[data-step="${focused}"]`)?.focus();
 }
 
-/* На оси — начало недели: диапазон целиком — в подсказке */
+ 
 const formatBucketLabel = (point, scale, withYear) => {
   if (scale === 'month') return formatMonth(point.from, withYear);
   return scale === 'week' ? formatDate(point.from) : bucketName(point, scale);
 };
 
-/** `points`: `{ from, to, inside, outside, delta }`, у групп — `{ voc, count }`; `event` — `{ at, text }`: событие на оси шагов; `draw()` — после вставки в документ. */
+ 
 export function compareChart(data) {
   const stage = element('div', 'chart-stage compare-lines');
   const tooltip = chartTooltip();

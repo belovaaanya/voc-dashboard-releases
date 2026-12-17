@@ -1,4 +1,4 @@
-/* ── Антидрайверы (P0 №5, D-10, D-27, V-18, V-19, V-29) ─────────── */
+
 
 .antidriver-controls {
   display: flex;
@@ -23,18 +23,13 @@
   text-align: center;
 }
 
-/* Рамка карты: внутри — прокрутка и ручка ширины колонки подписей (J-68) */
+
 .heatmap-frame {
   position: relative;
   min-width: 0;
 }
 
-/*
-  J-68: справа есть ещё колонки — плитки у края затухают, а не обрываются. Наложение
-  тоном липкой колонки, как и стык слева; полоса прокрутки под ним не гаснет. Маска на
-  области прокрутки с липкой колонкой в Chrome гасила всю карту, поэтому — наложение;
-  левый край закрывает липкая колонка названий
-*/
+
 .heatmap-frame:has(> .heatmap-scroll[data-fade-end='true'])::after {
   content: '';
   position: absolute;
@@ -46,12 +41,7 @@
   pointer-events: none;
 }
 
-/*
-  J-68: без border-spacing — промежутки между плитками дают поля ячеек. Иначе в
-  щели между строками липкой колонки просвечивали плитки, уехавшие под подписи.
-  J-193 («всё прилипло»): поле 2 px — между плитками 4 px.
-  «Чипсики плотнее»: поле 1 px — между плитками 2 px по обеим осям
-*/
+
 .heatmap {
   width: max-content;
   border-spacing: 0;
@@ -62,8 +52,7 @@
   padding: 1px;
 }
 
-/* Липкая колонка подписей: плотная до своего правого поля, дальше — затухание поверх уехавших под неё плиток.
-   Селектор с th — тяжелее общего поля ячеек `.heatmap th` */
+
 .heatmap th.heatmap__row-title {
   position: sticky;
   z-index: 1;
@@ -79,17 +68,14 @@
   text-align: start;
 }
 
-/* В режиме высокой контрастности градиента нет — подписи на плотном фоне системы, плитки под ними не просвечивают */
+
 @media (forced-colors: active) {
   .heatmap th.heatmap__row-title {
     background: Canvas;
   }
 }
 
-/*
-  Подпись строки — в одну строку с многоточием, полная — в подсказке (R-47). Названия с одинаковым видимым началом
-  режутся посередине (cutSameStarts в antidrivers.js): видны начало и конец, строки различимы без наведения
-*/
+
 .heatmap__row-label {
   display: block;
   max-width: calc(var(--heatmap-row-title-width) - var(--heatmap-fade));
@@ -98,7 +84,7 @@
   white-space: nowrap;
 }
 
-/* J-68: ручка ширины колонки подписей — на всю высоту карты у правого края колонки */
+
 .heatmap-resizer {
   position: absolute;
   z-index: 2;
@@ -145,7 +131,7 @@
   margin-block-end: var(--space-4);
 }
 
-/* Легенда — у правого края строки: рядом с переключателями её принимали за фильтр; зазор 12 между пунктами (J-74: с нулём строки слипались) */
+
 .heatmap-legend {
   display: flex;
   align-items: center;
@@ -155,13 +141,13 @@
   margin-inline-start: auto;
 }
 
-/* Рядом с «Цвет: …» легенда занимает ширину самой длинной («План»): перенос строки не зависит от режима, карта не прыгает (J-144) */
+
 .heatmap-legend--steady {
   flex: 1 0 var(--heatmap-legend-width);
   justify-content: flex-end;
 }
 
-/* Строка состояния легенды без пунктов (нет плана) — в одну строку с многоточием: высота легенды одна во всех режимах (J-144) */
+
 .heatmap-legend__note {
   flex: 1 1 0;
   min-width: 0;
@@ -174,7 +160,7 @@
   white-space: nowrap;
 }
 
-/* Значок «i» у легенды: пояснение цвета — в подсказке по наведению и фокусу */
+
 .heatmap-legend__hint {
   display: inline-flex;
   flex: none;
@@ -218,7 +204,7 @@
   letter-spacing: var(--tracking-caption);
 }
 
-/* ── J-128: выбор антидрайвера — строка или ячейка сужает «Топ проблем» и детализацию ── */
+
 
 .heatmap__row-pick {
   display: flex;
@@ -240,7 +226,7 @@
   min-width: 0;
 }
 
-/* ПД-212: звёздочка «Мало оценок» вплотную к названию — снимает зазор кнопки */
+
 .heatmap__row-pick .few-ratings {
   margin-inline-start: calc(-1 * var(--space-2));
 }
@@ -249,12 +235,12 @@
   color: var(--color-text-strong);
 }
 
-/* Кольцо каркаса внутрь: кнопка строки стоит в прокрутке heatmap, внешнее кольцо срезал бы её край */
+
 .heatmap__row-pick:focus-visible {
   outline-offset: -2px;
 }
 
-/* Выбранная строка — подложкой и жирной подписью */
+
 .heatmap__row-pick[aria-pressed='true'] {
   background: var(--row-selected);
   color: var(--color-text-strong);
@@ -266,7 +252,7 @@
   color: var(--color-text-strong);
 }
 
-/* Платформа версии — тихой меткой справа, колонкой напротив номеров: одинаковые номера iOS и Android различимы */
+
 .heatmap__os {
   flex: none;
   margin-inline-start: auto;
@@ -278,11 +264,7 @@
   letter-spacing: var(--tracking-axis);
 }
 
-/*
-  Правка пользователя 17.11: ячейка — скруглённый прямоугольник с плавными углами (superellipse), а не пилюля, на 10 % шире
-  и выше; 18.11 — скругление сильнее. Даты над колонками — той же ширины. Кольцо выбора, наведения и заливки повторяют радиус сами: border-radius
-  и corner-shape скругляют и box-shadow, и фон
-*/
+
 .antidriver-heatmap .heatmap-cell {
   width: var(--antidriver-cell-width);
   min-height: var(--antidriver-cell-height);
@@ -296,12 +278,7 @@
   }
 }
 
-/*
-  Ячейки карты по макету пользователя (Figma 5366:8325 светлая, 5362:3817 тёмная). «В плане» и «только рамка» —
-  подложка макета. В тёмной теме — свечение от края полным тоном (общая формула heat-cell).
-  В светлой «ниже плана» залита от центра розовым, непрозрачность растёт с силой; горячая (antidriver-cell--hot,
-  HOT_LEVEL) — насыщенный тон и белое полужирное число; «выше плана» — всегда тёмное число: белое на зелёном не читается
-*/
+
 .antidriver-heatmap .heatmap-cell,
 .antidriver-heatmap .heatmap-cell--muted {
   background: var(--heatmap-cell-surface);
@@ -316,13 +293,13 @@
   background: var(--heat-cell-empty);
 }
 
-/* «Чуть ниже плана» (План, слабее отсечки L): одна рамка терялась рядом с залитыми ячейками */
+
 .antidriver-heatmap .heatmap-cell--bad.antidriver-cell--just-below {
   --pill-edge: var(--heatmap-just-below-edge);
   background: var(--tone-pill);
 }
 
-/* Сила 25 % → 60 % ядра, 50 % (порог горячей) → 80 %: при большем отклонении ячейка не бледнее */
+
 :root[data-theme='light'] .antidriver-heatmap .heatmap-cell--bad:not(.heatmap-cell--muted) {
   --bad-share: clamp(var(--heatmap-bad-share-min), calc(var(--heatmap-bad-share-min) + (var(--heat-strength, 0%) - 25%) * 0.8), var(--heatmap-bad-share-max));
   background: radial-gradient(var(--heatmap-bad-shape), color-mix(in srgb, var(--heatmap-bad-core) var(--bad-share), transparent), color-mix(in srgb, var(--color-negative) var(--heatmap-bad-edge), transparent));
@@ -336,16 +313,14 @@
   background: radial-gradient(var(--heatmap-bad-shape), color-mix(in srgb, var(--heatmap-bad-core) var(--heatmap-just-below-share), transparent), color-mix(in srgb, var(--color-negative) var(--heatmap-bad-edge), transparent));
 }
 
-/*
-  Зелёная в светлой — градиент из центра, как у розовой: ядро от мягкого --heatmap-good-soft к насыщенному --heatmap-good-hot по силе; к краю — прозрачный. Отдельной подсветки выбранного дня нет
-*/
+
 :root[data-theme='light'] .antidriver-heatmap .heatmap-cell--good:not(.heatmap-cell--muted) {
   --good-core: color-mix(in srgb, var(--heatmap-good-hot) var(--heat-strength, 0%), var(--heatmap-good-soft));
   --cell-rim: var(--good-core);
   background: radial-gradient(var(--heatmap-good-shape), var(--good-core), color-mix(in srgb, var(--good-core) var(--heatmap-good-mid), transparent) var(--heatmap-good-mid-stop), transparent);
 }
 
-/* Выбранная ячейка в светлой — обводка цвета своего тона той же толщины, у нейтральной — нейтральная */
+
 :root[data-theme='light'] .antidriver-heatmap .heatmap-cell[aria-pressed='true'] {
   --cell-ring: var(--color-neutral);
 }
@@ -366,10 +341,7 @@
   letter-spacing: var(--tracking-caption-bold);
 }
 
-/*
-  Частотность — справа от колонок VOC в тех же строках (frequencyCells): после линии — те же интервалы, простым
-  текстом без пилюли, фона и заливки. Над группой — заголовок «Упоминаний»; линия — правая граница узкой колонки-зазора
-*/
+
 .heatmap .heatmap__freq-gap {
   width: var(--space-4);
   min-width: var(--space-4);
@@ -397,7 +369,7 @@
   text-align: center;
 }
 
-/* Оценки и урон строки за период на главной — тихие числа у правого края подписи; ширины под «9 999» и «−0,031», чтобы метки ОС стояли колонкой */
+
 .heatmap__mentions,
 .heatmap__damage {
   flex: none;
@@ -425,7 +397,7 @@
   margin-inline-start: 0;
 }
 
-/* Подписи над числами строк — над теми же колонками, тоном дат над колонками */
+
 .heatmap__row-totals-head {
   display: flex;
   justify-content: flex-end;

@@ -1,23 +1,20 @@
-/**
- * «Главный вывод» от LLM (`R-46`): запрос к локальному `/api/conclusion` из `start.sh`.
- * Что уходит в модель, собирает `core/conclusion-payload.js`; нет сервера (GitHub Pages)
- * или настроек шлюза — блок остаётся расчётным.
- */
+
+
 
 import { conclusionKey, conclusionPayload, isConclusion } from '../core/conclusion-payload.js';
 import { insightsOf } from '../state/event-analysis.js';
 
-/* Относительный путь: на Pages сайт живёт в подпапке, и проба там честно получает 404 */
+ 
 export const LLM_ENDPOINT = 'api/conclusion';
-/* Дольше общего бюджета сервера `TOTAL_BUDGET_SECONDS` в `tools/llm_gateway.py`: его ответ успевает прийти */
+ 
 export const LLM_TIMEOUT_MS = 160_000;
 
-/** Payload среза экрана: агрегаты ядра и события календаря того же контекста. */
+ 
 export function buildConclusionPayload(context) {
   return conclusionPayload(context, insightsOf(context));
 }
 
-/** Один POST на payload с собственным controller: таймаут или отмена последнего ждущего его обрывают. */
+ 
 function startFlight({ fetchImpl, available, key, payload, timeoutMs, answers, pending }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -44,7 +41,7 @@ function startFlight({ fetchImpl, available, key, payload, timeoutMs, answers, p
   return flight;
 }
 
-/** Вызывающий ждёт общий запрос, но отменяет только своё ожидание; запрос живёт, пока ждёт хоть один. */
+ 
 function awaitFlight(flight, signal, release) {
   flight.waiting += 1;
   if (!signal) return flight.promise;
@@ -61,7 +58,7 @@ function awaitFlight(flight, signal, release) {
   });
 }
 
-/** Состояние модуля: одна проба доступности, ответы и запросы в полёте по ключу payload на время вкладки. */
+ 
 export function createLlmClient(fetchImpl = (...args) => globalThis.fetch(...args), { timeoutMs = LLM_TIMEOUT_MS } = {}) {
   let probe = null;
   let availability = null;
@@ -81,11 +78,11 @@ export function createLlmClient(fetchImpl = (...args) => globalThis.fetch(...arg
   }
 
   return {
-    /** `null` — проба ещё не ответила. */
+     
     knownAvailability: () => availability,
     available,
     cached: (payload) => answers.get(conclusionKey(payload)) ?? null,
-    /* Тот же payload в полёте не запрашивается повторно: каждый запрос платный. Ошибка не кэшируется */
+     
     fetchConclusion(payload, { signal } = {}) {
       const key = conclusionKey(payload);
       if (answers.has(key)) return Promise.resolve(answers.get(key));

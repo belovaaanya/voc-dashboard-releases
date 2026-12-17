@@ -1,7 +1,7 @@
-/* Страница «Фичи АБМ»: диаграмма Ганта раскаток по версиям — docs/blocks-feature-rollouts.md */
+
 
 .feature-gantt {
-  /* Шкала не уже `--feature-gantt-scale` — дальше прокрутка */
+  
   --feature-gantt-scale: calc(var(--space-10) * 28);
   --feature-gantt-bar: var(--glass-bar-height);
   --feature-gantt-rim: color-mix(in srgb, var(--color-text-strong) var(--tone-rim), transparent);
@@ -31,14 +31,14 @@
 }
 
 .feature-gantt__chart {
-  /* Слева — полточки: веха в первый день шкалы не обрезается краем прокрутки */
+  
   --feature-gantt-inset: calc(var(--status-dot-size) / 2);
   position: relative;
   min-width: var(--feature-gantt-scale);
   padding: 0 var(--space-10) var(--space-4) var(--feature-gantt-inset);
 }
 
-/* Отметки шкалы: левый край — `--gantt-from`, ширина — до `--gantt-to` */
+
 .feature-gantt__month,
 .feature-gantt__today-tag,
 .feature-gantt__gridline,
@@ -67,7 +67,7 @@
   white-space: nowrap;
 }
 
-/* «Сегодня» — чип над линией, как отметка текущего дня в макетах планов */
+
 .feature-gantt__today-tag {
   z-index: 1;
   top: 50%;
@@ -145,7 +145,7 @@
 .feature-gantt__features {
   display: flex;
   flex-direction: column;
-  /* Просвет между фичами впятеро больше зазора дата → полоска: дата читается датой своей полоски, а не той, что выше */
+  
   gap: var(--space-5);
   margin: 0;
   padding: 0;
@@ -158,7 +158,7 @@
   gap: var(--space-2);
 }
 
-/* Дорожка платформы: сверху — даты вех вплотную к полоске, под ними — полоска, точки вех и пунктир плана в одну строку */
+
 .feature-gantt__lane {
   position: relative;
   height: calc(var(--space-4) + var(--space-1) + var(--feature-gantt-bar));
@@ -166,7 +166,7 @@
   cursor: default;
 }
 
-/* Длина полоски — только даты: подписи её не растягивают */
+
 .feature-gantt__bar,
 .feature-gantt__planned {
   bottom: 0;
@@ -180,7 +180,7 @@
   border-radius: inherit;
 }
 
-/* Ступень — градиент от светлого к тусклому: следующая начинается снова светлой */
+
 .feature-gantt__fill {
   position: absolute;
   inset: 0 auto 0 calc(var(--fill-from) * 100%);
@@ -193,7 +193,7 @@
   translate: -50% 50%;
 }
 
-/* День вехи — над точкой; близкие даты раздвигает `--date-shift` (placeLabels). План — над концом пунктира */
+
 .feature-gantt__date {
   top: 0;
   translate: calc(-50% + var(--date-shift, 0px)) 0;
@@ -218,7 +218,7 @@
   color: var(--feature-gantt-moved);
 }
 
-/* Название — перед полоской; слева тесно — после конца полоски или плана (`--gantt-after`), тесно и там — над полоской после дат */
+
 .feature-gantt__name {
   right: calc((1 - var(--gantt-from)) * 100% + var(--space-3));
   left: auto;
@@ -247,7 +247,7 @@
   translate: none;
 }
 
-/* План «на всех» — пустой пилюлей пунктиром после полоски; сдвиг — оранжевым */
+
 .feature-gantt__planned {
   height: var(--glass-bar-height);
   border: var(--divider-width) dashed var(--feature-gantt-rim);

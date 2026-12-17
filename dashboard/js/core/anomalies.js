@@ -1,7 +1,5 @@
-/**
- * Дневные аномалии (`D-47`): значение рабочего дня вне коридора «среднее ±
- * стандартное отклонение» предыдущих рабочих дней. Методика — `docs/calc-core.md`.
- */
+
+
 
 import { breakdown, UNLABELLED } from './breakdown.js';
 import { earliestDate, latestDate, shiftDay, weekdayOf } from './dates.js';
@@ -16,7 +14,7 @@ import { buildTimeSeries } from './timeseries.js';
 import { isRestDay } from './rest-days.js';
 
 export const ANOMALY_WINDOW_DAYS = 10;
-/** Ширина коридора в σ: «± корень квадратный» заказчика прочитан как √2 (`D-47`). */
+ 
 export const ANOMALY_BAND_WIDTH = Math.SQRT2;
 export const ANOMALY_MIN_WINDOW_VALUES = 2;
 
@@ -25,7 +23,7 @@ const FREQUENCY_METRIC = 'frequency';
 export const BELOW = 'below';
 export const ABOVE = 'above';
 
-/** Ровная история с хвостами плавающей точки не должна давать аномалию. */
+ 
 const EPSILON = 1e-9;
 
 const VOC_RANGE = { floor: MARKS[0], ceiling: MARKS.at(-1) };
@@ -33,10 +31,10 @@ const FREQUENCY_RANGE = { floor: 0, ceiling: Infinity };
 
 const productOf = DIMENSIONS.find(({ key }) => key === 'product').values;
 
-/** Частотность этих разрезов — упоминания проблемы, а не объём оценок. */
+ 
 export const COMPLAINT_DIMENSIONS = new Set(['problem_type', 'problem', 'category']);
 
-/* ОС — подписью, как в фильтре шапки (R-40): ключ строки совпадает со значением фильтра */
+ 
 const SLICES = [
   { dimension: 'channel', project: (row) => [row.channel] },
   { dimension: 'segment', project: (row) => [row.segment] },
@@ -53,13 +51,13 @@ export const ANOMALY_TRACKS = [
   { metric: FREQUENCY_METRIC, dimension: 'category', project: categoryValues, range: FREQUENCY_RANGE },
 ];
 
-/** Будний день по дню недели; праздники здесь не учитываются — их убирает `holidaysAsRest` таблицы аномалий. */
+ 
 export function isWorkingDay(isoDate) {
   const weekday = weekdayOf(isoDate);
   return weekday >= 1 && weekday <= 5;
 }
 
-/** Рабочий день без праздников (`isRestDay`): так делят дни календарь событий и таблица аномалий. */
+ 
 export function isWorkdayNotHoliday(isoDate) {
   return !isRestDay(isoDate);
 }
@@ -71,10 +69,8 @@ export function workingDays(from, to) {
     .filter(isWorkingDay);
 }
 
-/**
- * Рабочие дни окна, с которым сравнивается день: те же, что у коридора `D-47`.
- * `isWorkday` — какой день рабочий: календарь передаёт `isWorkdayNotHoliday`, праздник в окно не входит.
- */
+
+
 export function anomalyWindow(date, window = ANOMALY_WINDOW_DAYS, isWorkday = isWorkingDay) {
   const days = [];
   for (let day = shiftDay(date, -1); days.length < window; day = shiftDay(day, -1)) {
@@ -83,10 +79,8 @@ export function anomalyWindow(date, window = ANOMALY_WINDOW_DAYS, isWorkday = is
   return { from: days[0], to: days.at(-1) };
 }
 
-/**
- * `values` — значения подряд идущих рабочих дней, `null` — данных нет.
- * Вердикт на каждый день; `null`, если у дня нет значения или окно короче минимума.
- */
+
+
 export function bandVerdicts(
   values,
   { window = ANOMALY_WINDOW_DAYS, width = ANOMALY_BAND_WIDTH, floor = -Infinity, ceiling = Infinity } = {},
@@ -126,15 +120,8 @@ export function bandVerdicts(
   return verdicts;
 }
 
-/**
- * `rows` — оценки канала без обрезки по датам: окно первых дней лежит до периода.
- * `dataEnd` — последний день всей выгрузки: после него нули частотности выдуманы.
- * `verdictsOf` — другое правило по оценкам дней вместо коридора (`D-62`, только календарь): получает ряды всех
- * разрезов всех `tracks` сразу и возвращает вердикты в том же порядке — поправка на число разрезов дня общая.
- * `holidaysAsRest` — праздник в будний день считается выходным (`isRestDay`): его нет ни в окне, ни среди оцениваемых
- * дней рабочего окна, поэтому он не даёт провала частотности и не расширяет коридор. Таблица аномалий главного
- * вывода и календарь; в календаре праздник оценивается в проходе с календарным окном, как выходной.
- */
+
+
 export function detectAnomalies({
   rows,
   reference = null,
@@ -190,15 +177,13 @@ export function detectAnomalies({
   return markDuplicates(anomalies).sort(compareAnomalies);
 }
 
-/* Ключи, которым считается вердикт: без пустой разметки и без причин, исключённых из анализа */
+ 
 function evaluatedKeys({ dimension }, allKeys, label) {
   return [...allKeys].filter((key) => key !== UNLABELLED && !ignoredCauseKey(dimension, key, label));
 }
 
-/**
- * Оценки дней по каждому ключу каждого разреза — ровно то, что получает `verdictsOf`:
- * по ним тексты блока объясняют пустой календарь теми же числами, что и вердикт (`D-62`).
- */
+
+
 export function sampledSeries({ rows, reference = null, end, tracks, includeWeekends = false, holidaysAsRest = false }) {
   const history = dailyHistory(rows, end, includeWeekends, reference, holidaysAsRest && !includeWeekends);
   if (history.days === null) return { days: [], series: [] };
@@ -211,10 +196,8 @@ export function sampledSeries({ rows, reference = null, end, tracks, includeWeek
   return { days: history.days, series };
 }
 
-/*
-  Дневные группы зависят только от истории, последнего дня, набора дней и проекции: VOC и частотность
-  одного разреза, таблица аномалий и календарь на той же истории считают их один раз
-*/
+
+
 const HISTORY_LIMIT = 4;
 const histories = recentSources(HISTORY_LIMIT);
 
@@ -222,7 +205,7 @@ function dailyHistory(rows, end, includeWeekends, reference, holidaysAsRest = fa
   return histories(rows, `days|${end}|${includeWeekends}|${holidaysAsRest}`, () => {
     const dated = rows.filter(({ appeal_date: date }) => date <= end);
     if (dated.length === 0) return { reference, days: null };
-    /* J-20: opt-in только для выходных календаря; таблица агента сохраняет рабочие дни, без праздников в будни. */
+     
     const days = includeWeekends
       ? buildTimeSeries([], { from: earliestDate(dated), to: end }, 'day').map(({ from }) => from)
       : workingDays(earliestDate(dated), end).filter((day) => !holidaysAsRest || !isRestDay(day));
@@ -245,7 +228,7 @@ function dailyGroups({ days, rowsByDay, rowIndex, byProject }, trackProject, ref
   return byProject.get(trackProject);
 }
 
-/* Оценки разреза по дням для правила `D-62`: одна оценка на разрез, как в `breakdown`; первая запись кода побеждает */
+ 
 function dailySamples({ days, rowsByDay, samplesByProject }, trackProject, reference) {
   if (!samplesByProject.has(trackProject)) {
     samplesByProject.set(trackProject, days.map((day) => {
@@ -263,7 +246,7 @@ function dailySamples({ days, rowsByDay, samplesByProject }, trackProject, refer
   return samplesByProject.get(trackProject);
 }
 
-/** Оценки дня: сколько каких, сколько всего и VOC (`D-62`). */
+ 
 export function markSample(marks) {
   const counts = Object.fromEntries(MARKS.map((mark) => [mark, 0]));
   let sum = 0;
@@ -276,7 +259,7 @@ export function markSample(marks) {
   return { counts, n, mean: n === 0 ? null : sum / n };
 }
 
-/** Событие на разрезе, где за период меньше стольких оценок, не показывается (R-25). */
+ 
 export const MIN_EVENT_RATINGS = 100;
 
 function daySlices(rows, project, reference) {
@@ -301,14 +284,12 @@ function periodRatingsIn({ days, dates }, period) {
   return codes.size;
 }
 
-/**
- * Разрез события за период и за его день (R-25, R-27): оценок разреза за период, VOC разреза в день
- * события и в предыдущий рабочий день, когда у разреза были оценки. События малых разрезов отбрасываются.
- */
-/** `holidaysAsRest` — как у `detectAnomalies`: прошлый рабочий день для дельты VOC — не праздник. */
+
+
+ 
 export function measureEvents({ anomalies, rows, period, reference = null, minimumRatings = MIN_EVENT_RATINGS, holidaysAsRest = false }) {
   const workday = holidaysAsRest ? (date) => !isRestDay(date) : isWorkingDay;
-  /* Один проход по оценкам на разрез, а не на каждый ключ: событий много, оценок — десятки тысяч */
+   
   const slicesByDimension = histories(rows, 'slices', () => ({ reference, byDimension: new Map() }),
     (cached) => cached.reference === reference).byDimension;
   const slicesOf = (dimension) => {
@@ -319,12 +300,12 @@ export function measureEvents({ anomalies, rows, period, reference = null, minim
     return slicesByDimension.get(dimension);
   };
   const daysOf = ({ dimension, key }) => slicesOf(dimension).get(key) ?? { days: new Map(), dates: [], vocByDay: new Map() };
-  /* Повтор `VOC_CCODE` считается одной оценкой, первая запись побеждает: те же числа, что у `value` и `ratings` события */
+   
   const dayVocOf = ({ days, vocByDay }, key, date) => {
     if (!vocByDay.has(date)) vocByDay.set(date, breakdown(days.get(date), () => [key])[0].voc);
     return vocByDay.get(date);
   };
-  /* Событий одного разреза много, оценок — десятки тысяч: разрез за период считается один раз */
+   
   const periodRatingsByKey = new Map();
   const periodRatingsOf = ({ dimension, key }, slice) => {
     const id = `${dimension}\u0000${key}`;
@@ -352,10 +333,8 @@ export function measureEvents({ anomalies, rows, period, reference = null, minim
 
 const NO_MEMBERS = Object.freeze({ indexes: Object.freeze([]), hash: '' });
 
-/**
- * Номера оценок каждого ключа за день: по ним строки разных разрезов сравниваются как наборы оценок.
- * Хэш — только поиск кандидата в `markDuplicates`, совпадение подтверждается номерами.
- */
+
+
 function membersOf(rows, project, rowIndex) {
   const members = new Map();
   for (const row of rows) {
@@ -376,14 +355,11 @@ function sameMembers(left, right) {
     || (day.indexes.length === right[index].indexes.length && day.indexes.every((value, at) => value === right[index].indexes[at])));
 }
 
-/* При равных наборах оценок остаётся разрез левее: канал, затем более узкий из пары */
+ 
 const KEEP_ORDER = ['channel', 'segment', 'trigger', 'product', 'os', 'problem', 'problem_type', 'category'];
 
-/**
- * Строка, у которой в день аномалии и во всех днях окна те же оценки, что у разреза
- * левее в `KEEP_ORDER`, повторяет его числа: `duplicateOf` называет оставшуюся строку (`D-49`).
- * Упоминания проблемы и объём оценок — разные выводы; строка со своим вердиктом плана тоже остаётся.
- */
+
+
 function markDuplicates(anomalies) {
   const kept = new Map();
   const rank = ({ dimension }) => KEEP_ORDER.indexOf(dimension);
@@ -402,7 +378,7 @@ function markDuplicates(anomalies) {
   return anomalies.map(({ members, ...anomaly }) => anomaly);
 }
 
-/** Строки, которые видят блок и агент: без копий и без пропаж разрезов в день пропажи всего среза (`D-49`, `D-51`). */
+ 
 export function distinctAnomalies(anomalies) {
   const outages = new Set(
     anomalies.filter(({ metric, dimension, value }) => metric !== VOC_METRIC && dimension === 'channel' && value === 0).map(({ date }) => date),
@@ -411,10 +387,8 @@ export function distinctAnomalies(anomalies) {
     !duplicateOf && !(metric !== VOC_METRIC && dimension !== 'channel' && ratings === 0 && outages.has(date)));
 }
 
-/**
- * Сколько рабочих дней периода оценено и сколько из них имели окно: без этого
- * пустой список не отличить от периода из выходных или от начала выгрузки.
- */
+
+
 export function anomalyCoverage({ rows, period, dataEnd = latestDate(rows) }) {
   const end = dataEnd < period.to ? dataEnd : period.to;
   const start = earliestDate(rows);
@@ -425,21 +399,19 @@ export function anomalyCoverage({ rows, period, dataEnd = latestDate(rows) }) {
   };
 }
 
-/** Значение строки таблицы аномалий: VOC — как на дашборде (`D-21`), частотность — целое число оценок. */
+ 
 export function tableValue({ metric, value }) {
   return metric === VOC_METRIC ? roundVoc(value) : value;
 }
 
-/** Рабочий день без оценок разреза: для VOC значения нет, для частотности это ноль — «оценки пропали». */
+ 
 function valueOf(metric, group) {
   if (metric === VOC_METRIC) return group?.voc ?? null;
   return group?.mentions ?? 0;
 }
 
-/**
- * J-14: единый план канала применяется к VOC всех разрезов, но не к частотности.
- * У разреза «канал» канал — сам ключ (`D-42`).
- */
+
+
 function planOf(reference, { track, channel, key, date }, value) {
   if (track.metric !== VOC_METRIC) return { plan: null, planStatus: null };
   const plan = planFor(reference?.plan, { channel: track.dimension === 'channel' ? key : channel, from: date, to: date });
@@ -449,7 +421,7 @@ function planOf(reference, { track, channel, key, date }, value) {
 const trackIndex = ({ metric, dimension }) =>
   ANOMALY_TRACKS.findIndex((track) => track.metric === metric && track.dimension === dimension);
 
-/** Свежие дни первыми; внутри дня — по силе в σ, нулевой разброс окна — после измеримых. */
+ 
 export function compareAnomalies(left, right) {
   return (
     right.date.localeCompare(left.date) ||

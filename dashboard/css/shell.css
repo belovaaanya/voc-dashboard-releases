@@ -1,9 +1,6 @@
-/*
-  Каркас страницы: сетка, карточки, шапка, служебные состояния.
-  Цвет и размеры — только через токены из tokens.css.
-*/
 
-/* Шорткат font сбрасывает font-variant-numeric, поэтому моноширинные цифры закреплены за каждым элементом (C-01) */
+
+
 *,
 *::before,
 *::after {
@@ -12,7 +9,7 @@
 }
 
 html {
-  /* J-69: нативные контролы и полосы прокрутки следуют теме */
+  
   color-scheme: var(--color-scheme);
   background: var(--color-bg);
   scroll-padding-top: var(--header-height, 0px);
@@ -20,7 +17,7 @@ html {
 
 body {
   margin: 0;
-  /* Ниже --content-min страница скроллится по горизонтали, сетка не ломается (D-29) */
+  
   min-width: calc(var(--content-min) + var(--nav-current, var(--nav-width)));
   padding: var(--space-10) var(--page-gutter);
   color: var(--color-text-secondary);
@@ -28,10 +25,7 @@ body {
   letter-spacing: var(--tracking-text);
 }
 
-/*
-  Пятна подсветки закреплены за окном отдельным слоем: background-attachment: fixed перерисовывал бы
-  всю страницу на каждом кадре прокрутки. Тон страницы — фон html, у body своего фона нет: он лёг бы поверх слоя
-*/
+
 body::before {
   content: '';
   position: fixed;
@@ -41,7 +35,7 @@ body::before {
   pointer-events: none;
 }
 
-/* Без движения по просьбе системы: смысл от анимаций не зависит (D-56) */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -56,20 +50,17 @@ body::before {
   outline-offset: 2px;
 }
 
-/* J-63: недоступный контрол тише целиком, своих цветов у него нет; наведение на нём не срабатывает */
+
 :disabled,
 [aria-disabled='true'] {
   opacity: var(--disabled-opacity);
   pointer-events: none;
 }
 
-/* ── Сетка ─────────────────────────────────────────────────────────── */
 
-/*
-  Колонка контента — в полях .page, а сама .page во всю ширину body: о её край
-  обрезается полоса стекла шапки, без vw и без горизонтального скролла (R-50)
-*/
-/* J-115: меню слева, страница — остаток ширины; свёрнутое меню отдаёт место странице */
+
+
+
 .app {
   display: grid;
   grid-template-columns: var(--nav-current, var(--nav-width)) minmax(0, 1fr);
@@ -77,10 +68,7 @@ body::before {
   align-items: start;
 }
 
-/*
-  Переход меню (nav-motion.js): колонка стоит узкой, панель раскладывается один раз — шире из двух состояний —
-  и едет transform, ширина меню анимируется отдельно. Панель, уехавшая вправо, обрезается краем сетки
-*/
+
 :root[data-nav-motion] .app {
   grid-template-columns: var(--nav-width-collapsed) minmax(0, 1fr);
   overflow-x: clip;
@@ -98,9 +86,7 @@ body::before {
   --nav-current: var(--nav-width-collapsed);
 }
 
-/* J-186: слой над шапкой (15): sticky создаёт свой контекст наложения, и без z-index карточки и шапка, идущие позже
-   в DOM, рисовались поверх popover «Как считается». Развёрнутая карточка (20) выше.
-   От фильтров меню отделяет не своя подложка (J-192), а панель рабочей области: фильтры лежат на ней, меню — на фоне */
+
 .side-nav {
   position: sticky;
   z-index: 16;
@@ -108,13 +94,12 @@ body::before {
   display: flex;
   min-width: 0;
   height: calc(100vh - 2 * var(--space-10));
-  /* Липкость ограничена низом .app, а он поднимается под удержанием высоты (page-height.js): поле снимает границу; проверка nav-shift */
+  
   margin-block-end: -100vh;
   flex-direction: column;
   gap: var(--space-6);
   padding: var(--nav-padding);
-  /* Макет дизайнера 11.11: меню — не карточка, а колонка на фоне страницы рядом с панелью рабочей области;
-     своей поверхности у него нет, выделена только панель с данными */
+  
 }
 
 .side-nav__brand {
@@ -162,7 +147,7 @@ body::before {
   padding-inline: var(--nav-item-inset) var(--space-3);
 }
 
-/* Текст меню свёрстан под ширину развёрнутого: растущая колонка открывает его краем, без переноса на каждом кадре */
+
 .side-nav__label {
   white-space: nowrap;
 }
@@ -172,7 +157,7 @@ body::before {
   color: var(--color-text-strong);
 }
 
-/* Текущий раздел — плашкой и рамкой, а не только цветом (D-26) */
+
 .side-nav__link[aria-current='page'] {
   position: relative;
   border-color: var(--nav-selected-edge);
@@ -194,12 +179,12 @@ body::before {
   }
 }
 
-/* Пункт страницы роли — портрет роли размером иконки */
+
 .side-nav__avatar {
   --role-avatar-size: var(--icon-size-nav);
 }
 
-/* J-151: страница — та же колонка с зазором секций, что у .page: обёртка не склеивает строки карточек */
+
 .page-view {
   display: flex;
   flex-direction: column;
@@ -207,8 +192,8 @@ body::before {
   min-width: 0;
 }
 
-/* J-151: скрытая страница не видна, даже если её контейнер задаёт свой display (у дайджеста — flex) */
-/* Вид главной («Главная» и «Для аналитика»): строки-секции — с бо́льшим вертикальным воздухом, чем карточки в строке */
+
+
 .page-view[data-page='voc'] {
   gap: var(--gap-stack);
 }
@@ -217,17 +202,17 @@ body::before {
   display: none;
 }
 
-/* J-?: карточка блока «в разработке» вне режима разработчика скрыта: свой display у .card перебил бы hidden */
+
 .card[hidden] {
   display: none;
 }
 
-/* Колонка только режима аналитика (таблица прямой речи) на главной скрыта: свой display у .column перебил бы hidden */
+
 [data-mode][hidden] {
   display: none;
 }
 
-/* Меню высотой окна: пункты не влезают — прокручивается список, низ с «Свернуть меню» всегда на экране (nav-reach) */
+
 .side-nav__list {
   display: flex;
   flex: 0 1 auto;
@@ -241,7 +226,7 @@ body::before {
   list-style: none;
 }
 
-/* В свёрнутом меню полоса отняла бы ширину у пунктов и мигала бы при сворачивании: список прокручивается без неё */
+
 :root[data-nav='collapsed'] .side-nav__list {
   scrollbar-width: none;
 }
@@ -250,7 +235,7 @@ body::before {
   display: none;
 }
 
-/* Кольцо фокуса внутри пункта: прокручиваемый список обрезал бы внешнее */
+
 .side-nav__list .side-nav__link:focus-visible {
   outline-offset: calc(-1 * var(--focus-ring));
 }
@@ -262,7 +247,7 @@ body::before {
   margin-block-start: auto;
 }
 
-/* Popover методики привязан к панели меню, а не к пункту: низ — у низа меню, высота — до его верха (J-186) */
+
 .side-nav__method {
   position: static;
 }
@@ -292,13 +277,12 @@ body::before {
   gap: var(--space-1);
 }
 
-/* Отставание данных — спокойная подпись на тон ярче соседних строк, без цвета тревоги */
+
 .side-nav__data-note {
   color: var(--color-text-secondary);
 }
 
-/* Свёрнутое меню: только иконки; подписи остаются для screen reader, название — в подсказке.
-   Иконки пунктов не сдвигаются: поле пункта то же, что в развёрнутом (--nav-item-inset) */
+
 .side-nav__version {
   flex: none;
   min-height: var(--space-8);
@@ -316,10 +300,7 @@ body::before {
   padding-inline-start: 0;
 }
 
-/*
-  J-?: метка «В разработке» у пункта меню — второй строкой под подписью: в строку с ней не помещается в ширину меню.
-  В свёрнутом меню вместо неё точка тона у иконки
-*/
+
 .side-nav__link--dev {
   position: relative;
   flex-wrap: wrap;
@@ -347,7 +328,7 @@ body::before {
   background: var(--color-text-secondary);
 }
 
-/* Вид продакта в режиме разработчика: пункт возврата — заметной рамкой тона, чтобы не забыть, что видно не всё */
+
 .side-nav__view--product {
   flex-wrap: wrap;
   row-gap: var(--space-1);
@@ -381,11 +362,7 @@ body::before {
   overflow-x: clip;
 }
 
-/*
-  Рабочая область: панель несёт шапку и страницу, её верх — на уровне верха меню (строки действий над ней нет).
-  Панель — поверхность, а не стекло: backdrop-filter сделал бы её контейнером для position: fixed, и развёрнутая
-  карточка и подсказки встали бы от её края, а не от окна
-*/
+
 .workspace {
   display: flex;
   min-width: 0;
@@ -395,7 +372,7 @@ body::before {
 .workspace > .page {
   display: flex;
   flex-direction: column;
-  /* J-?: шапка → страница — тем же воздухом, что фильтры → заголовок (было --gap-section, 8) */
+  
   gap: var(--gap-page-head);
   margin: 0;
   padding: var(--workspace-pad);
@@ -415,12 +392,12 @@ body::before {
   min-width: 0;
 }
 
-/* Колонки строки кончаются одной линией (C-06): остаток высоты забирает карточка с card--fill, одна на колонку */
+
 .column > .card--fill {
   flex-grow: 1;
 }
 
-/* Колонка не задаёт высоту строки, её задаёт соседняя: длинный список прокручивается в своей карточке, а не двигает соседей (D-55) */
+
 .column--bounded {
   contain: size;
 }
@@ -430,7 +407,7 @@ body::before {
   min-height: 0;
 }
 
-/* Своя полоса прокрутки (Figma 3204:3048): overlay-полоса macOS не видна до начала прокрутки, и область не выглядит прокручиваемой (B-13) */
+
 .scroll-area::-webkit-scrollbar {
   width: var(--scrollbar-size);
   height: var(--scrollbar-size);
@@ -453,33 +430,23 @@ body::before {
   }
 }
 
-/* Большая карточка к малой — 1,15 : 1, а не 356 : 216 макета: малым — больше ширины под значение с дельтой в строку, большой хватает меньшей доли (B-09) */
-/*
-  Колонка VOC канала — 1,15fr (правка 17.11: «левую уже, остальные шире»; было 1,4fr из J-239): на 1440 канал 341 px,
-  сегменты 296 px вместо 391 / 280 — под крупные числа сегментов. Число канала ужимается по ширине (--type-display-fit)
-*/
+
+
 .metrics-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
-  /* Зазор карточек шапки в строке — как у остальных блоков; между двумя строками сетки — больше (по обратной связи) */
+  
   gap: var(--gap-row) var(--gap-section);
   align-items: stretch;
 }
 
-/*
-  J-189: две строки шапки — сегменты ММБ, СБ, КИБ; под ними дни плана, распределение оценок и главный вывод.
-  Большая карточка канала занимает обе строки слева; рейла справа больше нет — сетка на всю ширину
-*/
+
 .card--metric-big {
   grid-row: 1 / span 2;
 }
 
-/*
-  Высоту второй строки задаёт фиксированная высота вывода: две причины по две строки помещаются целиком
-  (поля 40 + шапка 24 + зазор 12 + две строки по 49 и зазор 8 = 182), строка не скачет при смене фильтров
-  и длины текста; дни плана и распределение растягиваются под неё. Лишнее прокручивается в карточке (D-55)
-*/
-/* Распределение теперь и на главной: правило срабатывает, только если блок снова спрячет карточку — тогда конверсия берёт её колонку */
+
+
 .metrics-grid:has(> .card--distribution[hidden]) > .card--metric-plan-days {
   grid-column: span 2;
 }
@@ -489,7 +456,7 @@ body::before {
   height: calc(var(--space-10) * 4 + var(--space-8));
 }
 
-/* Страница роли — один ряд: VOC роли, «Конверсия опроса в оценку» на две колонки, «Главный вывод» (blocks-role-focus) */
+
 .metrics-grid--role > .card--summary {
   height: auto;
 }
@@ -507,16 +474,10 @@ body::before {
   grid-column: span 2;
 }
 
-/* ── Карточка ──────────────────────────────────────────────────────── */
 
-/*
-  Карточки в колонке растягиваются по контейнеру, поэтому внутри одной колонки
-  они одной ширины (V-03)
-*/
-/*
-  J-?: <strong> и <b> не добавляют начертания сверх роли: «bolder» давал 900 логотипу (роль 700) и делал акцент мимо
-  токенов темы. Выделить — ролью *-strong / *-bold на элементе, а не тегом
-*/
+
+
+
 strong,
 b {
   font: inherit;
@@ -541,7 +502,7 @@ b {
   gap: var(--space-3);
 }
 
-/* J-?: метка статуса за заголовком — по центру его первой строки, как точка перед ним */
+
 .card__status {
   display: flex;
   flex: none;
@@ -553,7 +514,7 @@ b {
   display: none;
 }
 
-/* Точка перед заголовком (Figma 3030:3045) стоит по центру его первой строки и ближе к нему, чем слоты справа */
+
 .card__marker {
   display: flex;
   align-items: center;
@@ -565,22 +526,18 @@ b {
   display: none;
 }
 
-/* J-143: пояснение у заголовка — в его строке; пустой слот места не занимает */
+
 .card__help:empty {
   display: none;
 }
 
-/* Договорённость 19.11: «i» правила подсчёта роли у заголовка — через зазор, не вплотную к последней букве */
+
 .card__help .rule-hint {
   margin-inline-start: var(--space-1);
   vertical-align: middle;
 }
 
-/*
-  Заголовок тянется на высоту слотов и стоит по их центру; перенос растёт вниз.
-  Строки выравниваются по длине, слово рвётся только если не помещается целиком
-  в сжатую слотами шапку — без автопереносов (docs/ui-system.md §7)
-*/
+
 .card__title {
   display: flex;
   align-self: stretch;
@@ -594,17 +551,14 @@ b {
   overflow-wrap: break-word;
 }
 
-/* J-176: карточка без подложки — верхняя карточка отчёта лежит прямо на фоне страницы, отступы прежние */
+
 .card--bare {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
 
-/*
-  J-?: шапка с длинным набором контролов («Динамика VOC»: период, шаг, действия): название не переносится и стоит
-  в первой строке, контролы уходят строкой ниже; блок может перестроить их по ширине шапки (`@container card-head`)
-*/
+
 .card--wide-head > .card__head {
   container: card-head / inline-size;
 }
@@ -616,7 +570,7 @@ b {
   white-space: nowrap;
 }
 
-/* Карточка с портретом в слоте метки (плитка роли, слайд пользователя): портрет на две строки слева, справа — заголовок и подпись */
+
 .card--avatar-head > .card__head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -635,7 +589,7 @@ b {
   grid-column: 2;
 }
 
-/* Верх заглавных букв — на верхнем крае портрета: 0,25em — отступ заглавной от верха строки у шрифта заголовков */
+
 .card--avatar-head > .card__head > .card__title {
   color: var(--color-text-strong);
   font: var(--type-title-role);
@@ -651,7 +605,7 @@ b {
   min-height: 0;
 }
 
-/* Шапка со скрытым заголовком — справа от тела одной строкой: подпись слева, контролы справа («Главная» ролей) */
+
 .card--head-end {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -667,17 +621,17 @@ b {
   grid-area: 1 / 1;
 }
 
-/* У карточки-шапки страницы верхнего поля нет: воздух над ней задаёт --gap-page-head; её заголовок скрыт (block.js) */
+
 .card--page-head {
   padding-block-start: 0;
 }
 
-/* Маркер стоит перед заголовком — без видимого заголовка он ничего не помечает */
+
 .card--page-head > .card__head > .card__marker {
   display: none;
 }
 
-/* Шапка без контролов и метки места не занимает, но остаётся в дереве доступности: в ней имя карточки; зазор карточки снят */
+
 .card--page-head > .card__head:not(:has(> .card__tools > *, > .card__status > *)) {
   block-size: 0;
   overflow: hidden;
@@ -723,13 +677,13 @@ b {
   color: var(--color-text-secondary);
 }
 
-/* Период блока со своим выбором (local period): popover раскрывается у правого края карточки */
+
 .card__period-picker {
   position: relative;
   display: flex;
 }
 
-/* Период блока — текст с иконкой без плашки, как в макете (J-15, Figma 3207:3295); плашка появляется при наведении */
+
 .card__period--control {
   min-height: var(--control-height);
   padding: var(--space-1) var(--space-2);
@@ -745,11 +699,7 @@ b {
   border-color: transparent;
 }
 
-/*
-  J-?: период группы аналитики — тот же вид, что период в шапке дашборда: пилюля с рамкой и поверхностью дорожки
-  фильтров, иконка календаря; высота — как у переключателя шага рядом (--control-height). Наведение и открытый —
-  общие правила .card__period--control, фокус — кольцо каркаса
-*/
+
 .card__period--pill {
   height: var(--control-height);
   min-height: 0;
@@ -764,7 +714,7 @@ b {
   border-color: var(--color-border-strong);
 }
 
-/* Свой период блока отличается от общего не только цветом: подпись подчёркнута, как применённый фильтр (D-26) */
+
 .card__period--local {
   border-color: var(--color-border-strong);
 }
@@ -772,8 +722,7 @@ b {
 .card__action {
   display: inline-grid;
   flex: 0 0 auto;
-  /* Одна форма кнопки-иконки на странице — круг высоты контрола, как кнопка боковой колонки и кнопки шапки;
-     прямоугольник 48 px рядом с круглыми читался другим видом контрола */
+  
   width: var(--control-height);
   height: var(--control-height);
   padding: 0;
@@ -822,13 +771,13 @@ b {
   height: var(--icon-size-sm);
 }
 
-/* Развёрнутая карточка (D-32) — слой поверх страницы; страница под ней не прокручивается */
+
 .card.is-expanded {
   position: fixed;
   z-index: 20;
   inset: var(--space-6);
   overflow-y: auto;
-  /* Слой поверх страницы непрозрачен: сквозь стекло читалась бы страница под ним */
+  
   background: var(--card-surface-solid);
 }
 
@@ -836,12 +785,7 @@ b {
   overflow: hidden;
 }
 
-/*
-  J-40, J-?: группа аналитики — строка-заголовок с общим периодом и под ней три карточки. У самой группы подложки
-  нет, у карточек внутри — обычная поверхность. Между карточками группы — --gap-group, между группами страницы —
-  --gap-stack; зоны их не переопределяют. В карточке «Динамика, события и антидрайверы» график, календарь и антидрайверы — секции без своей
-  поверхности, их делит линия строки. Развёрнутый блок снова получает поверхность слоя (D-32)
-*/
+
 .card--group {
   gap: var(--gap-group);
   padding: 0;
@@ -863,11 +807,7 @@ b {
   box-shadow: none;
 }
 
-/*
-  J-?: слева в карточке — стопка «график, под ним антидрайверы» (J-49): секции делит линия, воздух до неё и после —
-  --space-8, как у секций одной карточки до разреза. Календарь справа — на всю высоту стопки: высоту строки задаёт
-  стопка, календарь прокручивается в своей колонке (D-55)
-*/
+
 .group-stack {
   gap: var(--space-8);
 }
@@ -877,11 +817,7 @@ b {
   border-top: var(--hairline) solid var(--color-card-divider);
 }
 
-/*
-  Строка «график | календарь» в карточке «Динамика, события и антидрайверы»: текст календаря начинается там же, где текст
-  карточек правого рейла выше, текст графика кончается там же, где у метрик; линия — посередине
-  зазора. Высоту строки задаёт график, календарь прокручивается в своей колонке (D-55)
-*/
+
 .group-row {
   --group-rail: calc(var(--rail-width) - 2 * var(--card-padding));
   --group-gap: calc(var(--gap-section) + 2 * var(--card-padding));
@@ -896,7 +832,7 @@ b {
   background-position: calc(100% - var(--group-rail) - var(--group-gap) / 2) 0;
 }
 
-/* J-136, J-148: календарь скрыт — график во всю ширину карточки; линия — у полосы кнопки «События» справа */
+
 .group-row--no-rail {
   grid-template-columns: minmax(0, 1fr);
   background-position: calc(100% - var(--side-toggle-reserve) + var(--space-4)) 0;
@@ -911,11 +847,11 @@ b {
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  /* Вертикального скролла внутри карточек нет, растёт страница (design-spec); исключение — колонка D-55 */
+  
   overflow: visible;
 }
 
-/* ── Служебные состояния (D-34) ────────────────────────────────────── */
+
 
 .state {
   display: flex;
@@ -937,7 +873,7 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* Состояние ошибки несёт текст и знак, а не только цвет (D-26) */
+
 .state--error .state__title {
   color: var(--color-negative-ink);
 }
@@ -946,7 +882,7 @@ b {
   padding: 0;
 }
 
-/* J-39: в узкой карточке метрики — одна строка подписи у нижнего края, пояснение в подсказке */
+
 .state--compact {
   padding: 0;
   cursor: help;
@@ -990,19 +926,19 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* ── Шапка ─────────────────────────────────────────────────────────── */
 
-/* Шапка закреплена при скролле: фильтры и период видны у любого блока; слой выше карточек, чтобы popover их перекрывал */
+
+
 #header {
   position: sticky;
   z-index: 15;
   top: 0;
-  /* Поле над фильтрами — часть полосы, к которой прилипает шапка: оно занимает зазор от строки заголовка (или поле панели) */
+  
   margin-block: calc(-1 * var(--gap-page-head)) calc(-1 * var(--header-pad));
   padding-block: var(--gap-page-head) var(--header-pad);
 }
 
-/* Строка заголовка над фильтрами; служебная строка обновления — над ней */
+
 .page-title {
   display: flex;
   flex-direction: column;
@@ -1013,13 +949,13 @@ b {
   margin-bottom: 0;
 }
 
-/* Окно «Обновить данные» открывается вниз, поверх липких фильтров (слой шапки — 15, как у J-186) */
+
 .page-title:has([aria-expanded='true']) {
   position: relative;
   z-index: 16;
 }
 
-/* Без данных (пустое приложение, ошибка загрузки) слота нет: шапка — у верха панели */
+
 .page-title:empty {
   display: none;
 }
@@ -1028,15 +964,15 @@ b {
   margin-block-start: calc(-1 * var(--workspace-pad));
 }
 
-/* Стекло шапки — на псевдоэлементе: backdrop-filter на самой шапке ограничил бы размытие её popover'ов её же содержимым */
+
 #header::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset-block: 0;
-  /* Полоса шире любой страницы, лишнее обрезает .page */
+  
   inset-inline: calc(-1 * var(--content-max));
-  /* Пятна страницы поверх плотного тона, плиткой размером с окно в его координатах (header-ambient.js); до JS — fixed */
+  
   background-color: var(--header-fill);
   background-image: var(--page-ambient);
   background-position: var(--ambient-position, 0 0);
@@ -1047,8 +983,7 @@ b {
   mask-image: var(--header-fade);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  /* На месте шапка — часть панели, своей полосы у неё нет: шва с панелью нет. Полоса появляется, когда шапка
-     прилипла и под ней едет содержимое (data-stuck — header-ambient.js) */
+  
   opacity: 0;
   transition: opacity var(--motion-fast) var(--ease-standard), inset-block-end 0s var(--motion-fast);
   pointer-events: none;
@@ -1061,11 +996,11 @@ b {
 .shell-head {
   display: flex;
   flex-direction: column;
-  /* Строки шапки без слотов страницы (пустое приложение): служебная строка, заголовок, фильтры */
+  
   gap: var(--gap-page-head);
 }
 
-/* Каналы и фильтры — одной строкой (E-01): при нехватке места сжимаются подписи фильтров, а не переносится панель */
+
 .shell-head__bar {
   position: relative;
   top: 0;
@@ -1079,14 +1014,12 @@ b {
   flex-shrink: 0;
 }
 
-/* Отступ прокрутки к фокусу (scroll-padding-top) — для содержимого под шапкой: Tab по её контролам страницу не двигает.
-   Списки в окнах фильтров прокручиваются сами, им отступ не нужен */
+
 #header :is(button, input, [tabindex]):not(.control-popover *) {
   scroll-margin-top: calc(-1 * var(--header-height, 0px));
 }
 
-/* Компактный вид лежит поверх места фильтров, а раскрытая строка сдвинута без потока: высота шапки не меняется.
-   Смена видов — transition, а не animation: разворот прокрутки на полпути ведёт движение с того же места */
+
 .shell-head__row {
   --head-swap-in: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard);
   --head-swap-out:
@@ -1130,7 +1063,7 @@ b {
   top: calc(var(--header-control-height) + var(--header-pad));
 }
 
-/* Полоса шапки закрывает содержимое и под раскрытой строкой; при сворачивании строки — пока та не погасла */
+
 #header[data-filters-open]::before {
   inset-block-end: calc(-1 * (var(--header-control-height) + var(--header-pad)));
   transition: opacity var(--motion-fast) var(--ease-standard);
@@ -1160,7 +1093,7 @@ b {
   letter-spacing: var(--tracking-text);
 }
 
-/* Та же дорожка, что у канала и фильтров: кнопка стоит на их месте */
+
 .shell-head__compact-toggle {
   display: inline-flex;
   flex: none;
@@ -1184,7 +1117,7 @@ b {
   background: var(--control-raised-hover);
 }
 
-/* Число выбранных фильтров — тем же приподнятым чипом, что выбранный фильтр в строке */
+
 .shell-head__compact-count {
   min-width: var(--space-5);
   padding-inline: var(--space-1);
@@ -1205,12 +1138,12 @@ b {
   transform: rotate(180deg);
 }
 
-/* J-78: переключатель темы — два варианта на общей подложке у правого края строки шапки, выбранный приподнят */
+
 .theme-toggle {
   display: inline-flex;
   flex-shrink: 0;
   gap: var(--hairline);
-  /* Управление всей страницей — одной высоты с каналом и фильтрами шапки */
+  
   height: var(--control-height-lg);
   margin-inline-start: auto;
   padding: calc(var(--space-1) / 2);
@@ -1221,7 +1154,7 @@ b {
 
 .theme-toggle__option {
   display: inline-grid;
-  /* Кнопки шапки — роль подписи, а не 13,33 px браузера */
+  
   font: var(--type-caption);
   letter-spacing: var(--tracking-caption);
   place-items: center;
@@ -1250,7 +1183,7 @@ b {
   height: var(--icon-size);
 }
 
-/* Высота строки — по чипу среза (--control-height): чип после клика по сегменту не сдвигает страницу */
+
 .shell-head__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1262,17 +1195,17 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* Слот под фильтрами: пустой не занимает места и не добавляет зазор колонки */
+
 .page-meta[hidden] {
   display: none;
 }
 
-/* База дельт поясняет выбранный период — ближе к фильтрам, чем к карточкам */
+
 .page-meta {
   margin-block-start: calc(var(--space-3) - var(--gap-page-head));
 }
 
-/* Строка заголовка: высота — по кнопке темы, поэтому фильтры под ней на одной высоте на любой странице */
+
 .shell-head__top {
   display: flex;
   align-items: center;
@@ -1288,7 +1221,7 @@ b {
   min-width: 0;
 }
 
-/* Срез карточек метрик: подпись и чипы выбранных фильтров с крестиком */
+
 .shell-head__slice {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1296,7 +1229,7 @@ b {
   gap: var(--space-2);
 }
 
-/* Заголовок страницы — основным цветом и крупнее заголовков карточек: первым читается, где ты */
+
 .shell-head__title {
   margin: 0;
   color: var(--color-text-strong);
@@ -1304,20 +1237,20 @@ b {
   letter-spacing: var(--tracking-page-title-lg);
 }
 
-/* Страница роли: портрет роли перед заголовком — вдвое крупнее портретов переключателя, чтобы читался главным */
+
 .shell-head__title--marked {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
 }
 
-/* Выходит за строку заголовка поровну сверху и снизу: высота строки и место фильтров — как на других страницах */
+
 .shell-head__avatar {
   --role-avatar-size: calc(var(--space-10) + var(--space-2));
   margin-block: calc((var(--control-height-lg) - var(--role-avatar-size)) / 2);
 }
 
-/* Переключатель страниц ролей у заголовка: портреты других ролей, приглушены до наведения — главный портрет в заголовке */
+
 .role-switch {
   display: inline-flex;
   align-self: center;
@@ -1346,7 +1279,7 @@ b {
   --role-avatar-size: var(--space-6);
 }
 
-/* Страница роли пуста не из-за оценок (роль считается вне дашборда) — пояснение отдельной строкой под заголовком */
+
 .shell-head__role-notice {
   display: flex;
   flex-basis: 100%;
@@ -1373,7 +1306,7 @@ b {
   cursor: pointer;
 }
 
-/* J-115: «С кэшбеком» — переключатель в строке фильтров; состояние — положением ручки и подписью, не только цветом (D-26) */
+
 .filters__switch {
   display: inline-flex;
   flex: none;
@@ -1394,7 +1327,7 @@ b {
   opacity: 0;
 }
 
-/* Дорожка 36×20, ручка 16 со смещением 2 px: с J-122 (52×28) переключатель был крупнее фильтров и читался главным действием */
+
 .filters__switch-track {
   position: relative;
   flex: none;
@@ -1449,7 +1382,7 @@ b {
   outline-offset: 2px;
 }
 
-/* J-43, J-44: действия служебной строки — та же кнопка-пилюля, что «Вернуть общий период»; popover — у своей кнопки */
+
 .shell-head__action {
   position: relative;
   display: inline-flex;
@@ -1459,7 +1392,7 @@ b {
   display: none;
 }
 
-/* J-75: загрузка CSV в десктопном приложении — справа в строке заголовка, перед темой; вид кнопки темы с подписью */
+
 .shell-head__top > .data-import__item {
   flex-shrink: 0;
   margin-inline-start: auto;
@@ -1486,7 +1419,7 @@ b {
   cursor: pointer;
 }
 
-/* J-203: ссылка на срез — квадратная кнопка высотой строки шапки, иконка размера иконок шапки */
+
 .shell-head__button--icon {
   justify-content: center;
   width: var(--control-height-lg);
@@ -1508,7 +1441,7 @@ b {
   color: var(--color-text-strong);
 }
 
-/* Подвал: обратная связь из приложения */
+
 .page-footer {
   position: relative;
   display: flex;
@@ -1594,7 +1527,7 @@ b {
   display: none;
 }
 
-/* Окно импорта шире; правым краем к кнопке — `align: 'end'` */
+
 .control-popover.data-import {
   width: calc(var(--space-10) * 9);
 }
@@ -1619,7 +1552,7 @@ b {
   list-style: none;
 }
 
-/* J-?: строки — на общей сетке списка: кнопки стоят столбцами и у листов без «Заменить»; время — под названием */
+
 .data-import__sheets {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1698,19 +1631,18 @@ b {
   display: none;
 }
 
-/* Прозрачность недоступного — общее правило :disabled (J-63); здесь только курсор идущей сборки */
+
 .data-import :disabled {
   cursor: progress;
 }
 
-/* J-115: кнопка стоит внизу закреплённого бокового меню — popover раскрывается вверх и вправо, на страницу,
-   и не выходит за экран снизу. Двойной класс — правило стоит выше общего .control-popover и иначе проиграло бы ему порядком */
+
 .control-popover.method-popover {
   top: auto;
   bottom: 0;
   inset-inline-start: calc(100% + var(--space-2));
   width: calc(var(--space-10) * 11);
-  /* Низ popover — у низа панели меню (отступ --space-10 от края окна): высота оставляет такой же зазор сверху */
+  
   max-height: calc(100vh - 2 * var(--space-10));
   overflow-y: auto;
 }
@@ -1734,8 +1666,8 @@ b {
   text-wrap: pretty;
 }
 
-/* Панель — по содержимому, как в макете (design-spec §2), а не до правого края */
-/* Не переносится: вторая строка легла бы на скругление pill; при нехватке места сжимаются подписи фильтров (R-34) */
+
+
 .filters {
   display: flex;
   flex: 0 1 auto;
@@ -1743,18 +1675,18 @@ b {
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  /* Дорожки шапки — одной высоты с переключателем канала: фильтры не разной величины в одной строке */
+  
   height: var(--header-control-height);
-  /* Поле со всех сторон как зазор сверху: крайние контролы и чип прижаты к краям панели одинаково (R-35, J-05) */
+  
   padding: var(--space-1);
-  /* Макет дизайнера 11.11: канал, период и фильтры — pill на одной поверхности с рамкой 1 px */
+  
   border: var(--divider-width) solid var(--filter-edge);
   border-radius: var(--radius-pill);
   background: var(--filter-surface);
   box-shadow: inset 0 1px 0 var(--filter-highlight);
 }
 
-/* J-61: период — своя дорожка перед фильтрами среза; не сжимается, сжимаются подписи фильтров */
+
 .filters--period {
   flex-shrink: 0;
 }
@@ -1775,7 +1707,7 @@ b {
   gap: var(--space-2);
   max-width: 22ch;
   min-width: 0;
-  /* Плашка наведения заполняет дорожку по высоте, как выбор в переключателе канала */
+  
   min-height: calc(var(--header-control-height) - 2 * var(--space-1) - 2 * var(--divider-width));
   padding: var(--space-1) var(--space-3);
   border: 0;
@@ -1788,7 +1720,7 @@ b {
   transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
 }
 
-/* Открытый фильтр под курсором не меняется: hover и раскрытие — одно правило */
+
 .filters__control:hover,
 .filters__control[aria-expanded='true'],
 .card__period--control:hover,
@@ -1804,7 +1736,7 @@ b {
   white-space: nowrap;
 }
 
-/* Период — главный элемент шапки (requirements 2.1): белый текст с иконкой без плашки, как в макете (J-15, Figma 3204:2692) */
+
 .filters__control--period {
   max-width: none;
   color: var(--color-text-strong);
@@ -1814,10 +1746,8 @@ b {
   color: var(--color-text-strong);
 }
 
-/* Выбранный фильтр — чип: значение и крестик в одной плашке; форма, а не только цвет, отличает его (R-34, D-26) */
-/* Поле от чипа до рамки панели — --space-1 со всех сторон (J-05): чип растянут на дорожку панели, его рамка входит
-   в высоту, а не добавляется к ней — при любом округлении 0,5 px на экране. Чип и панель — pill, при равном поле
-   скругления концентричны. Чип короче --filter-min-width — содержимое по центру: поля у кода и у крестика равны */
+
+
 .filters__item--chip {
   align-self: stretch;
   align-items: center;
@@ -1834,8 +1764,7 @@ b {
   padding-inline-end: var(--space-1);
 }
 
-/* Круг крестика концентричен концу чипа: зазор справа равен зазору сверху и снизу. Тогда штрих «×» стоит от края
-   на --space-3, как код слева: 2,5 + 6 (поле цели 24) + 3,4 (поле штриха в сетке иконки) ≈ 12 */
+
 .filters__item--chip .filters__clear {
   margin-inline-end: calc((var(--header-control-height) - 2 * var(--space-1) - 2 * var(--divider-width) - 2 * var(--hairline) - var(--tab-height)) / 2);
 }
@@ -1851,7 +1780,7 @@ b {
   box-shadow: none;
 }
 
-/* Цель крестика не меньше 24 × 24 (WCAG 2.5.8) */
+
 .filters__clear {
   display: inline-grid;
   flex-shrink: 0;
@@ -1870,7 +1799,7 @@ b {
   color: var(--color-text-strong);
 }
 
-/* Договорённость 19.11: «i» правила роли — в чипе «Роли» после крестика, поле до края чипа как у кода слева */
+
 .filters__item--chip .rule-hint {
   margin-inline-end: var(--space-2);
 }
@@ -1880,13 +1809,13 @@ b {
   height: var(--icon-size-sm);
 }
 
-/* J-128: «Сбросить фильтры» — текстовая кнопка в конце строки фильтров, видна только при выбранном фильтре */
+
 .filters__item[hidden],
 .filters__divider[hidden] {
   display: none;
 }
 
-/* «Ещё фильтры» — контрол строки фильтров; шеврон вправо — фильтры раскрываются в строке справа, раскрытый — влево */
+
 .filters__more {
   flex: none;
   max-width: none;
@@ -1902,7 +1831,7 @@ b {
   transform: rotate(180deg);
 }
 
-/* Раскрытый список — круглая кнопка-иконка высоты кнопок строки */
+
 .filters__more--open {
   justify-content: center;
   width: calc(var(--header-control-height) - 2 * var(--space-1) - 2 * var(--divider-width));
@@ -1935,7 +1864,7 @@ b {
   height: var(--icon-size-sm);
 }
 
-/* Строка не влезает — кнопка сброса круглой иконкой высоты кнопок строки, как «Свернуть фильтры» (header.js fitReset) */
+
 .filters--tight .filters__reset {
   display: inline-grid;
   place-items: center;
@@ -1952,14 +1881,14 @@ b {
 }
 
 
-/* Подчёркивание держится внутри подписи: она режет выступ ради многоточия, а без линии свой период различался бы только цветом (D-26) */
+
 .card__period--local .filters__control-label {
   text-decoration: underline;
   text-decoration-thickness: var(--divider-width);
   text-underline-offset: var(--hairline);
 }
 
-/* Иконка периода — общая из icons.js, как у периода в шапке карточки */
+
 .filters__calendar-icon {
   flex: 0 0 auto;
   width: var(--icon-size);
@@ -1967,7 +1896,7 @@ b {
   color: var(--color-text-secondary);
 }
 
-/* Разделитель декоративный: без содержимого и без имени в a11y-дереве (V-04); точка, как в макете (J-15) */
+
 .filters__divider {
   flex: 0 0 auto;
   width: var(--filter-dot-size);
@@ -1991,7 +1920,7 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* Popover проявляется у своего контрола: показ из display: none перезапускает анимацию (D-56) */
+
 .control-popover:not([hidden]) {
   animation: popover-in var(--motion-fast) var(--ease-standard);
 }
@@ -2007,7 +1936,7 @@ b {
   display: none;
 }
 
-/* Выбор периода: подпись строки слева и три периода — «Ноябрь · по 09.11» и соседи в одну строку */
+
 .control-popover--period {
   width: calc(var(--space-10) * 11);
 }
@@ -2035,7 +1964,7 @@ b {
   align-items: center;
 }
 
-/* Строка — подсетка общей сетки: подписи строк стоят одной колонкой, периоды начинаются на одной вертикали */
+
 .control-popover__preset-row {
   display: grid;
   grid-column: 1 / -1;
@@ -2067,7 +1996,7 @@ b {
   cursor: pointer;
 }
 
-/* Действие popover — белое, а не акцентное: зелёный в дашборде означает «хорошо», а не «нажми» */
+
 .control-popover__apply {
   border-color: var(--color-text-strong);
   background: var(--color-text-strong);
@@ -2082,7 +2011,7 @@ b {
   color: var(--color-text-strong);
 }
 
-/* Выбранный период — та же плашка, что выбранный канал, в обеих темах: выбор читается одинаково по всей шапке */
+
 .control-popover__preset[aria-pressed='true'] {
   border-color: var(--channel-selected-edge);
   background: var(--channel-selected);
@@ -2185,7 +2114,7 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* Свой вид поверх нативного checkbox: отмеченный — чёрная галочка на белом; input остаётся в DOM и tab order */
+
 .control-popover__checkbox {
   flex: 0 0 auto;
   width: var(--icon-size-sm);
@@ -2220,9 +2149,9 @@ b {
   letter-spacing: var(--tracking-caption);
 }
 
-/* ── Жидкое стекло (R-50) ───────────────────────────────────────────── */
 
-/* Поверхность всех всплывающих окон: popover контролов, подсказки графика и heatmap. Рамку, фон и тень задаёт только она */
+
+
 .glass {
   border: var(--divider-width) solid var(--glass-edge);
   background: var(--glass-sheen), var(--glass-fill);
@@ -2270,13 +2199,10 @@ b {
   }
 }
 
-/* ── Источник данных ──────────────────────────────────────────────── */
 
-/*
-  Пометка демо-данных обязана быть явной: молчаливый fallback на фикстуру
-  маскирует сломанный pipeline
-*/
-/* Источник — служебная подпись строки, а не pill: в рамке он читался как контрол (D-35) */
+
+
+
 .source-note {
   display: inline-flex;
   align-items: center;
@@ -2294,7 +2220,7 @@ b {
   letter-spacing: var(--tracking-caption-strong);
 }
 
-/* Иконка внутри строки текста — размером со строку */
+
 .icon-inline {
   width: 1em;
   height: 1em;
@@ -2312,16 +2238,7 @@ b {
   white-space: nowrap;
 }
 
-/*
-  ── Свечение по плану (J-67, J-89) ──────────────────────────
-  Карточка `card--plan-glow` с `data-plan-glow` (setPlanGlow в metric-card.js) — сегменты и плитки ролей; у карточки
-  канала атрибут есть, модификатора нет — она не светится. Угол задаёт карточка через
-  --card-plan-shape / --card-plan-rim-shape, плотность — через --card-plan-glow / --card-plan-glow-rim; по умолчанию правый верхний — там, где кольцо статуса сегмента. Угол светится: ниже плана красным, выше
-  зелёным; сильное отклонение плотнее. В плане цвета нет — нейтральная текстура. Статус и
-  его силу называет кольцо (подсказка и доступное имя). Пока в карточке служебное состояние — загрузка, пусто,
-  ошибка, — свечения нет: оно описывает число, а не его отсутствие. Свечение — слои под
-  содержимым, а не фон карточки: наведение и выбор меняют фон и рамку, статус остаётся виден
-*/
+
 .card--plan-glow[data-plan-glow]:not(:has(.state)) {
   --plan-tone: var(--card-plan-tone-positive, var(--color-positive));
   --plan-glow: var(--card-plan-glow, var(--plan-glow-soft));
@@ -2358,22 +2275,18 @@ b {
   background: radial-gradient(var(--plan-shape), color-mix(in srgb, var(--plan-tone) var(--plan-glow), transparent) var(--plan-hold), transparent);
 }
 
-/* Рамка тона гаснет от угла: кольцо-маска поверх обычной рамки карточки — той же толщины, что рамка (в светлой теме
-   редизайна 1 px): кольцо в полрамки красило только её внешнюю половину */
+
 .card--plan-glow[data-plan-glow]:not(:has(.state))::after {
   inset: calc(-1 * var(--card-border-width, var(--hairline)));
   padding: var(--card-border-width, var(--hairline));
-  /*
-    Кромка статуса по макету (тёмная 5362:3956, светлая 5366:8464) — гаснет от угла свечения, как обводка
-    «Главного вывода» от нижнего края. Дальше от угла видна обычная рамка карточки: с соседями она не сливается
-  */
+  
   background: radial-gradient(var(--plan-rim-shape), color-mix(in srgb, var(--plan-tone) var(--plan-glow-rim), transparent), transparent);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-/* В плане — без цвета: текстура вместо свечения, рамка карточки обычная */
+
 .card--plan-glow[data-plan-glow='in']:not(:has(.state))::before {
   background: var(--plan-wash-neutral);
 }

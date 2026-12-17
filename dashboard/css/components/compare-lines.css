@@ -1,4 +1,4 @@
-/* Группы: в раскатке — сплошной яркий тон, вне её — серый; `--tone` берут ключ легенды, линия и точки */
+
 .compare-key--inside {
   --tone: var(--color-text-strong);
 }
@@ -19,7 +19,7 @@
   stroke-dasharray: var(--space-1) var(--space-1);
 }
 
-/* Шаг без оценок — мостом из точек, а не линией (D-54) */
+
 .compare-lines__bridge {
   fill: none;
   stroke: var(--chart-line-neutral);
@@ -52,7 +52,7 @@
   fill: transparent;
 }
 
-/* Значение у точки: на линии не ложится (appendValues), поэтому ореол не нужен */
+
 .compare-lines__value {
   fill: var(--color-text-secondary);
   font: var(--type-axis);

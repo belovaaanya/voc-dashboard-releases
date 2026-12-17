@@ -1,4 +1,4 @@
-/* Мало оценок у строки (D-25): «*» после названия и одна сноска на блок; сама звёздочка скрыта от screen reader */
+ 
 
 import { element } from '../ui/dom.js';
 import { formatCount, plural } from '../core/format.js';

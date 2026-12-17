@@ -1,8 +1,4 @@
-/*
-  Блок «Эмоции» (J-348): раскладка таблица + лента — общие классы verbatim-problems (verbatim.css), контейнер
-  тела — тот же, чтобы на узкой странице лента уходила под таблицу. Ячейки без заливки: цветом на
-  дашборде — только средний VOC и урон; доли показаны тонкими полосами рядом с числом. Выбранная строка или ячейка — подложкой выбора, как строка «Топ проблем»
-*/
+
 .card--emotions .card__body {
   container: verbatim-problems / inline-size;
 }
@@ -55,7 +51,7 @@
   cursor: default;
 }
 
-/* Заголовок группы тона — строка без отступа, названия эмоций под ним — с отступом */
+
 .emotions-table__row--group .emotions-table__name {
   color: var(--color-text-secondary);
 }
@@ -88,7 +84,7 @@
   letter-spacing: var(--tracking-caption-strong);
 }
 
-/* Полоса и число: числа колонки — по правому краю, полосы — от общей левой линии */
+
 .emotions-table__bar-value {
   display: grid;
   grid-template-columns: minmax(var(--space-10), 1fr) 7ch;
@@ -131,7 +127,7 @@
   background: color-mix(in srgb, var(--color-negative) var(--emotion-marked-tone), transparent);
 }
 
-/* Минимальная ширина страницы (D-29): с обычным полем таблица заходила бы на ленту */
+
 @container verbatim-problems (max-width: 1100px) {
   .emotions-table th,
   .emotions-table td {

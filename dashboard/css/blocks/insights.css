@@ -1,4 +1,4 @@
-/* ── Календарь событий (P0 №6, P1 №10–11, D-16, V-17, V-30, R-43) ─── */
+
 
 .card--insights .card__body,
 .insights {
@@ -12,21 +12,15 @@
   min-height: 0;
 }
 
-/*
-  J-50: чипы типов над лентой — переключатели, а не вкладки: без выбора видно всё,
-  выбранный чип — яркая рамка и подложка, как выбранная строка. Узкий рейл переносит чипы
-*/
+
 .insight-kinds {
-  /*
-    Неделя 16–22.11: над лентой — не больше двух строк чипов: обе группы одним потоком с переносом, подписи групп —
-    только для screen reader (порядок тот же: сначала из оценок, потом внешние), тип без событий не показан
-  */
+  
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
 }
 
-/* Группа типов — часть общего потока чипов; роль группы и её имя остаются для screen reader */
+
 .insight-kinds__group {
   display: contents;
 }
@@ -57,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  /* Ревью 13.11: контролы ленты — одной высоты с остальными контролами страницы (J-192) */
+  
   height: var(--control-height);
   padding: 0 var(--space-2);
   border: var(--hairline) solid var(--color-control-border);
@@ -75,7 +69,7 @@
   color: var(--color-text-tertiary);
 }
 
-/* J-143: значок «i» у заголовка — окно «Типы событий» с метками цветом и правилами */
+
 .insight-help {
   position: relative;
   display: inline-flex;
@@ -92,7 +86,7 @@
   border-radius: var(--radius-pill);
   background: none;
   color: var(--color-text-tertiary);
-  /* Шрифт кнопки — роль подписи, а не 13,33 px браузера */
+  
   font: var(--type-caption);
   letter-spacing: var(--tracking-caption);
   cursor: pointer;
@@ -109,9 +103,9 @@
   height: var(--icon-size);
 }
 
-/* Календарь — правая колонка: окно шире, правым краем к значку (`align: 'end'`), чтобы не уйти за край страницы */
+
 .control-popover.insight-help__panel {
-  /* Неделя 16–22.11: формулы — шире, чтобы строки меньше переносились; окно не выше экрана, внутри своя прокрутка */
+  
   width: calc(var(--space-10) * 12);
   max-height: 70dvh;
   overflow: hidden auto;
@@ -146,7 +140,7 @@
   margin-block-start: 0;
 }
 
-/* Иконка не липнет к подписи: от неё 8, как в строке ленты; между подписью и числом — прежние 4 */
+
 .insight-kind__label {
   margin-inline-start: var(--space-1);
 }
@@ -157,11 +151,11 @@
   color: var(--color-text-strong);
 }
 
-/* Выбранный чип — плашка выбранного канала шапки (J-243, неделя 16–22.11); до этого J-98 — как выбранный таб */
+
 .insight-kind[aria-pressed='true'],
 .insight-kind[aria-pressed='true']:hover,
 .insight-kind[aria-pressed='true']:focus-visible {
-  /* Неделя 16–22.11: выбранный тип — плашка выбранного канала шапки (J-243): белая в тёмной теме, тёмная в светлой */
+  
   border-color: var(--channel-selected-edge);
   background: var(--channel-selected);
   box-shadow: 0 1px 3px var(--channel-selected-shadow);
@@ -176,25 +170,22 @@
   letter-spacing: var(--tracking-caption);
 }
 
-/* Высоту строки задаёт левая колонка (D-55): список, не влезающий в неё, прокручивается сам */
+
 .insight-list {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  /*
-    Неделя 16–22.11: при 1440 в ленте было видно 2–3 события. Между событиями 8 (поле самой строки по вертикали 4), край
-    списка гаснет: строка не режется ровной кромкой под поиском. Группировка по типу отменена — плоский список
-  */
+  
   gap: var(--space-2);
   padding-block: var(--space-2);
   mask-image: var(--scroll-edge-fade);
   min-height: 0;
   overflow-y: auto;
-  /* Место под полосу есть всегда: правый край строк не прыгает, когда список начинает прокручиваться */
+  
   scrollbar-gutter: stable;
 }
 
-/* J-20: дельта к прошлому дню удалена; ширина отдана дате, типу и разрезу. */
+
 .insight-row {
   display: grid;
   grid-template-areas:
@@ -203,11 +194,11 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--space-1) var(--space-2);
-  /* Список прокручивается, а не сжимает строки до min-height (D-55) */
+  
   flex-shrink: 0;
   width: 100%;
   min-height: var(--space-10);
-  /* Неделя 16–22.11: по вертикали поле 4, а не 8 — при 1440 в ленте видно 5–6 событий; плашка наведения та же по ширине */
+  
   padding: var(--space-1) var(--space-2);
   background: transparent;
   color: var(--color-text-secondary);
@@ -216,17 +207,17 @@
   cursor: pointer;
 }
 
-/* J-60: выбранным остаётся только событие, переданное в детализацию; дни выбранной даты не обводятся, строку подсвечивает наведение */
+
 .insight-row[aria-pressed='true'],
 .insight-row[aria-pressed='true']:hover,
 .insight-row[aria-pressed='true']:focus-visible {
-  /* Неделя 16–22.11: выбранное событие — плашка выбранного канала шапки (J-243), а не едва заметная подложка */
+  
   border-color: var(--channel-selected-edge);
   background: var(--channel-selected);
   box-shadow: 0 1px 3px var(--channel-selected-shadow);
 }
 
-/* На плашке весь текст строки — её тёмным (в светлой теме — светлым) цветом; тег сохраняет заливку тона */
+
 .insight-row[aria-pressed='true'] .insight-row__date,
 .insight-row[aria-pressed='true'] .insight-row__time,
 .insight-row[aria-pressed='true'] .insight-row__detail,
@@ -235,7 +226,7 @@
   color: var(--channel-selected-text);
 }
 
-/* Фокус с клавиатуры на выбранной строке виден: кольцо цветом текста темы вокруг плашки (общий hover-row его снимает) */
+
 .insight-row[aria-pressed='true']:focus-visible {
   box-shadow:
     0 0 0 var(--focus-ring) var(--color-surface),
@@ -243,7 +234,7 @@
 }
 
 
-/* Точка — по центру даты */
+
 .insight-row__marker {
   display: flex;
   grid-area: dot;
@@ -260,7 +251,7 @@
   min-width: 0;
 }
 
-/* Дата слева и VOC справа — одна строка; тег под ними на всю ширину */
+
 .insight-row__headline {
   display: grid;
   grid-area: headline;
@@ -304,12 +295,12 @@
   overflow-wrap: anywhere;
 }
 
-/* «· 103 оценки» не рвётся посередине: переносится только длинное имя разреза */
+
 .insight-row__part {
   white-space: nowrap;
 }
 
-/* ПД-252: поля аварии — каждое своей строкой */
+
 .insight-row__detail--stack {
   flex-direction: column;
   align-items: stretch;
@@ -325,7 +316,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Описание — две строки с многоточием; справа место под стрелку раскрытия */
+
 .insight-row__note {
   display: -webkit-box;
   overflow: hidden;
@@ -341,7 +332,7 @@
   line-clamp: none;
 }
 
-/* Строка ленты — кнопка выбора события, поэтому стрелка раскрытия — соседняя кнопка поверх её правого нижнего угла */
+
 .insight-event {
   position: relative;
   flex-shrink: 0;
@@ -363,7 +354,7 @@
   cursor: pointer;
 }
 
-/* Стрелка — без своей подложки: под ней строка держит плашку наведения (`.hover-row-host`), ярче становится только сама */
+
 .insight-event__toggle:hover,
 .insight-event__toggle:focus-visible {
   color: var(--color-text-strong);
@@ -383,7 +374,7 @@
   transform: rotate(180deg);
 }
 
-/* Пустой список — компактно под переключателем, а не посередине вытянутой карточки (B-12) */
+
 .insight-unavailable {
   display: grid;
   gap: var(--space-1);
@@ -391,7 +382,7 @@
   text-align: center;
 }
 
-/* Вкладки и поиск занимают собственные строки, включая узкий рейл. */
+
 .insights__toolbar {
   display: flex;
   flex-wrap: wrap;

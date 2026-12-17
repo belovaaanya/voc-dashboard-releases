@@ -1,19 +1,19 @@
-/* Popover у своего контрола: роль dialog, Escape и клик вне закрывают, открыт всегда один на странице.
-   Panel может лежать вне item — тогда Escape и клик внутри panel обрабатываются на нём самом */
+
+
 
 import { element } from './dom.js';
 
 let activePopoverClose = null;
 let activePopoverItem = null;
 
-/** Закрывает открытое окно, если его контрол внутри `root`; возвращает, было ли что закрывать. */
+ 
 export function closePopoverIn(root) {
   if (!activePopoverClose || !root.contains(activePopoverItem)) return false;
   activePopoverClose(activePopoverItem.contains(document.activeElement));
   return true;
 }
 
-/** Окно контрола: стекло, заголовок и имя для диктора; `align: 'end'` — правым краем к контролу. */
+ 
 export function popoverPanel({ id, title, label = title, className, align = 'start' }) {
   const panel = element('div', ['control-popover glass', align === 'end' && 'control-popover--end', className].filter(Boolean).join(' '));
   panel.id = id;
@@ -57,13 +57,13 @@ export function bindPopover(item, trigger, panel) {
   const onKeydown = (event) => {
     if (event.key === 'Escape' && !panel.hidden) {
       event.preventDefault();
-      /* Escape закрывает только popover: развёрнутая карточка слушает его на document */
+       
       event.stopPropagation();
       close(true);
     }
   };
   item.addEventListener('keydown', onKeydown);
-  /* Panel может жить вне item — там, где его не обрежет scroll-контейнер (таблица детализации) */
+   
   if (!item.contains(panel)) panel.addEventListener('keydown', onKeydown);
 
   return close;

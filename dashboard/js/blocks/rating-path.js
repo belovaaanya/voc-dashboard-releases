@@ -1,4 +1,4 @@
-/* Блок «Путь до оценки» — docs/blocks-rating-path.md */
+ 
 
 import { EMPTY } from '../shell/block.js';
 import { element, svgNode } from '../ui/dom.js';
@@ -22,14 +22,14 @@ const STEP = 0.2;
 const KEY_TURNS = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 const DRAG_FROM = 4;
 const TURN_MS = 450;
-/* Тише этого точка сливается с фоном карточки; около среднего — серый той же доли */
+ 
 const MIN_TONE = 60;
 const LABELS = 12;
 const LABEL_CHARS = 26;
 const LABEL_CHAR_WIDTH = 6.4;
 const LABEL_HEIGHT = 16;
 
-/* Поворот и подсветка переживают перерисовку; выбор — только в своём срезе */
+ 
 const views = new WeakMap();
 function viewOf(block, path) {
   const view = views.get(block) ?? { ...START, mode: ALL, node: null, link: null };
@@ -39,7 +39,7 @@ function viewOf(block, path) {
   return view;
 }
 
-/* У пути страницы различается конец, у остальных подписей — начало */
+ 
 function shorten(text) {
   if (text.length <= LABEL_CHARS) return text;
   return text.startsWith('/') ? `…${text.slice(1 - LABEL_CHARS)}` : `${text.slice(0, LABEL_CHARS - 1).trimEnd()}…`;
@@ -50,7 +50,7 @@ function paintTone(node, value, average) {
   node.style.setProperty('--path-strength', `${Math.round(MIN_TONE + strengthOf(value, average) * (100 - MIN_TONE))}%`);
 }
 
-/* Ромб и круг одной площади: форма различает триггер и экран без цвета */
+ 
 const outlineOf = (kind, r) => (kind === 'trigger'
   ? `M0 ${-r * 1.25}L${r * 1.25} 0L0 ${r * 1.25}L${-r * 1.25} 0Z`
   : `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`);
@@ -58,7 +58,7 @@ const outlineOf = (kind, r) => (kind === 'trigger'
 const round = (value) => Math.round(value * 10) / 10;
 const pathThrough = (points) => points.map(({ x, y }, index) => `${index ? 'L' : 'M'}${round(x)} ${round(y)}`).join('');
 
-/* Дуга делится по видимому краю: дальняя часть — в своём слое, под ближней */
+ 
 function halves(points) {
   const runs = { front: '', back: '' };
   let run = [points[0]];
@@ -182,7 +182,7 @@ function sphere({ path, view, nameOf, onPick }) {
   const schedule = () => { frame ??= requestAnimationFrame(draw); };
 
   let turning = 0;
-  /* Поворот к выбору показывает, где он на сфере; без движения — сразу на месте */
+   
   function turnTo(point) {
     const target = facing(point, view);
     const from = { yaw: view.yaw, pitch: view.pitch };
@@ -240,7 +240,7 @@ function sphere({ path, view, nameOf, onPick }) {
     drag = { x: event.clientX, y: event.clientY, key: keyAt(event), moved: false };
   });
   stage.addEventListener('pointermove', (event) => {
-    /* Кнопку отпустили за сценой до захвата: pointerup сюда не пришёл */
+     
     if (drag && event.buttons === 0) drop();
     if (!drag) {
       if (event.pointerType !== 'touch') hover(keyAt(event), event);
@@ -250,7 +250,7 @@ function sphere({ path, view, nameOf, onPick }) {
     const dy = event.clientY - drag.y;
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < DRAG_FROM) return;
-      /* Захват только у движения: нажатие без него остаётся выбором точки */
+       
       stage.setPointerCapture?.(event.pointerId);
       stage.classList.add('is-dragged');
       hover(null, event);

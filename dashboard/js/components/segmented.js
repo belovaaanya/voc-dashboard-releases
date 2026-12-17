@@ -1,4 +1,4 @@
-/* Сегментный переключатель (C-03): одна сборка на все табы дашборда — каналы, масштаб, виды, сортировки */
+ 
 
 import { element, withFullLabel } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -13,7 +13,7 @@ function selectedTab(host, label) {
   return group?.querySelector('[aria-selected="true"]');
 }
 
-/* Перерисованный блок уносит нажатый таб из DOM: фокус получает выбранный таб того же переключателя в той же карточке */
+ 
 function restoreFocus(host, label, tab) {
   if (tab.isConnected || !host?.isConnected) return;
   selectedTab(host, label)?.focus();
@@ -24,15 +24,13 @@ export function targetIndex(event, index, count, disabled = () => false) {
   const step = event.key === 'Home' ? 1 : event.key === 'End' ? -1 : STEPS[event.key];
   if (!step) return null;
   let target = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : (index + step + count) % count;
-  /* Недоступный таб клавиатура пропускает, как и клик */
+   
   for (let tries = 0; tries < count && disabled(target); tries += 1) target = (target + step + count) % count;
   return disabled(target) ? null : target;
 }
 
-/*
-  Подпись перед табами («Канал», «Цвет:», «Сначала частые:») — вариант `caption`: подпись и табы переносятся вместе.
-  Имя для screen reader — у tablist (`label`), подпись видна глазу и не озвучивается дважды
-*/
+
+
 function withCaption(group, { caption, className }) {
   const field = element('div', ['segmented-field', className].filter(Boolean).join(' '));
   const text = element('span', 'segmented-field__caption', caption);
@@ -41,16 +39,16 @@ function withCaption(group, { caption, className }) {
   return field;
 }
 
-/* Табы по образцу ARIA APG: в порядке Tab один выбранный таб, стрелки влево и вправо, Home и End сразу выбирают таб */
-/* `className` — у внешнего узла: у подписи с табами (`caption`), иначе у tablist */
-/* У опции `disabled` — таб виден, но не выбирается; почему — его `title`, подсказкой при наведении */
+ 
+ 
+ 
 export function segmented({ label, options, selected, onSelect, size = 'sm', caption, className }) {
   const group = element('div', ['segmented', size === 'lg' && 'segmented--lg', !caption && className].filter(Boolean).join(' '));
   group.setAttribute('role', 'tablist');
   group.setAttribute('aria-label', label);
   const focusable = options.some(({ value }) => value === selected) ? selected : options[0]?.value;
   const tabs = [];
-  /* Повторный выбор того же таба не пишет в историю браузера и не перерисовывает дашборд */
+   
   const select = (index, origin) => {
     if (options[index].disabled) return;
     if (options[index].value === selected) {
@@ -63,17 +61,15 @@ export function segmented({ label, options, selected, onSelect, size = 'sm', cap
       onSelect(options[index].value);
       restoreFocus(host, label, origin);
       if (!host?.isConnected) return;
-      /* Движется только рамка выбора; содержимое встаёт на место без проявления (D-56) */
+       
       slideSelection(from, selectedTab(host, label));
     });
   };
 
   options.forEach((option, index) => {
-    /*
-      J-135: значки смысла после подписи (треугольники урона и влияния) — в одной строке с ней; таб — колонка ради
-      ширины под жирное начертание, поэтому подпись и значки в своей строке. Имя таба — по-прежнему подпись
-    */
-    /* `tag` — короткая метка после подписи («бета»): нейтральный тег со своей подсказкой, в одной строке с подписью */
+    
+
+     
     const content = option.icons?.length || option.tag ? element('span', 'segmented__row', option.label) : option.label;
     if (option.tag) {
       const mark = tag(option.tag.text, option.tag.tone ?? 'neutral');

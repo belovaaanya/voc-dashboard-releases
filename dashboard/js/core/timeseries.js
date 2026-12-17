@@ -9,7 +9,7 @@ export const SCALE_OPTIONS = [
   { value: 'quarter', label: 'Кварталы' },
 ];
 
-/** Шаги лежат в разных годах: подпись шага без года была бы неоднозначной. */
+ 
 export const spansYears = (series) => series.length > 0 && series[0].from.slice(0, 4) !== series.at(-1).from.slice(0, 4);
 
 const SCALES = new Set(SCALE_OPTIONS.map(({ value }) => value));
@@ -46,21 +46,16 @@ function naturalBucketStart(day, scale) {
   return parseIso(calendarRange(scale, isoDate(day)).from);
 }
 
-/**
- * Неделя 16–22.11: на шаге недели, месяца и квартала крайние точки — целые календарные интервалы, а не попавшие в выбор
- * дни: выбор на ленте со сдвигом на день не делает крайнюю неделю «неполной». Диапазон графика — от начала интервала
- * с первым днём выбора до конца интервала с последним; на шаге дня — сам выбор.
- */
+
+
 export function wholeBucketRange(period, scale) {
   if (!SCALES.has(scale)) throw new Error(`Неизвестный масштаб: ${scale}`);
   if (scale === 'day') return { from: period.from, to: period.to };
   return { from: isoDate(naturalBucketStart(parseIso(period.from), scale)), to: isoDate(naturalBucketEnd(parseIso(period.to), scale)) };
 }
 
-/**
- * Неполная точка — только интервал, который ещё идёт: начался не позже последней даты данных и кончается после неё.
- * Остальные интервалы считаются целиком и неполными не бывают.
- */
+
+
 export function markPartial(series, dataEnd) {
   return series.map((point) => {
     const partial = Boolean(dataEnd) && point.from <= dataEnd && point.to > dataEnd;
@@ -68,7 +63,7 @@ export function markPartial(series, dataEnd) {
   });
 }
 
-/** `measure` — VOC интервала `(оценки, интервал)`; по умолчанию VOC 1.0. */
+ 
 export function buildTimeSeries(ratings, period, scale = 'day', measure = voc) {
   const buckets = bucketsFor(period, scale);
   const bucketByDate = new Map();
@@ -95,11 +90,8 @@ export function buildTimeSeries(ratings, period, scale = 'day', measure = voc) {
   }));
 }
 
-/**
- * J-86: урон интервала — насколько VOC периода ниже того, каким он стал бы, если все
- * оценки интервала заменить пятёрками. Знак как у урона heatmap (D-46): VOC − VOC с пятёрками, не больше нуля.
- * В ряду VOC интервала неокруглённый: округлённый исказил бы сумму оценок.
- */
+
+
 export function withDamage(series) {
   const total = series.reduce((sum, { count }) => sum + count, 0);
   const marks = series.reduce((sum, { voc: value, count }) => sum + (count ? value * count : 0), 0);
@@ -117,7 +109,13 @@ export function recommendedScale(period) {
   return 'quarter';
 }
 
-/* Больше точек на ширине sparkline сливаются в «пилу»: форма тренда теряется за дневным шумом (D-52) */
+ 
+export function openingScale(period) {
+  const scale = recommendedScale(period);
+  return scale === 'day' && dayCount(period) > 14 ? 'week' : scale;
+}
+
+ 
 const SPARKLINE_MAX_POINTS = 16;
 
 export function sparklineScale(period) {

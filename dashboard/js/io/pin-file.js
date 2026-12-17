@@ -1,4 +1,4 @@
-/* Файл со списком пинов: CSV, TXT, XLSX или старый XLS. Читается в браузере и никуда не отправляется (docs/blocks-rollout.md) */
+ 
 
 import { csvRows, parsePinText, pinsFromRows, sheetRows } from '../core/pin-list.js';
 import { isXls, xlsRows } from '../core/xls.js';
@@ -13,7 +13,7 @@ async function inflate(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/* Файлы архива по оглавлению zip; распаковывается только запрошенный */
+ 
 function zipEntries(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = bytes.length - 22;
@@ -37,7 +37,7 @@ function zipEntries(bytes) {
   };
 }
 
-/* Первый видимый лист — по порядку вкладок, а не по имени файла в архиве; скрытый служебный лист пропускается */
+ 
 async function firstSheetPath(read) {
   const sheets = (await read('xl/workbook.xml'))?.match(/<(?:\w+:)?sheet\s[^>]*>/g) ?? [];
   const id = sheets.find((sheet) => !/\bstate="(?:hidden|veryHidden)"/.test(sheet))?.match(/\br:id="([^"]+)"/)?.[1];
@@ -54,7 +54,7 @@ async function xlsxRows(bytes) {
   return sheetRows(sheet, (await read('xl/sharedStrings.xml')) ?? '');
 }
 
-/* CSV из Excel под Windows — в windows-1251, «Текст Юникод» — в UTF-16 */
+ 
 function decodeText(bytes) {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
   try {
@@ -66,9 +66,9 @@ function decodeText(bytes) {
 
 const isZip = (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b;
 
-/* Текст без колонки пинов — просто список, как в поле ввода; у CSV и Excel колонку не угадываем */
+ 
 async function parseFile(name, bytes) {
-  /* Вид книги — по содержимому: .xlsx и выгрузки сайтов часто сохранены с расширением .xls */
+   
   if (isXls(bytes)) return pinsFromRows(xlsRows(bytes));
   if (/\.xlsx$/i.test(name) || isZip(bytes)) return pinsFromRows(await xlsxRows(bytes));
   const text = decodeText(bytes);
@@ -77,7 +77,7 @@ async function parseFile(name, bytes) {
   return /\.txt$/i.test(name) && !table?.pins.length ? parsePinText(text) : table;
 }
 
-/** `{ pins, rejected, duplicates }`; нечитаемый файл — ошибка с текстом для пользователя. */
+ 
 export async function readPinFile(file) {
   if (file.size > MAX_BYTES) throw new Error('Файл больше 50 МБ. Оставьте в нём только колонку с пинами');
   const bytes = new Uint8Array(await file.arrayBuffer());

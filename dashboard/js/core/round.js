@@ -1,10 +1,5 @@
-/**
- * Округление на выводе (`D-21`): считаем в полной точности, округляем здесь.
- *
- * Это только числа. Строки — запятая, неразрывный пробел, `ru-RU` — дело
- * функции форматирования (`D-20`), и смешивать их нельзя: округлённое число
- * ещё участвует в сравнениях (например, бейдж плана в `D-22`), а строка уже нет.
- */
+
+
 
 const VOC_DIGITS = 2;
 const DELTA_DIGITS = 2;
@@ -33,27 +28,27 @@ export function roundCount(value) {
   return round(value, COUNT_DIGITS);
 }
 
-/** Доли — один знак (`D-40`), и дельта доли показывается с той же точностью. */
+ 
 export function roundShare(value) {
   return round(value, SHARE_DIGITS);
 }
 
-/** Малые доли (меньше 1 %, конверсия от MAU) — два знака: 192 из миллиона с одним знаком читались бы «0,0 %». */
+ 
 export function roundShareFine(value) {
   return round(value, SHARE_FINE_DIGITS);
 }
 
-/** Среднее и разброс числа упоминаний за окно аномалий (`D-47`). */
+ 
 export function roundFrequency(value) {
   return round(value, FREQUENCY_DIGITS);
 }
 
-/** Отклонение от среднего окна в стандартных отклонениях (`D-47`). */
+ 
 export function roundDeviation(value) {
   return round(value, DEVIATION_DIGITS);
 }
 
-/** Доли распределения — десятые, сумма ровно `100` по методу наибольшего остатка (`D-40`). */
+ 
 export function roundShares(shares, weights = null) {
   if (shares.length === 0) return [];
   if (shares.some((share) => share === null || share === undefined)) {
@@ -116,10 +111,10 @@ function closestWeightedChoice(entries, needed, units, shares, weights, scale) {
 }
 
 function round(value, digits) {
-  // round — последняя остановка перед DOM, поэтому NaN гасится здесь, а не на экране.
+   
   if (value === null || value === undefined || !Number.isFinite(value)) return null;
 
-  // toFixed не добавляет своего шага умножения на 10^n, в отличие от Math.round.
+   
   const rounded = Number(value.toFixed(digits));
   return rounded === 0 ? 0 : rounded;
 }

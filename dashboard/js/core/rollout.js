@@ -1,8 +1,5 @@
-/*
-  Сравнение клиентов раскатки и остальных (docs/blocks-rollout.md). «В раскатке» — оценки клиентов списка с даты раскатки.
-  «Вне раскатки» — все клиенты до этой даты, а с неё — клиенты не из списка. Оценка без пина после даты — ни туда, ни туда:
-  отнести её к остальным значило бы угадать
-*/
+
+
 
 import { complaintProblemsOf } from './analytical-causes.js';
 import { CATEGORY_CUT, versionKey, versionOs, versionRowKey } from './antidrivers.js';
@@ -16,7 +13,7 @@ import { benjaminiHochberg, normalTail } from './significance.js';
 import { buildTimeSeries } from './timeseries.js';
 
 export const PIN_KINDS = ['U-pin', 'X-pin'];
-/** Меньше клиентов в группе — разницу не оцениваем: нормальное приближение на такой выборке не держится. */
+ 
 export const MINIMUM_CLIENTS = 30;
 export const ALPHA = 0.05;
 
@@ -25,12 +22,12 @@ export function validatePins(data) {
   return data;
 }
 
-/* Разница — между показанными числами: рядом с «4,90» и «4,90» не может стоять «+0,01» */
+ 
 const vocGap = (left, right) => deltaOf(roundVoc(left), roundVoc(right));
 const shareGap = (left, right) => deltaOf(roundShare(left), roundShare(right));
 
 const indexes = new WeakMap();
-/* Ключи сверки считаются один раз на файл пинов: список и период меняются чаще данных */
+ 
 function indexOf(data) {
   if (!indexes.has(data)) {
     const byCode = new Map();
@@ -45,7 +42,7 @@ function indexOf(data) {
   return indexes.get(data);
 }
 
-/** Чем сверять список: U-pin и X-pin — разные номера, берётся тот, с которым совпало больше пинов списка. */
+ 
 export function matchPins(pins, data) {
   const { known } = indexOf(data);
   const matched = known.map((set) => pins.filter((pin) => set.has(pin)).length);
@@ -53,7 +50,7 @@ export function matchPins(pins, data) {
   return { kind, matched: matched[kind], total: pins.length };
 }
 
-/** Оценки среза по группам; у каждой — число клиентов по тому же пину. Без даты (списки прежней версии) раскатка — весь срез. */
+ 
 export function splitByPins(rows, pins, data, kind, date = null) {
   const { byCode } = indexOf(data);
   const listed = new Set(pins);
@@ -75,7 +72,7 @@ export function splitByPins(rows, pins, data, kind, date = null) {
 
 const sizesCache = new WeakMap();
 
-/* Сколько оценок у каждого клиента группы — один раз на группу: проблем десятки, а клиенты те же */
+ 
 function sizesOf(group) {
   if (!sizesCache.has(group)) {
     const byClient = new Map();
@@ -87,11 +84,8 @@ function sizesOf(group) {
   return sizesCache.get(group);
 }
 
-/*
-  p-value разницы средних. Разброс `variance` — общий для обеих групп, как если бы они не отличались: в маленькой группе одни
-  пятёрки, свой разброс у неё ноль, и любая разница выглядела бы неслучайной. `clientSquares` — сумма квадратов отклонений
-  клиентов; из неё `repeat` — насколько похожи оценки одного клиента: повторы не новые клиенты
-*/
+
+
 function differenceP(gap, { variance, squares, clientSquares }, sizes) {
   const pairs = sizes.reduce((sum, size) => sum + size.squares - size.ratings, 0);
   const repeat = pairs && variance ? Math.min(1, Math.max(0, (clientSquares - squares) / (variance * pairs))) : 0;
@@ -99,7 +93,7 @@ function differenceP(gap, { variance, squares, clientSquares }, sizes) {
   return error === 0 ? 1 : 2 * normalTail(Math.abs(gap) / error);
 }
 
-/* Редкое событие в маленькой группе: ждём меньше стольких — одно случайное уже выглядело бы разницей */
+ 
 const MINIMUM_EXPECTED = 5;
 const enoughEvents = (events, [left, right]) => (events * Math.min(left.ratings, right.ratings)) / (left.ratings + right.ratings) >= MINIMUM_EXPECTED;
 const enoughClients = (sizes) => sizes.every(({ clients }) => clients >= MINIMUM_CLIENTS);
@@ -119,14 +113,14 @@ function vocP(groups) {
   return differenceP(voc(groups[0].rows) - voc(groups[1].rows), { variance: squares / (marks.length - 1), squares, clientSquares }, sizes);
 }
 
-/** `few` — мало клиентов, `same` — разницу не отличить от случайной, `differs` — вряд ли случайна. */
+ 
 export function vocVerdict(inside, outside) {
   const p = vocP([inside, outside]);
   if (p === null) return 'few';
   return p < ALPHA ? 'differs' : 'same';
 }
 
-/* Строк много, и каждая двадцатая отличалась бы случайно: порог — с поправкой на число проверенных */
+ 
 function withVerdicts(items) {
   const threshold = benjaminiHochberg(items.map(({ p }) => p).filter((p) => p !== null), ALPHA);
   return items.map(({ p, ...item }) => ({ ...item, verdict: p === null ? 'few' : p <= threshold ? 'differs' : 'same' }));
@@ -134,7 +128,7 @@ function withVerdicts(items) {
 
 const statsOf = (group) => ({ ...summarize(group.rows), clients: sizesOf(group).clients });
 
-/** Итог сравнения: показатели групп, разница «в раскатке − вне» и её надёжность. */
+ 
 export function compareGroups(split) {
   const inside = statsOf(split.inside);
   const outside = statsOf(split.outside);
@@ -147,14 +141,14 @@ export function compareGroups(split) {
   };
 }
 
-/** Столько же дней до раскатки, сколько после неё попало в период; `null` — раскатка началась позже периода. */
+ 
 export function periodBefore(date, period) {
   if (date > period.to) return null;
   const days = dayCount({ from: date > period.from ? date : period.from, to: period.to });
   return { from: shiftDay(date, -days), to: shiftDay(date, -1) };
 }
 
-/** Место даты на оси шагов: точка — середина шага, поэтому начало шага — на полшага левее неё. */
+ 
 export function rolloutMark(points, date) {
   const index = points.findIndex(({ from, to }) => from <= date && date <= to);
   if (index === -1) return null;
@@ -162,14 +156,14 @@ export function rolloutMark(points, date) {
   return Math.min(points.length - 1, Math.max(0, place));
 }
 
-/** Шаг графика динамики: до двух недель — дни, до четырёх месяцев — недели, дальше — месяцы. */
+ 
 export function rolloutScale(period) {
   const days = dayCount(period);
   if (days <= 14) return 'day';
   return days <= 124 ? 'week' : 'month';
 }
 
-/** `scale` — шаг, выбранный на графике; без него — автоматический по длине периода. */
+ 
 export function rolloutSeries(split, period, scale = rolloutScale(period)) {
   const outside = buildTimeSeries(split.outside.rows, period, scale);
   return {
@@ -180,7 +174,7 @@ export function rolloutSeries(split, period, scale = rolloutScale(period)) {
   };
 }
 
-/* Оценки группы по значениям разреза вместе с клиентами: клиенты нужны проверке разницы */
+ 
 function groupValues({ rows, keys }, valuesOf) {
   const found = new Map();
   rows.forEach((row, index) => {
@@ -196,7 +190,7 @@ function groupValues({ rows, keys }, valuesOf) {
 const byCount = (left, right) => right.inside.count - left.inside.count || right.outside.count - left.outside.count || left.name.localeCompare(right.name, 'ru');
 const EMPTY_GROUP = { rows: [], keys: [] };
 
-/* Жалобы группы по проблемам или категориям: сколько всего и сколько у каждого пожаловавшегося клиента */
+ 
 function complaintsOf({ rows, keys }, namesOf) {
   const found = new Map();
   rows.forEach((row, index) => {
@@ -212,7 +206,7 @@ function complaintsOf({ rows, keys }, namesOf) {
 
 const NO_COMPLAINTS = { count: 0, byClient: new Map() };
 
-/* Та же проверка средних, где жалоба — единица, а её отсутствие — ноль: суммы считаются только по пожаловавшимся */
+ 
 function problemP(problems, sizes) {
   const events = problems[0].count + problems[1].count;
   if (!enoughClients(sizes) || !enoughEvents(events, sizes)) return null;
@@ -227,7 +221,7 @@ function problemP(problems, sizes) {
   return differenceP(gap, { variance: squares / (total - 1), squares, clientSquares }, sizes);
 }
 
-/* Жалобы группы и их доля от всех оценок группы — группы разного размера, числа жалоб не сравнить */
+ 
 function compareComplaints(split, namesOf) {
   const groups = [split.inside, split.outside];
   const sizes = groups.map(sizesOf);
@@ -241,21 +235,19 @@ function compareComplaints(split, namesOf) {
 
 export const compareProblems = (split, reference) => compareComplaints(split, (row) => complaintProblemsOf(row, reference));
 
-/** Категории негатива — проекция ДКО ключевых срезов, но только у жалоб: оценка 5 с категорией — не жалоба, как у проблем. */
+ 
 export const compareCategories = (split, reference) => compareComplaints(split, (row) => (row.mark > 4 ? [] : CATEGORY_CUT.values(row, reference)));
 
 const loweredCount = (groups) => groups.reduce((sum, { rows }) => sum + rows.filter(({ mark }) => mark < 5).length, 0);
 
-/** VOC по продуктам или триггерам (`product`, `trigger`) — только те, по которым оценивали клиенты раскатки. */
+ 
 export function compareVoc(split, reference, key) {
   const dimension = DIMENSIONS.find((item) => item.key === key);
   return compareVocBy(split, (row) => dimension.values(row, reference));
 }
 
-/**
- * VOC по версиям приложения. `os` — одна платформа, строка — номер версии; `null` — обе, строка — «iOS 12.3»:
- * номера iOS и Android независимы. Оценки без номера — строкой «Без версии», как в ключевых срезах; не с iOS / Android — не сравниваются.
- */
+
+
 export function compareVersions(split, os = null) {
   return compareVocBy(split, (row) => {
     const code = versionOs(row);
@@ -275,19 +267,17 @@ function compareVocBy(split, valuesOf) {
       inside: { count: group.rows.length, value: values[0] },
       outside: { count: others.rows.length, value: values[1] },
       delta: vocGap(...values),
-      /* Почти все оценки — пятёрки: разницу делают единичные сниженные */
+       
       p: enoughEvents(loweredCount(groups), groups.map(sizesOf)) ? vocP(groups) : null,
     };
   })).sort(byCount);
 }
 
-/* Поле по краям шкалы: крайняя точка не садится на край дорожки */
+ 
 const SCALE_PAD = 0.08;
 
-/**
- * Общая шкала полосок: `{ min, max, at(value) }`, `at` — место точки в процентах ширины. `limits.span` — наименьший
- * размах: без него разница в сотую растянулась бы на всю колонку.
- */
+
+
 export function gapScale(rows, limits) {
   const values = rows.flatMap(({ inside, outside }) => [inside.value, outside.value]).filter((value) => value !== null);
   const low = Math.min(...values);
@@ -298,7 +288,7 @@ export function gapScale(rows, limits) {
   return { min, max, at: (value) => ((value - min) * 100) / (max - min) };
 }
 
-/** Доли оценок 5…1 обеих групп. */
+ 
 export function compareMarks(split) {
   const [inside, outside] = [split.inside, split.outside].map(({ rows }) => distributionForDisplay(rows));
   return inside.map((item, index) => ({ score: item.mark, inside: item, outside: outside[index] })).reverse();

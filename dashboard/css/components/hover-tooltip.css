@@ -1,4 +1,4 @@
-/* Окно hoverTooltip — в top layer, карточка его не обрезает (J-14) */
+
 .summary-tooltip {
   position: fixed;
   inset: auto;
@@ -11,8 +11,7 @@
   color: var(--color-text-secondary);
   font: var(--type-caption);
   letter-spacing: var(--tracking-caption);
-  /* J-196: высота — по содержимому: в grid с `anywhere` Safari считал строки по ширине в один
-     символ и разносил их на всю высоту экрана; столбик и `break-word` этого не дают */
+  
   overflow-wrap: break-word;
 }
 
@@ -29,7 +28,7 @@
   gap: var(--space-1);
 }
 
-/* Идёт за курсором: на пути к следующей строке мышь не перехватывает */
+
 .summary-tooltip--follow {
   pointer-events: none;
 }
@@ -40,7 +39,7 @@
   letter-spacing: var(--tracking-caption-strong);
 }
 
-/* Подсказка из `title` (`titleTooltips`): переносы строк — как в нативной */
+
 .summary-tooltip__text {
   white-space: pre-line;
 }

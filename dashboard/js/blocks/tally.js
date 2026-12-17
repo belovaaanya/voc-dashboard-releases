@@ -1,10 +1,5 @@
-/*
-  Плитка второй строки метрик: `Доля оценок 1–3` (J-85; до него здесь были
-  `Оценок`, `% негатива с обратной связью`, `Доля 5★`, D-15, J-24).
 
-  По уточнению заказчика: заголовок без кольца (`V-10a`, `V-25`). J-65: внизу
-  число и дельта рядом с ним, как у VOC-сегментов.
-*/
+
 
 import { EMPTY } from '../shell/block.js';
 import { element } from '../ui/dom.js';
@@ -16,7 +11,7 @@ const TALLIES = {
   shareLow: { read: (summary) => summary.shareLow, format: formatShare, shape: DELTA_SHAPES.share, growth: GROWTH.bad },
 };
 
-/** Реестр держит по строке на карточку, а показатель карточки — ключ из `TALLIES`. */
+ 
 export function tally(key) {
   return (block, context) => render(block, context, TALLIES[key]);
 }
@@ -31,7 +26,7 @@ function render(block, context, spec) {
   }
 
   const value = spec.read(summarize(slice));
-  /* Пустой предыдущий срез — сравнивать не с чем: «+10 459» там читалось бы как рост с нуля */
+   
   const delta = previousSlice.length === 0 ? null : deltaOf(value, spec.read(summarize(previousSlice)));
 
   const layout = element('div', 'metric metric--tally');

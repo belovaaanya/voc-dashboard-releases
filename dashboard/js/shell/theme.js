@@ -1,10 +1,5 @@
-/*
-  J-69: тема страницы — тёмная по умолчанию или светлая. Тема — атрибут `data-theme`
-  на <html>: стили берут цвета из того же набора токенов, светлый режим лишь меняет их
-  значения (tokens.css). Выбор зрителя хранится в localStorage как удобство: без
-  хранилища тема тёмная. Ранний скрипт в index.html ставит атрибут до первой отрисовки,
-  чтобы светлая тема не мигала тёмной.
-*/
+
+
 
 import { element } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
@@ -29,7 +24,7 @@ export function applyTheme(theme) {
     if (theme === LIGHT) globalThis.localStorage?.setItem(THEME_KEY, LIGHT);
     else globalThis.localStorage?.removeItem(THEME_KEY);
   } catch {
-    /* Хранилище недоступно — тема живёт до перезагрузки */
+     
   }
 }
 
@@ -38,7 +33,7 @@ const OPTIONS = [
   { theme: DARK, name: 'moon', label: 'Тёмная тема' },
 ];
 
-/* Два варианта рядом: выбранный — на подложке, оба видны сразу, нажатое состояние у каждого своё */
+ 
 export function themeToggle() {
   const group = element('div', 'theme-toggle');
   group.setAttribute('role', 'group');

@@ -1,7 +1,5 @@
-/*
-  Страница «Фичи АБМ» — docs/blocks-feature-rollouts.md: диаграмма Ганта раскаток фич по версиям АБМ. Полоска — раскатка
-  фичи на одной платформе, ступени — охват 10 тыс. → 100 тыс. → все клиенты. Данные — `reference.features`, расчёт — core/feature-rollouts.js
-*/
+
+
 
 import { EMPTY } from '../shell/block.js';
 import { chartTimeline } from '../components/chart-timeline.js';
@@ -19,19 +17,19 @@ import { icon } from '../ui/icons.js';
 import { element } from '../ui/dom.js';
 
 const FEATURES = ['фича', 'фичи', 'фич'];
-/* «в N версиях» — предложный падеж */
+ 
 const IN_VERSIONS = ['версии', 'версиях', 'версиях'];
 const DAYS = ['день', 'дня', 'дней'];
 const NO_VERSION_LABEL = 'Без версии';
-/* Просвет между датами соседних вех, px */
+ 
 const DATE_GAP = 6;
 
-/* Раскрытые версии; `null` — ещё не трогали: раскрыты все */
+ 
 let expandedVersions = null;
 let featureQuery = '';
-/* Версии АБМ у iOS и Android нумеруются отдельно — диаграмма строится по одной платформе; `null` — первая из данных */
+ 
 let selectedOs = null;
-/* Период шкалы с таймлайна; `null` — вся история */
+ 
 let featureRange = null;
 
 const versionLabel = (version) => (version === NO_VERSION ? NO_VERSION_LABEL : `Версия ${version}`);
@@ -44,7 +42,7 @@ function placeAt(node, domain, from, to = from) {
   return node;
 }
 
-/* Подсказка и текст для screen reader — одни и те же строки: полное название, имя из выгрузки, даты вех, план, команда, описание */
+ 
 function laneLines({ feature, timeline }) {
   const name = fullName(feature);
   const codeName = feature.title ?? feature.name;
@@ -64,16 +62,16 @@ function laneLines({ feature, timeline }) {
   return lines;
 }
 
-/* Год виден на шкале: у вех — день и месяц */
+ 
 const dayMonth = (iso) => formatDate(iso).slice(0, 5);
 
-/* Подпись плана — над концом пунктира: сдвинутый план называет и прежнюю дату */
+ 
 function planText(timeline) {
   const last = timeline.planned.parts.at(-1);
   return last.moved ? `перенесли с ${dayMonth(timeline.plannedWas[0])} на ${dayMonth(last.to)}` : `план ${dayMonth(last.to)}`;
 }
 
-/* Ступени внутри полоски — доли от её начала: каждая начинает свой градиент */
+ 
 function fills(timeline) {
   const span = daysBetween(timeline.start, timeline.end) || 1;
   const layer = element('span', 'feature-gantt__fills');
@@ -89,7 +87,7 @@ function fills(timeline) {
 
 const MILESTONE_POINT = { '10k': 'glass-bar-point--ring tone--quiet', '100k': 'tone--quiet', [ALL_STAGE]: 'glass-bar-point--halo tone--positive' };
 
-/* Вехи по датам: форма точки — ступень (ключ в легенде), над точкой — только её день */
+ 
 const milestones = (timeline) => [
   ...timeline.segments.map((segment) => ({ stage: segment.stage.id, date: segment.from })),
   ...(timeline.done ? [{ stage: ALL_STAGE, date: timeline.done }] : []),
@@ -101,10 +99,8 @@ function dateTag(text, modifiers, domain, date) {
   return tag;
 }
 
-/*
-  Дорожка: полоска строго от первой вехи до «на всех» или сегодня, точки вех на датах, план — пунктиром следом.
-  Подписи геометрию не задают: даты — над точками, название — перед полоской или после её конца (placeLabels)
-*/
+
+
 function lane({ feature, timeline }, domain, name) {
   const track = element('div', `feature-gantt__lane feature-gantt__lane--${timeline.done ? 'done' : 'open'}`);
   const finish = timeline.planned?.to ?? timeline.end;
@@ -127,7 +123,7 @@ function lane({ feature, timeline }, domain, name) {
     const moved = timeline.planned.parts.at(-1).moved;
     track.append(dateTag(planText(timeline), moved ? ['plan', 'moved'] : ['plan'], domain, timeline.planned.to));
   }
-  /* Имя дорожки — название и платформа: у второй дорожки фичи видимого названия нет, даты скрыты от screen reader */
+   
   const lines = laneLines({ feature, timeline });
   track.setAttribute('role', 'group');
   track.setAttribute('aria-label', lines[0]);
@@ -136,10 +132,8 @@ function lane({ feature, timeline }, domain, name) {
   return track;
 }
 
-/*
-  Подписи по месту: название — перед полоской; слева тесно — после конца полоски или плана; тесно и там — над полоской
-  следом за датами вех. Близкие даты раздвигаются вправо. Сначала все чтения, потом записи — одна перекладка
-*/
+
+
 function nameSpot(track, name, datesEnd) {
   const left = name.offsetLeft;
   if (!(left < 0)) return null;
@@ -225,7 +219,7 @@ function axis(domain, today) {
   return row;
 }
 
-/* Линии месяцев и «Сегодня» — во всю высоту диаграммы, под полосками */
+ 
 function grid(domain, today) {
   const layer = element('div', 'feature-gantt__grid');
   layer.setAttribute('aria-hidden', 'true');
@@ -234,7 +228,7 @@ function grid(domain, today) {
   return layer;
 }
 
-/* Ключ сдвига плана — только когда сдвинутый план виден в раскрытой версии */
+ 
 function legend(groups, open) {
   const moved = groups.some((group) => open.has(group.version) && group.items.some((item) => item.lanes.some(({ timeline }) => timeline.planned?.parts.some((part) => part.moved))));
   return legendList([
@@ -246,7 +240,7 @@ function legend(groups, open) {
   ].filter(Boolean), 'feature-gantt__legend');
 }
 
-/* Таймлайн дашборда над диаграммой: окно выбирает период шкалы, полоса — сколько фич в работе по неделям */
+ 
 function periodTimeline(block, bounds, values, range, onChange) {
   const context = {
     period: range ?? bounds,
@@ -267,7 +261,7 @@ export function renderFeatureRollouts(block, context, { today = isoDate(new Date
   const platforms = presentPlatforms(features);
   if (!platforms.includes(selectedOs)) selectedOs = platforms[0] ?? null;
 
-  /* При запросе раскрыты все найденные версии; что свернули во время поиска — только до смены запроса */
+   
   let searchOpen = null;
   const paint = () => {
     const found = groupByVersion(matchFeatures(ofPlatform(features, selectedOs), featureQuery), today);
@@ -317,7 +311,7 @@ export function renderFeatureRollouts(block, context, { today = isoDate(new Date
     observeStage(chart, () => placeLabels(chart));
   };
 
-  /* Шапка строится один раз: ввод в поиск перерисовывает только тело, курсор и фокус остаются в поле */
+   
   const search = searchField({
     className: 'feature-gantt__search',
     label: 'Поиск фичи',

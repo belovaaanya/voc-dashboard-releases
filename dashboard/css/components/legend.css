@@ -1,4 +1,4 @@
-/* ── Легенда (C-05, Figma 3204:2883) ───────────────────────────────── */
+
 
 .legend-item {
   display: inline-flex;
@@ -17,7 +17,7 @@
   place-items: center;
 }
 
-/* Крупная точка «Дней плана» (J-198): поле ключа не нужно, колонку задаёт сетка блока */
+
 .legend-item__marker--large {
   width: auto;
   height: auto;
@@ -52,7 +52,7 @@
   background: var(--tone);
 }
 
-/* Кольцо — пустая точка: ступень, ещё не дошедшая до полной (вехи «Фич АБМ»), или группа вне раскатки */
+
 .legend-item__ring {
   width: var(--status-dot-size-sm);
   height: var(--status-dot-size-sm);
@@ -60,7 +60,7 @@
   border-radius: var(--radius-pill);
 }
 
-/* Ромб — вторая форма точки: триггер на сфере «Пути до оценки» */
+
 .legend-item__diamond {
   width: var(--status-dot-size-sm);
   height: var(--status-dot-size-sm);
@@ -68,7 +68,7 @@
   rotate: 45deg;
 }
 
-/* Треугольник вверх и вниз — направление сдвига на «Сдвиге триггеров за квартал», читается без цвета */
+
 .legend-item__up,
 .legend-item__down {
   width: var(--status-dot-size-sm);
@@ -90,18 +90,18 @@
   background: var(--tone);
 }
 
-/* Линия VOC по зонам коридора: выше плана, в плане, ниже плана */
+
 .legend-item__zones {
   background: linear-gradient(90deg, var(--color-positive) 0 33%, var(--color-neutral) 33% 67%, var(--color-negative) 67%);
 }
 
-/* Тот же шаг пунктира, что у линии прошлого периода */
+
 .legend-item__dash {
   height: var(--divider-width);
   background: repeating-linear-gradient(90deg, var(--tone) 0 var(--space-1), transparent var(--space-1) var(--space-2));
 }
 
-/* Столбик урона (J-86): форма столбика графика, тот же тон */
+
 .legend-item__bar {
   width: var(--space-1);
   height: var(--space-3);
@@ -116,7 +116,7 @@
   background: var(--tone);
 }
 
-/* Ключ «План» — тот же градиент, что коридор на графике */
+
 .legend-item__band.tone--plan {
   border-radius: var(--radius-plan-band-key);
   background: var(--plan-band-gradient);

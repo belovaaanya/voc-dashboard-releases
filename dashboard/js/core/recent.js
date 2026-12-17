@@ -1,4 +1,4 @@
-/* Несколько последних срезов на источник: возврат к открытому срезу (назад, снятый фильтр) не пересчитывается */
+ 
 const RECENT_SLICES = 8;
 
 function remember(entries, key, compute, isValid, limit) {
@@ -21,7 +21,7 @@ export function recentCache(limit = RECENT_SLICES) {
     if (!bySource.has(source)) bySource.set(source, new Map());
     return remember(bySource.get(source), key, compute, isValid, limit);
   };
-  /* Проверка без расчёта и без сдвига в очереди вытеснения */
+   
   cache.has = (source, key, isValid = () => true) => {
     const entries = bySource.get(source);
     return Boolean(entries?.has(key) && isValid(entries.get(key)));
@@ -29,7 +29,7 @@ export function recentCache(limit = RECENT_SLICES) {
   return cache;
 }
 
-/* Тяжёлые индексы держатся строго для нескольких последних источников, а не на всё время вкладки */
+ 
 export function recentSources(sourceLimit, keyLimit = RECENT_SLICES) {
   const sources = new Map();
   return (source, key, compute, isValid = () => true) => {

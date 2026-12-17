@@ -1,4 +1,4 @@
-/* Выбираемая строка списка: фокус — рамкой и подложкой, как наведение, без кольца (visual-style §7) */
+
 .hover-row {
   border: var(--divider-width) solid transparent;
   border-radius: var(--radius-control);
@@ -11,7 +11,7 @@
   outline: none;
 }
 
-/* Своя кнопка поверх строки (стрелка раскрытия) — соседняя, не вложенная: под ней строка держит вид наведения */
+
 .hover-row-host:has(> :not(.hover-row):hover) > .hover-row:not([aria-pressed='true']) {
   border-color: var(--color-border-strong);
   background: var(--row-hover);

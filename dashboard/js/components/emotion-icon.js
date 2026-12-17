@@ -1,4 +1,4 @@
-/* Залитая цветная иконка эмоции при её подписи (D-63): форма и черты различимы и без цвета, от диктора скрыта */
+ 
 
 import { svgNode } from '../ui/dom.js';
 
@@ -22,7 +22,7 @@ export const EMOTION_ICONS = {
 
 let sequence = 0;
 
-/** Иконка эмоции или null для незнакомой. */
+ 
 export function emotionIcon(emotion) {
   const spec = EMOTION_ICONS[emotion];
   if (!spec) return null;

@@ -1,13 +1,8 @@
 import { customPeriod, resolvePreset } from '../core/period.js';
 import { formatDate, formatDateRange } from '../core/format.js';
 
-/*
-  Выбор периода шапки (решение пользователя 14.11): три строки — «Быстро», «Месяцы», «Кварталы», в каждой три
-  периода, новые слева. Быстрые окна кончаются последней датой выгрузки; прошлая неделя — последняя полная пн–вс.
-  Подпись месяца и квартала — сам период («Октябрь», «Q3’26»), от последней даты выгрузки (D-41, J-61); незаконченный
-  текущий период подписан «· по ДД.ММ». Прежние preset'ы (полгода, год, 365 дней, 5 лет) в меню не показываются,
-  но старые ссылки с ними открываются (period.js)
-*/
+
+
 export const PERIOD_ROWS = [
   { label: 'Быстро', presets: [
     { value: 'days-7', kind: 'Последние 7 дней' },
@@ -35,7 +30,7 @@ const shortYear = (year) => `’${String(year).slice(2)}`;
 const isQuarter = (value) => value.includes('quarter');
 const dayMonth = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
 
-/** Подпись шорткута: квартал с годом, месяц — с годом, только если он не год выгрузки; незаконченный — «· по ДД.ММ». */
+ 
 export function presetLabel(value, manifestPeriod) {
   if (QUICK_LABELS[value]) return QUICK_LABELS[value];
   const period = periodForPreset(value, manifestPeriod);
@@ -47,7 +42,7 @@ export function presetLabel(value, manifestPeriod) {
   return period.complete === false ? `${name} · по ${dayMonth(period.to)}` : name;
 }
 
-/** Имя для screen reader: вид шорткута и полный период — «Текущий квартал: Q4 2026, по 09.11.2026». */
+ 
 export function presetName(value, manifestPeriod) {
   const preset = PERIOD_PRESETS.find((item) => item.value === value);
   const period = periodForPreset(value, manifestPeriod);
@@ -59,7 +54,7 @@ export function presetName(value, manifestPeriod) {
   return period.complete === false ? `${preset.kind}: ${full}, по ${dayMonth(to)}.${to.slice(0, 4)}` : `${preset.kind}: ${full}`;
 }
 
-/** Есть ли в выгрузке хоть одна дата периода: период целиком вне выгрузки в меню недоступен. */
+ 
 export function presetHasData(value, manifestPeriod) {
   const { from, to } = periodForPreset(value, manifestPeriod);
   return (!manifestPeriod.from || to >= manifestPeriod.from) && from <= manifestPeriod.to;
@@ -81,14 +76,14 @@ export function periodFromState(state, fallbackPeriod, manifestPeriod) {
   return customPeriod(state.from, state.to);
 }
 
-/** Дата, прижатая к границам выгрузки: шорткат может начинаться раньше её первой даты. */
+ 
 export function clampToData(date, manifestPeriod) {
   if (manifestPeriod?.from && date < manifestPeriod.from) return manifestPeriod.from;
   if (manifestPeriod?.to && date > manifestPeriod.to) return manifestPeriod.to;
   return date;
 }
 
-/** Подсказка, если хоть одна дата вне выгрузки; без границ манифеста — null. */
+ 
 export function outOfDataHint(from, to, manifestPeriod) {
   if (!manifestPeriod?.to) return null;
   const outside = [from, to].some((date) => date && ((manifestPeriod.from && date < manifestPeriod.from) || date > manifestPeriod.to));

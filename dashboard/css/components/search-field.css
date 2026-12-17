@@ -1,4 +1,4 @@
-/* Поле поиска блока (J-182, components/search-field.js): высота контрола карточки, как табы рядом (J-195); фокус — общее кольцо каркаса */
+
 .search-field {
   display: flex;
   min-width: 0;

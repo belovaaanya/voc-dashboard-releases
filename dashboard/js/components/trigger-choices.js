@@ -1,5 +1,5 @@
-/* Общий список триггеров для шапки и фильтра колонки: продукт — только группа,
-   в выбранные значения попадают сами доступные триггеры (J-21). */
+
+
 import { element } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { searchField } from './search-field.js';
@@ -22,12 +22,8 @@ export function triggerGroups(options, reference, channel) {
   }).map(([key, values]) => ({ key, values }));
 }
 
-/*
-  Список с группами: чекбокс группы выбирает все её значения, частичный выбор — indeterminate; группы раскрываются.
-  `search` — поле поиска над списком: находит и по группе (группа видна целиком), и по значению (видны совпавшие,
-  группа раскрыта); скрытые поиском значения выбор сохраняют. Шапка и фильтры колонок — триггеры по продуктам
-  (triggerChoices), детализация — ещё категории ДКО по группам негатива
-*/
+
+
 export function groupedChoices({ groups, selected = [], legend, groupLabel = (key) => key, valueLabel = (value) => value, toggleLabel = (caption) => caption, search = null, onChange }) {
   const available = groups.flatMap(({ values }) => values);
   const chosen = new Set(selected.filter((value) => available.includes(value)));
@@ -117,12 +113,12 @@ export function groupedChoices({ groups, selected = [], legend, groupLabel = (ke
           const matched = values.filter((value) => byGroup || needle(valueLabel(value)).includes(found));
           group.hidden = matched.length === 0;
           for (const [value, option] of options) option.hidden = !byGroup && !matched.includes(value);
-          /* Совпадение по значению раскрывает группу: иначе найденное не видно; пустой запрос — всё свёрнуто */
+           
           expand(Boolean(found) && !byGroup && matched.length > 0);
         }
       },
     });
-    /* Поле — сразу за legend: она остаётся первым потомком fieldset */
+     
     choices.querySelector('legend').after(field);
   }
   return choices;

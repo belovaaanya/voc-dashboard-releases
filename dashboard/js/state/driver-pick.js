@@ -1,9 +1,5 @@
-/*
-  J-128: выбор антидрайвера — строка или ячейка тепловой карты. Сужает «Топ проблем» с лентой и таблицу
-  детализации до оценок с этим элементом; строка — за весь период блока, ячейка — за свой интервал.
-  Это не фильтр шапки: график, календарь и сами антидрайверы его не учитывают. Живёт в URL (D-31),
-  смена канала его снимает.
-*/
+
+
 import { DIMENSIONS } from '../core/dimensions.js';
 import { CATEGORY_CUT, versionRowKey } from '../core/antidrivers.js';
 import { isIsoDate } from '../core/dates.js';
@@ -21,7 +17,7 @@ export function normalizeDriver(value) {
   return driver;
 }
 
-/** Оценка с выбранным элементом; у ячейки — ещё и внутри её интервала. */
+ 
 export function driverMatches(row, driver, reference) {
   if (driver.from && (row.appeal_date < driver.from || row.appeal_date > driver.to)) return false;
   if (driver.cut === 'app_version') return versionRowKey(row) === driver.key;

@@ -1,6 +1,6 @@
-/* ── Распределение оценок (P0 №8, D-40, V-22, V-31) ─────────────── */
 
-/* Карточка — на главной и у аналитика; если блок её спрячет, атрибут hidden сильнее display карточки */
+
+
 .card--distribution[hidden] {
   display: none;
 }
@@ -13,7 +13,7 @@
 
 .distribution-row {
   display: grid;
-  /* J-130: оценка, полоса, число, доля. J-137: колонки изменения доли нет. J-145: ширина числа и доли общая для строк — колонки ровные */
+  
   grid-template-columns: var(--space-6) minmax(0, 1fr) var(--distribution-percent-width) var(--distribution-count-width);
   align-items: center;
   gap: var(--space-2);
@@ -28,7 +28,7 @@
   white-space: nowrap;
 }
 
-/* Число оценок — та же роль, что счётчик легенды «Дней относительно плана»: caption-strong, белый */
+
 .distribution-row__share {
   color: var(--color-text-strong);
   font: var(--type-caption-strong);
@@ -63,7 +63,7 @@
   background: var(--color-text-secondary);
 }
 
-/* J-189: строки оценок расходятся на высоту строки сетки, а не оставляют пустоту внизу (J-09) */
+
 .card--distribution .card__body,
 .card--distribution .distribution {
   flex: 1 1 auto;
@@ -73,7 +73,7 @@
   justify-content: space-between;
 }
 
-/* J-137: доля тише числа оценок; стоит перед числом, без скобок, по правому краю колонки */
+
 .distribution-row__percent {
   color: var(--color-text-tertiary);
   font: var(--type-caption);

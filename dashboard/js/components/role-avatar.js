@@ -1,4 +1,4 @@
-/* Портрет роли — круг; роль без портрета — круг с иконкой (J-166). Размер задаёт место: карточка роли, заголовок, меню */
+ 
 import { element } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
@@ -9,7 +9,7 @@ const ROLE_PORTRAITS = {
   'Бухгалтер': 'img/roles/buhgalter.webp',
 };
 
-/** Портрет роли; `className` — место в сетке хоста. Оформление: роль названа рядом текстом. */
+ 
 export function roleAvatar(role, className = null) {
   const avatar = element('span', className ? `role-avatar ${className}` : 'role-avatar');
   const portrait = ROLE_PORTRAITS[role];

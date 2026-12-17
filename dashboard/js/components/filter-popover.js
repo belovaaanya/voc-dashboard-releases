@@ -1,10 +1,10 @@
-/* Popover фильтра с draft и «Сбросить» / «Применить» — controls-period-filters, «Фильтры» */
+ 
 
 import { toggleSelectedValue } from '../state/controls.js';
 import { element } from '../ui/dom.js';
 import { bindPopover, popoverPanel } from '../ui/popover.js';
 
-/* Не `disabled`: пункт остаётся в порядке Tab, чтобы с клавиатуры было слышно причину */
+ 
 function markUnavailable(option, input, name, text) {
   const reason = element('span', 'control-popover__reason', text);
   reason.id = `${input.id}-reason`;
@@ -41,8 +41,8 @@ function actionButton(className, text, onClick) {
   return button;
 }
 
-/* `unavailable` — значения без выбора с причиной: Map(значение → причина) */
-/* `inline: false` — panel вне `item` (таблица с прокруткой); без `returnFocus` фокус ставит вызывающий */
+ 
+ 
 export function filterPopover({
   item, trigger, id, optionId = id, title, options = [], unavailable = new Map(), selected = [], optionLabel = (value) => value, choices = null,
   className = '', inline = true, returnFocus = false, onApply, onReset,

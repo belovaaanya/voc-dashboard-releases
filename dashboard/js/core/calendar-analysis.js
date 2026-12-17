@@ -1,4 +1,4 @@
-/** J-20: календарный поток отделён от таблицы аномалий и входа LLM. */
+ 
 import {
   ANOMALY_TRACKS, BELOW, VOC_METRIC, MIN_EVENT_RATINGS,
   detectAnomalies, distinctAnomalies, isWorkdayNotHoliday, measureEvents, sampledSeries, workingDays,
@@ -13,36 +13,27 @@ import { createLabels } from './labels.js';
 import { planFor, BELOW_PLAN } from './plan.js';
 
 const VOC_TRACKS = ANOMALY_TRACKS.filter(({ metric }) => metric === VOC_METRIC);
-/*
-  Правка пользователя к 1.4.20: у канала «Снижение ниже плана» — по коридору плана (`detectPlanDrops`), а не статистикой
-  окна: VOC канала сравнивают с планом. Сегменты не отмечаются — план ведётся на канал, и сегмент с обычно более низким
-  VOC был бы «ниже плана» постоянно. Сегменты, триггеры, продукты и ОС — статистическое «Крит. снижение»
-*/
+
+
 export const PLAN_DROP_DIMENSIONS = ['channel'];
 const STATISTICAL_TRACKS = VOC_TRACKS.filter(({ dimension }) => !PLAN_DROP_DIMENSIONS.includes(dimension));
-/* День канала ниже нижней границы коридора минимум на 0,05 при 30 оценках и больше */
+ 
 export const PLAN_DROP_GAP = 0.05;
 export const PLAN_DROP_MIN_RATINGS = CRITICAL_DROP_MIN_WINDOW_RATINGS;
 export const INCIDENT_MIN_DAYS = 3;
 export const INCIDENT_PLAN_GAP = 0.05;
 export const INCIDENT_TOP_TRIGGERS = 15;
-/*
-  Объём (J-286, неделя 16–22.11): VOC дня из двух-трёх оценок — разброс, а не сбой. День входит в серию от 5 оценок
-  триггера; серия — инцидент от 30 оценок за все её дни, как минимум окна у «Крит. снижения VOC»
-*/
+
+
 export const INCIDENT_MIN_DAY_RATINGS = 5;
 export const INCIDENT_MIN_RATINGS = CRITICAL_DROP_MIN_WINDOW_RATINGS;
 
-/*
-  Рабочий день календаря — будни без праздников (`isRestDay`), как у «Провала оценок»: праздник с малым потоком не
-  входит в окно рабочих дней и не рвёт серию, а сам оценивается в проходе с календарным окном, как выходной
-*/
+
+
 const isCalendarWorkday = isWorkdayNotHoliday;
 
-/**
- * Рабочие дни сравниваются с рабочими датами, выходные и праздники — с календарными; пропуски не расширяют окно.
- * Значимость — с поправкой на все разрезы, проверенные в тот же день (`dropVerdictsAcross`).
- */
+
+
 export function calendarAnomalies({ rows, reference, period, channel, filters = {}, dataEnd = latestDate(rows), minimumRatings = MIN_EVENT_RATINGS }) {
   if (!rows.length) return [];
   const historyPeriod = { from: earliestDate(rows), to: period.to };
@@ -54,7 +45,7 @@ export function calendarAnomalies({ rows, reference, period, channel, filters = 
     rows, period, reference, minimumRatings, holidaysAsRest: true,
   }).map((anomaly) => ({ ...describeAnomaly(anomaly), calendar: true, windowKind: includeWeekends ? 'calendar' : 'working' }));
   const weekdays = collapseSeries(detect(false), period, isCalendarWorkday);
-  // У выходного другое окно; не соединяем его с серией по рабочим окнам.
+   
   const weekends = detect(true).filter(({ date }) => date >= period.from).map((anomaly) => ({
     ...anomaly, kind: ANOMALY_EVENT, from: anomaly.date, days: [anomaly.date], streak: 1,
     belowPlanDays: anomaly.planStatus === BELOW_PLAN ? 1 : 0, startsBeforePeriod: false,
@@ -62,14 +53,8 @@ export function calendarAnomalies({ rows, reference, period, channel, filters = 
   return sortEvents([...weekdays, ...weekends]);
 }
 
-/**
- * «Снижение ниже плана» (правка к 1.4.20): день, где у канала не меньше 30 оценок и VOC ниже нижней границы коридора
- * плана канала минимум на 0,05 (точные значения, без округления — как у «Крит. снижения», D-21). Дни подряд — одна
- * серия, как у инцидентов: день без оценок или не оценённый (меньше 30 оценок, нет плана) серию не рвёт, день в плане
- * или выше — рвёт. Серия видна, если её последний день в периоде; началась раньше — `startsBeforePeriod`. Событие — тип
- * «Крит. снижение VOC» с тегом «Снижение VOC ниже плана · N дн»; VOC серии — минимальный дневной. Сегменты по плану
- * не проверяются (решение пользователя).
- */
+
+
 export function detectPlanDrops({ rows, reference, period, channel, dataEnd = latestDate(rows) }) {
   if (!rows.length || !channel) return [];
   const end = dataEnd && dataEnd < period.to ? dataEnd : period.to;
@@ -102,7 +87,7 @@ function planDropSeries(run, channel, period) {
   const last = run.at(-1);
   const lowest = run.reduce((low, day) => (day.group.voc < low.group.voc ? day : low));
   const ratings = run.reduce((sum, { group }) => sum + group.mentions, 0);
-  /* Дни серии — подряд от первого до последнего: точки полосы соединены линией и через день без оценок */
+   
   const days = [];
   for (let date = first; date <= last.date; date = shiftDay(date, 1)) days.push(date);
   return {
@@ -115,11 +100,8 @@ function planDropSeries(run, channel, period) {
   };
 }
 
-/**
- * Оценил ли календарь хоть один разрез хоть в один день периода: окно своё у каждого разреза, поэтому
- * весь срез за него не отвечает. Рабочие дни и дни отдыха — каждый в своём окне, как в `calendarAnomalies`.
- * `day` сужает проверку до дня, а конец истории остаётся от периода: тот же кэш, что у календаря.
- */
+
+
 export function hasEvaluatedSlice({ rows, reference, period, day = null, dataEnd = latestDate(rows) }) {
   if (!rows.length) return false;
   const end = dataEnd < period.to ? dataEnd : period.to;
@@ -130,11 +112,9 @@ export function hasEvaluatedSlice({ rows, reference, period, day = null, dataEnd
   });
 }
 
-/**
- * Топ-15 триггеров зафиксирован: по всей выгрузке канала, без фильтров шапки и без периода — список не меняется
- * при смене периода, дней или фильтров. Серии VOC ниже плана ищутся по оценкам среза (`rows`).
- */
-/* Топ зависит только от выгрузки, канала и справочника: смена периода и фильтров его не пересчитывает */
+
+
+ 
 const topCache = new WeakMap();
 
 export function topTriggers(allRows, channel, reference) {
@@ -151,7 +131,7 @@ export function topTriggers(allRows, channel, reference) {
   return ranked;
 }
 
-/** `minDayRatings` и `minRatings` — объём дня и серии; тесты других правил снимают их нулём, как `minimumRatings` у снижений. */
+ 
 export function detectIncidents({
   rows, allRows = rows, reference, period, channel, dataEnd = latestDate(rows),
   minDayRatings = INCIDENT_MIN_DAY_RATINGS, minRatings = INCIDENT_MIN_RATINGS,
@@ -160,7 +140,7 @@ export function detectIncidents({
   const project = (row) => row.operations ?? [];
   const ranked = topTriggers(allRows, channel, reference);
   const end = dataEnd < period.to ? dataEnd : period.to;
-  /* Праздник в будни — день отдыха, как у «Крит. снижения»: серию не рвёт и в неё не входит */
+   
   const days = workingDays(earliestDate(rows), end).filter(isCalendarWorkday);
   const byDay = new Map(days.map((date) => [date, []]));
   for (const row of rows) byDay.get(row.appeal_date)?.push(row);
@@ -173,7 +153,7 @@ export function detectIncidents({
       const seriesRatings = run.reduce((sum, { group }) => sum + group.mentions, 0);
       if (run.length >= INCIDENT_MIN_DAYS && seriesRatings >= minRatings && run.at(-1).date >= period.from) {
         const last = run.at(-1);
-        /* Серия целиком: VOC и отрыв от нижней границы плана — по всем её оценкам, а не по последнему дню */
+         
         const weighted = (value) => run.reduce((sum, item) => sum + value(item) * item.group.mentions, 0) / seriesRatings;
         events.push({
           kind: SUSTAINED_EVENT, channel, dimension: 'trigger', key, metric: VOC_METRIC, direction: BELOW,
@@ -183,7 +163,7 @@ export function detectIncidents({
           plan: last.plan, planStatus: BELOW_PLAN, planGap: last.plan.min - last.group.voc,
           seriesRatings, seriesVoc: weighted(({ group }) => group.voc),
           seriesGap: weighted(({ group, plan }) => plan.min - group.voc),
-          /* По дням — для вклада в VOC канала за дни, видимые на графике (серия может начаться до периода) */
+           
           seriesByDay: run.map(({ date, group, plan }) => ({ date, ratings: group.mentions, voc: group.voc, gap: plan.min - group.voc })),
           tone: NEGATIVE, severity: CRITICAL,
         });

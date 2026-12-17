@@ -45,55 +45,43 @@ const NBSP = ' ';
 
 const PLAN_CAPTION = { [BELOW_PLAN]: 'ниже плана', [IN_PLAN]: 'в плане', [ABOVE_PLAN]: 'выше плана' };
 
-/* J-50: одна лента всех событий; чипы сужают её до выбранных типов, без выбора — всё сразу */
+ 
 const selectedKinds = new WeakMap();
-/* Один live-region на блок переживает перерисовку: смена состава ленты после чипа слышна screen reader */
+ 
 const feedStatus = new WeakMap();
-/* Запрос поиска — у своего блока, как выбор типов: перерисовка его не сбрасывает */
+ 
 const searchQueries = new WeakMap();
-/* Раскрытые описания аварий — у своего блока: выбор события перерисовывает ленту, раскрытие остаётся */
+ 
 const expandedNotes = new WeakMap();
 const DAY_FORMS = ['день', 'дня', 'дней'];
-/* Часть строки события, которая не рвётся: «1 234 оценки», «началась до периода» */
+ 
 const SHORT_PART = 24;
 const daysCaption = (count) => `${formatCount(count)}${NBSP}${plural(count, DAY_FORMS)}`;
-/* Порог задержки релиза словами: «3 дня» */
+ 
 function releaseLag() {
   return daysCaption(RELEASE_LAG_DAYS);
 }
 
-/*
-  J-48: «Аномалии» переименованы в «Критическое снижение» — так снижения называют пользователи.
-  J-138: у каждого типа — пояснение, что считается событием. J-143: пояснения — не в чипах, а в окне по значку «i» у
-  заголовка блока, у каждого типа — его цветные метки из ленты (`tags`)
-*/
-/*
-  Ревью 13.11: чипы и окно «Типы событий» — двумя группами: сначала то, что считается из оценок (снижение VOC,
-  провал числа оценок, инцидент, новый срез), потом внешние события из листов (авария, релизы, раскатки).
-  «Критическое снижение» → «Крит. снижение VOC», «Пропажа данных» → «Провал оценок»; раскатка подписана каналом
-*/
+
+
+
+
 export const KIND_GROUPS = [{ value: 'ratings', label: 'По оценкам' }, { value: 'external', label: 'Внешние события' }];
 
-/*
-  Главная облегчена (раздел «Для аналитика», J-228): на ней — снижение VOC, аварии, релизы и раскатки;
-  провал оценок, новый срез, инцидент и затяжное снижение — только при `context.analyst`. Выбор типа, сделанный в разделе аналитика,
-  на главной не применяется к скрытым типам
-*/
+
+
 const MAIN_KINDS = new Set([ANOMALY_EVENT, INCIDENT_EVENT, RELEASE_EVENT, ROLLOUT_EVENT]);
 
-/** Типы событий страницы: в разделе аналитика — все, на главной — без продвинутых. */
+ 
 export function kindsOf(context) {
   return context.analyst ? KINDS : KINDS.filter(({ value }) => MAIN_KINDS.has(value));
 }
 
-/*
-  Иконка типа (неделя 16–22.11): один цвет на тип — красный снижения VOC, бирюзовый провала оценок, малиновый
-  инцидента, голубой затяжного снижения, фиолетовый нового среза, оранжевый аварии, зелёный релиза, серый раскатки. Цвет тега строки (план,
-  тяжесть аварии) остаётся своим: иконка говорит «что это», тег — «насколько»
-*/
+
+
 const KIND_ICON = Object.fromEntries(EVENT_LANES.map(({ kind, tone }) => [kind, tone]));
 
-/** Подпись типа: у раскатки — с каналом («Раскатка НИБ»), остальные — как в `KINDS`. */
+ 
 export function kindLabel({ label, channelLabel }, channel) {
   return channelLabel && channel ? `${label} ${channel}` : label;
 }
@@ -113,19 +101,19 @@ const days = (count, forms) => `${formatCount(count)}\u00a0${plural(count, forms
 const WEEKS = ['неделя', 'недели', 'недель'];
 
 const NEW_SLICE_CAPTION = { trigger: 'Новый триггер', role: 'Новая роль', segment: 'Новый сегмент', product: 'Новый продукт' };
-/* Подпись разреза пропажи данных: весь срез — как у снижения VOC, версия — ключом «iOS 15.1.1» */
+ 
 const LOSS_CAPTION = { ...DIMENSION_CAPTION, role: 'Роль', app_version: 'Версия' };
 
-/* Ревью 13.11: «iOS» и «Android» понятны без подписи «ОС:» — у остальных разрезов подпись остаётся */
+ 
 function sliceCaption(dimension, name) {
   return dimension === 'os' ? name : `${DIMENSION_CAPTION[dimension]}: ${name}`;
 }
 
 const LAST_DAY_VOC = 'VOC за последний день серии.';
-/* У серии канала ниже плана в строке стоит худший день, а не последний */
+ 
 const LOWEST_DAY_VOC = 'Самый низкий дневной VOC серии.';
 
-/** Аномалия или серия словами (R-27, R-43, R-44); состав строки — `docs/blocks-insights.md`. */
+ 
 export function insightText(insight, { label, state }) {
   const isVoc = insight.metric === VOC_METRIC;
   const { label: title, color } = eventType(insight);
@@ -134,7 +122,7 @@ export function insightText(insight, { label, state }) {
     : sliceCaption(insight.dimension, label(insight.dimension, insight.key));
 
   const notes = [];
-  /* Серия ниже плана уже названа тегом: вторая строка число дней не повторяет */
+   
   const seriesInTag = insight.rule === 'plan' || (!insight.calendar && insight.severity === CRITICAL && (insight.belowPlanDays ?? 1) === insight.streak);
   if (insight.streak > 1 && !seriesInTag) notes.push(`${workingDaysCaption(insight.streak)} подряд`);
   if (insight.startsBeforePeriod) notes.push('началась до периода');
@@ -151,7 +139,7 @@ export function insightText(insight, { label, state }) {
   const compared = delta === null
     ? 'предыдущего рабочего дня с оценками нет'
     : `${delta} к ${formatDate(insight.previousDay)}`;
-  /* Правка к 1.4.20: у канала — правило плана: самый низкий день серии к нижней границе коридора, окна нет */
+   
   const window = insight.rule === 'plan'
     ? `VOC ${anomalyDelta} к нижней границе плана ${formatVoc(roundVoc(insight.plan.min))}`
     : `${isVoc ? 'VOC' : 'число'} ${anomalyDelta} к среднему за ${windowDays}`;
@@ -161,24 +149,21 @@ export function insightText(insight, { label, state }) {
     date,
     title,
     color,
-    /* Комментарий агента читает только «Главный вывод»; календарь его не показывает (R-43) */
+     
     comment: insight.comment ?? null,
     detail: [slice, ...notes].join(' · '),
     value,
     ...((insight.from ?? insight.date) !== insight.date ? { valueTitle: insight.rule === 'plan' ? LOWEST_DAY_VOC : LAST_DAY_VOC } : {}),
     delta,
-    /* У события частотности тон строки — про упоминания, а не про VOC: дельта VOC без цвета, иначе строка спорит сама с собой */
+     
     deltaTone: isVoc ? signTone(vocDelta) : 'neutral',
     window,
     sentence: `${date}. ${title}. ${[slice, ...notes].join(', ')}. ${value}${insight.calendar ? '' : `, ${compared}`}; ${window}`,
   };
 }
 
-/*
-  J-25: эффект — доля затронутых пользователей, а не падение VOC. Неделя 16–22.11: в источнике доля шагом 10 %, поэтому
-  ровно 0 — «<10 %», а не «0 %»; до 1 % — «<1 %» (страховка, шагом 10 % не бывает); пусто — доля не указана; меньше 0
-  и больше 100 % — ошибка источника, число не показывается, чтобы его не приняли за долю
-*/
+
+
 export const EFFECT_STEP_NOTE = 'В источнике доля шагом 10 %';
 
 export function effectCaption(effect) {
@@ -190,7 +175,7 @@ export function effectCaption(effect) {
   return `Затронуто: ${formatNumber(percent, Number.isInteger(percent) ? 0 : 1)}${NBSP}% пользователей`;
 }
 
-/** Строка раскатки (R-45): тип по правилу, во второй строке — фича, пины, версия и ОС. */
+ 
 function rolloutText(event) {
   const { label: title, color } = eventType(event);
   const parts = [event.feature ?? 'Фича без названия', ...(Number.isFinite(event.users) ? [`${formatCount(event.users)}${NBSP}${plural(event.users, ['пин', 'пина', 'пинов'])}`] : []),
@@ -210,13 +195,13 @@ function rolloutText(event) {
   };
 }
 
-/* ПД-253: по времени аварии сопоставляют отзывы, поэтому оно не прячется (docs/blocks-insights.md, «Карточка аварии») */
+ 
 export function accidentWhen(event) {
   const start = formatClock(event.started_at), end = formatClock(event.ended_at);
   return { day: formatDayRange(event.from ?? event.date, event.to ?? event.date), time: start && end ? `(${start}–${end})` : null };
 }
 
-/* Только то, чего нет в строке: секунды, полночь конца, неокруглённая длительность, шаг доли */
+ 
 function accidentHint(event) {
   const hints = [];
   const hasSeconds = [event.started_at, event.ended_at].some((iso) => /:\d{2}:(?!00(?:\.0+)?$)/.test(iso ?? ''));
@@ -229,7 +214,7 @@ function accidentHint(event) {
   return hints.join('. ') || null;
 }
 
-/* ПД-252: поля аварии — каждое своей строкой, без « · »; описание последним, его длину режет строка ленты */
+ 
 function accidentText(event, context) {
   const { label: title, color } = eventType(event);
   const foreign = event.channel && context?.state?.channel && event.channel !== context.state.channel;
@@ -255,7 +240,7 @@ function accidentText(event, context) {
   };
 }
 
-/* J-191: релиз — версия, дата релиза и первые оценки; сигнал — оценок нет или они пришли с задержкой */
+ 
 function releaseText(event) {
   const { label: title, color } = eventType(event);
   const date = formatDate(event.date);
@@ -277,7 +262,7 @@ function releaseText(event) {
   return { date, title, color, comment: null, detail, value, delta: null, deltaTone: 'neutral', window, sentence: `${date}. ${title}. ${parts.join(', ')}.${value ? ` ${value}.` : ''}` };
 }
 
-/* J-191: пропажа данных — разрез, сколько оценок было в день и сколько стало */
+ 
 function dataLossText(event, context) {
   const { label: title, color } = eventType(event);
   const date = event.streak > 1 ? formatDayRange(event.from, event.date) : formatDate(event.date);
@@ -293,7 +278,7 @@ function dataLossText(event, context) {
   return { date, title, color, comment: null, detail, value: null, delta: null, deltaTone: 'neutral', window, sentence: `${date}. ${title}. ${parts.join(', ')}. Продолжительность: ${daysCaption(event.streak)}. ${window}` };
 }
 
-/* J-138: новый срез — что появилось, сколько оценок с ним в периоде и их VOC */
+ 
 function newSliceText(event, context) {
   const { label: title, color } = eventType(event);
   const date = formatDate(event.date);
@@ -304,7 +289,7 @@ function newSliceText(event, context) {
   return { date, title, color, comment: null, detail, value, delta: null, deltaTone: 'neutral', window, sentence: `${date}. ${title}. ${detail}. ${value}. ${window}` };
 }
 
-/* Спуск за полгода: VOC — концы линии тренда, а не дня, поэтому подсказка числа своя */
+ 
 function longDeclineText(event, context) {
   const { label: title, color } = eventType(event);
   const date = formatDayRange(event.from, event.date);
@@ -341,10 +326,8 @@ export function eventText(event, context) {
   return event.kind === INCIDENT_EVENT ? accidentText(event, context) : insightText(event, context);
 }
 
-/*
-  J-143: значок «i» у заголовка — окно «Типы событий»: у каждого типа его метки цветом, как в ленте, и коротко —
-  что считается событием. Окно — общий popover каркаса: Escape и клик вне закрывают
-*/
+
+
 export const INCIDENT_VS_DROP = 'Снижение — резкий провал разреза к его же средней за 10 дней, хватает одного дня. '
   + 'Инцидент — триггер из топ-15 держится ниже плана канала 3 рабочих дня подряд. '
   + 'Давно низкий триггер — инцидент без снижения: его средняя уже низкая. '
@@ -364,15 +347,15 @@ function kindsHelp(channel, kinds) {
     for (const kind of kinds.filter((item) => item.group === group.value)) {
       const label = kindLabel(kind, channel);
       const term = element('dt', 'insight-help__term');
-      /* Метка раскатки в ленте — с каналом, как чип */
+       
       term.append(...kind.tags.map(({ label: text, color }) => tag(kind.channelLabel ? label : text, color)));
       term.setAttribute('aria-label', label);
-      /* Встреча 10.12: правила расчёта — в docs/blocks-insights.md, не в окне */
+       
       list.append(term, element('dd', 'insight-help__purpose', eventHint(kind.value)));
     }
     panel.append(list);
   }
-  /* Неделя 16–22.11: правила разные, поэтому инцидент и крит. снижение редко приходятся на одни дни — окно объясняет */
+   
   if (kinds.some(({ value }) => value === ANOMALY_EVENT) && kinds.some(({ value }) => value === SUSTAINED_EVENT)) {
     panel.append(element('h3', 'insight-help__group', 'Почему инцидент и снижение не совпадают'),
       element('p', 'insight-help__note', INCIDENT_VS_DROP));
@@ -387,12 +370,12 @@ function kindChips(block, context, counts, kinds) {
   const group = element('div', 'insight-kinds');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', 'Типы событий');
-  /* Две группы — строкой каждая, с подписью: из оценок и внешние события */
+   
   const rows = new Map(KIND_GROUPS.map(({ value, label }) => {
     const row = element('div', 'insight-kinds__group');
-    /* Неделя 16–22.11: подпись группы — только для screen reader: видимая съедала строку над лентой */
+     
     const caption = element('span', 'insight-kinds__caption visually-hidden', label);
-    /* Имя группы — её видимая подпись: screen reader читает его один раз */
+     
     caption.id = `insight-kinds-${value}`;
     row.setAttribute('role', 'group');
     row.setAttribute('aria-labelledby', caption.id);
@@ -405,39 +388,37 @@ function kindChips(block, context, counts, kinds) {
     const label = kindLabel(kind, context.state.channel);
     const pressed = chosen.has(value);
     const count = counts.get(value) ?? 0;
-    /*
-      Неделя 16–22.11: тип без событий в ленте не занимает места — при 1440 чипы съедали три строки над лентой. Его
-      и раньше нельзя было выбрать; все типы и их правила — в окне «Типы событий». Выбранный остаётся, чтобы его снять
-    */
+    
+
     if (!pressed && count === 0) continue;
     const chip = element('button', 'insight-kind');
     chip.type = 'button';
     chip.dataset.kind = value;
     chip.setAttribute('aria-pressed', String(pressed));
-    /* Тип без событий выбрать нельзя; выбранный остаётся доступным, чтобы его снять */
+     
     chip.disabled = !pressed && count === 0;
-    /* Чип — та же иконка типа, что в строке ленты: чип читается как легенда ленты */
+     
     chip.append(statusDot(KIND_ICON[value], 'event-sm'), element('span', 'insight-kind__label', label), element('span', 'insight-kind__count', formatCount(count)));
     chip.setAttribute('aria-label', `${label}, ${formatCount(count)} ${plural(count, ['событие', 'события', 'событий'])}`);
-    /* Неделя 16–22.11: наведение объясняет тип — что это и зачем */
+     
     chip.title = eventHint(value);
     chip.addEventListener('click', (event) => {
       const next = new Set(chosen);
       if (pressed) next.delete(value);
       else next.add(value);
       selectedKinds.set(block, next);
-      /* Другой состав — другой список: читать его с начала */
+       
       block.element.querySelector('.insight-list')?.scrollTo?.(0, 0);
       renderInsights(block, context);
-      /* J-98: фокус возвращается только клавиатуре (detail 0): после клика мышью кольцо фокуса на чипе читалось как жирная обводка */
+       
       if (event?.detail > 0) return;
-      /* Снятый тип без событий становится недоступным: фокус — на первый доступный чип, а не на body */
+       
       const again = block.element.querySelector(`.insight-kind[data-kind="${value}"]`);
       (again && !again.disabled ? again : [...block.element.querySelectorAll('.insight-kind')].find((node) => !node.disabled))?.focus?.();
     });
     rows.get(kind.group).append(chip);
   }
-  /* Группа без видимых чипов — без подписи */
+   
   for (const row of rows.values()) if (!row.querySelector('.insight-kind')) row.remove();
   return group;
 }
@@ -446,12 +427,12 @@ export function eventRow(block, context, event, index) {
   const text = eventText(event, context);
   const detailEvent = eventDetail(event, context.state.channel);
   const sameEvent = sameDetailEvent(context.state.detailEvent, detailEvent);
-  /* J-60: выбранный день сужает ленту, но строки не обводит — нажатой остаётся только строка события из детализации */
+   
   const selected = Boolean(context.state.detailEvent) && sameEvent;
   const row = element('button', `insight-row hover-row insight-row--${event.tone}`);
   row.type = 'button';
   if (event.kind === INCIDENT_EVENT) row.style.setProperty('--accident-tone', accidentColor(event.effect, event.duration_seconds));
-  /* Клик по серии выбирает её последний день (R-44) */
+   
   row.setAttribute('data-focus-date', event.date);
   row.setAttribute('data-insight-index', String(index));
   row.setAttribute('aria-pressed', String(selected));
@@ -459,7 +440,7 @@ export function eventRow(block, context, event, index) {
   if (text.window) row.title = text.window;
   row.addEventListener('click', () => {
     context.setState({ ...context.state, focus: sameEvent ? null : event.date, days: [], detailEvent: sameEvent ? null : detailEvent });
-    /* Индекс — в полном списке: выбор даты сужает список, а строка остаётся той же */
+     
     const again = block.element.querySelector(`[data-focus-date="${event.date}"][data-insight-index="${index}"]`);
     again?.focus({ preventScroll: true });
     again?.scrollIntoView?.({ block: 'nearest' });
@@ -473,7 +454,7 @@ export function eventRow(block, context, event, index) {
   const detail = element('span', 'insight-row__detail');
   const [lead, ...rest] = text.detail.split(' · ');
   const slice = element('span', 'insight-row__slice', lead);
-  /* Неразрывны только короткие части (число оценок, «началась до периода»); описание аварии переносится как текст */
+   
   for (const part of rest) slice.append(' ', part.length <= SHORT_PART ? element('span', 'insight-row__part', `· ${part}`) : `· ${part}`);
   detail.append(slice);
   row.append(detail);
@@ -481,7 +462,7 @@ export function eventRow(block, context, event, index) {
 }
 
 function eventValue(text) {
-  /* Нет оценок за день — общий прочерк «нет значения» (аудит 13.11), а не своё тире */
+   
   const empty = text.value === 'VOC —';
   const value = element('span', 'insight-row__value', empty ? 'VOC ' : text.value);
   if (empty) value.append(emptyValue('нет оценок за день'));
@@ -490,7 +471,7 @@ function eventValue(text) {
   return value;
 }
 
-/* Встреча 15.12: у всех типов первая строка — дата (у аварии с временем) и справа VOC, вторая — ярлык типа */
+ 
 function eventHeadline(text) {
   const headline = element('span', 'insight-row__headline');
   const { day, time } = text.when ?? { day: text.date };
@@ -504,12 +485,12 @@ function eventHeadline(text) {
 
 function statusMarker(event, text) {
   const marker = element('span', 'insight-row__marker');
-  /* Иконка типа — 14×14 со свечением тона, как в макете (Figma 5362:5506): `status-dot--event` */
+   
   marker.append(statusDot(KIND_ICON[event.kind] ?? text.color, 'event'));
   return marker;
 }
 
-/* ПД-252: поля аварии своими строками и описание */
+ 
 function accidentBody(text, event, index) {
   const body = element('span', 'insight-row__detail insight-row__detail--stack');
   body.append(...text.fields.map((field) => element('span', 'insight-row__field', field)));
@@ -523,7 +504,7 @@ function accidentBody(text, event, index) {
 
 const noteId = (event, index) => `insight-note-${index}-${event.id ?? event.date}`;
 
-/* ПД-252: строка ленты — кнопка выбора события, поэтому раскрытие описания — соседняя кнопка со стрелкой */
+ 
 function expandable(block, row, event, text) {
   const note = row.querySelector('.insight-row__note');
   if (!note) return row;
@@ -542,7 +523,7 @@ function expandable(block, row, event, text) {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Свернуть описание' : 'Показать описание целиком');
     toggle.title = toggle.getAttribute('aria-label');
-    /* Раскрытое описание всегда можно свернуть; свёрнутое — стрелка, только если текст обрезан */
+     
     toggle.hidden = !open && !(note.scrollHeight > note.clientHeight + 1);
   };
   toggle.addEventListener('click', () => {
@@ -551,7 +532,7 @@ function expandable(block, row, event, text) {
     paint();
   });
   paint();
-  /* Обрезан ли текст, известно после раскладки и меняется с шириной ленты */
+   
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(() => (note.isConnected ? paint() : observer.disconnect()));
     observer.observe(note);
@@ -562,7 +543,7 @@ function expandable(block, row, event, text) {
 
 const NO_DROPS = 'Критических снижений нет';
 
-/** J-20: выходные участвуют; отсутствие VOC и истории объясняется отдельно. */
+ 
 export function noAnomaliesText(context) {
   const history = context.rows.length ? historyOf(context) : [];
   const dates = [...new Set(history.map(({ appeal_date }) => appeal_date))];
@@ -572,12 +553,12 @@ export function noAnomaliesText(context) {
   return [NO_DROPS, 'Ни в одном разрезе VOC не упал значимо: рабочие дни сравниваются с 10 рабочими днями, выходные и праздники — с 10 календарными.'];
 }
 
-/* Те же оценки и конец данных, что у `calendarAnomalies`: текст объясняет именно этот вердикт */
+ 
 function windowParams({ rows, allRoles = rows, reference, period }, history, day = null) {
   return { rows: history, reference, period, day, dataEnd: latestDate(allRoles) };
 }
 
-/** Выбранный день без событий (R-41): почему пусто — выходной, день вне периода или ровный день. Лента общая (J-50). */
+ 
 export function noDayEventsText(context) {
   const { focus } = context.state;
   const title = `Нет событий за ${formatDate(focus)}`;
@@ -593,7 +574,7 @@ export function noDayEventsText(context) {
 const resetAction = (text, onClick) => ({ className: 'insight-search__reset', text, onClick });
 
 function noDayEvents(context) {
-  /* Событие, выбранное в разделе «Для аналитика», на главной не показывается: строка это объясняет, а не «событий нет» */
+   
   const hidden = context.state.detailEvent?.kind && !kindsOf(context).some(({ value }) => value === context.state.detailEvent.kind);
   const [title, detail] = hidden
     ? [`Выбранное событие ${formatDate(context.state.focus ?? context.state.detailEvent.days?.at(-1))} — в разделе «Для аналитика»`, 'На главной этот тип событий не показывается. Сбросьте дату или откройте раздел «Для аналитика».']
@@ -605,17 +586,17 @@ function noDayEvents(context) {
   });
 }
 
-/** При выбранной дате календарь показывает её события и серии, которые её покрывают (R-41, R-44); индекс строки — в полном списке. */
+ 
 export function eventsOfFocus(events, focus) {
   const indexed = events.map((event, index) => ({ event, index }));
   const days = Array.isArray(focus) ? focus : focus ? [focus] : [];
   return days.length ? indexed.filter(({ event }) => days.some((day) => coversDay(event, day))) : indexed;
 }
 
-/** Пустая лента за период: причина та же, что у снижений VOC (нет оценок, мало истории), иначе — событий нет ни одного типа. */
+ 
 export function noEventsText(context) {
   const [title, detail] = noAnomaliesText(context);
-  /* На главной перечисляются только её типы: провалы оценок, инциденты и новые срезы там не ищутся (J-228) */
+   
   const rest = context.analyst ? 'релизов, раскаток, аварий, инцидентов и провалов оценок нет' : 'релизов, раскаток и аварий нет';
   return title === NO_DROPS ? ['Событий нет', `За период VOC значимо не падал; ${rest}.`] : [title, detail];
 }
@@ -625,17 +606,17 @@ function noEvents(context) {
   return statusPanel('insight-unavailable', { title, detail });
 }
 
-/* «ммб» находит «ММБ», «платежи» — «Платёж висит»: без регистра и различия е/ё */
-/* Знак минус U+2212 (J-36) ищется и обычным дефисом с клавиатуры */
+ 
+ 
 const normalized = (text) => text.toLocaleLowerCase('ru').replaceAll('ё', 'е').replaceAll('−', '-');
 
-/** Поиск по событиям (R-26): дата, тип, разрез, фича или описание аварии; каждое слово запроса должно найтись. */
+ 
 export function searchInsights(events, query, context) {
   const words = normalized(query).split(/\s+/).filter(Boolean);
   if (!words.length) return events;
   return events.filter((event) => {
     const text = eventText(event, context);
-    /* Код разреза — тоже: подпись сегмента полная, а ищут «ммб» (D-53) */
+     
     const haystack = normalized([text.date, ...(event.days ?? [event.date]).map(formatDate), text.title, text.detail, event.key ?? ''].join(' '));
     return words.every((word) => haystack.includes(word));
   });
@@ -682,14 +663,14 @@ function daysChip(context) {
 
 export function renderInsights(block, context) {
   block.setTitle('Календарь событий');
-  /* У роли без оценок остаются события канала */
+   
   if (!(context.allRoles ?? context.rows).length) {
     block.setHead();
     block.setState(EMPTY);
     return;
   }
   context = eventSelectionContext(context);
-  /* Лента — от свежей даты; серия и инцидент стоят по последнему дню (J-50) */
+   
   const kinds = kindsOf(context);
   const shownKinds = new Set(kinds.map(({ value }) => value));
   const all = sortEvents(calendarEventsOf(context).filter(({ kind }) => shownKinds.has(kind)), 'chronology');
@@ -701,9 +682,9 @@ export function renderInsights(block, context) {
   const ofDay = chosen.size ? inDays.filter(({ event }) => chosen.has(event.kind)) : inDays;
   const content = element('div', 'insights');
   const toolbar = element('div', 'insights__toolbar');
-  /* Ввод перестраивает только список: поле поиска не теряет фокус и курсор */
+   
   const listHost = element('div', 'insights__results');
-  /* Тип события — по правилу, без комментария агента: пометки «Сделано с AI» в календаре нет (R-43, D-33) */
+   
   block.setHead({ help: kindsHelp(context.state.channel, kinds), controls: context.state.days?.length ? daysChip(context) : focus ? focusChip(context) : null });
   let status = feedStatus.get(block);
   if (!status) {
@@ -741,13 +722,13 @@ export function renderInsights(block, context) {
       return;
     }
     const list = element('div', 'insight-list scroll-area');
-    /* Плоский список от свежей даты (J-50): группировка по типу отменена пользователем, тип — тег пункта */
+     
     found.forEach(({ event, index }) => list.append(eventRow(block, context, event, index)));
     listHost.replaceChildren(list);
   };
   toolbar.append(eventSearch(block, fill));
   content.append(kindChips(block, context, counts, kinds), status, toolbar, listHost);
-  /* Список прокручивается внутри карточки (D-55): перерисовка сохраняет прокрутку; выросший список браузер может поджать к концу */
+   
   const scrolled = block.element.querySelector('.insight-list')?.scrollTop ?? 0;
   fill();
   block.setContent(content);

@@ -1,4 +1,4 @@
-/* Кнопка сортировки в шапке таблицы (sortButton): имя колонки, у активной — треугольник направления */
+
 .sort-button {
   display: inline-flex;
   align-items: center;
@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 
-/* Направление — после имени; без сортировки места не занимает */
+
 .sort-button__direction {
   flex: 0 0 auto;
   width: var(--icon-size-sm);

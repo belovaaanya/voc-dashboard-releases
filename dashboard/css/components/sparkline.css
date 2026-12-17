@@ -1,4 +1,4 @@
-/* ── Sparkline (C-05, Figma 3030:3263, 3030:3283) ──────────────────── */
+
 
 .sparkline {
   flex: 0 0 auto;
@@ -7,7 +7,7 @@
   overflow: visible;
 }
 
-/* J-151: на ширину колонки — линия полугода в дайджесте; толщина линии не растягивается */
+
 .sparkline--wide {
   width: 100%;
   height: calc(var(--space-10) * 1.5);
@@ -17,12 +17,12 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* J-177: точка растянутой линии — HTML-кружок поверх SVG (см. sparkline.js), 6 px как с J-155 */
+
 .sparkline__marker {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  /* Размер точки блок задаёт своим --sparkline-dot (плитки ролей — 3×3 по макету пользователя) */
+  
   width: var(--sparkline-dot, calc(var(--space-1) * 1.5));
   height: var(--sparkline-dot, calc(var(--space-1) * 1.5));
   border-radius: var(--radius-pill);
@@ -31,7 +31,7 @@
   pointer-events: none;
 }
 
-/* `pointTitle`: зона наведения точки — во всю высоту линии, ширина — доля шага вокруг точки; невидимая */
+
 .sparkline__hit {
   position: absolute;
   top: 0;
@@ -41,7 +41,7 @@
   transform: translateX(-50%);
 }
 
-/* Неполный интервал (`partial`: месяц ещё идёт) — полая точка тона линии, как `chart-point--partial` графика динамики */
+
 .sparkline__marker.sparkline__marker--partial {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 var(--divider-width) var(--tone);
@@ -73,15 +73,14 @@
   fill: var(--tone);
 }
 
-/* `glow`: светится размытая копия линии — только красный и зелёный участки (в коридоре стопы прозрачны), точки маленькие */
+
 .sparkline__line--glow {
   opacity: var(--chart-glow-strength);
   filter: blur(calc(var(--space-1) / 4));
   stroke-width: var(--chart-glow-radius);
 }
 
-/* Вертикаль последней точки (`endRule`): во всю высоту линии до оси, тонкая, тоном линии — как «98 BPM» в Apple Health.
-   Не от точки: последняя точка часто внизу шкалы, и отрезок от неё был бы нулевым */
+
 .sparkline__rule {
   position: absolute;
   left: var(--x);
@@ -93,7 +92,7 @@
   pointer-events: none;
 }
 
-/* Уровень (`level`) — граница плана тихим пунктиром; толщина и шаг не растягиваются вместе с линией */
+
 .sparkline__level {
   stroke: var(--color-text-tertiary);
   stroke-width: 1px;
@@ -102,7 +101,7 @@
   opacity: 0.6;
 }
 
-/* Значения VOC над точками линий дайджеста — кеглем текста, а не оси: их читают, а не сверяют */
+
 .sparkline-labels--glow .sparkline-labels__value {
   font: var(--type-text);
   letter-spacing: var(--tracking-text);
@@ -113,32 +112,28 @@
   height: var(--sparkline-dot-sm);
 }
 
-/* Точки линий дайджеста — 3 × 3 px по редизайну 16–22.11: общий токен точки графиков `--chart-dot` («Динамика», #233); до его слияния — 3 px */
+
 .sparkline-labels--glow .sparkline__marker {
   width: var(--chart-dot, calc(var(--space-1) * 0.75));
   height: var(--chart-dot, calc(var(--space-1) * 0.75));
 }
 
-/* J-160: линия с коридором плана — градиентом зон, как на графике динамики */
+
 .sparkline__line--zones {
   stroke: var(--sparkline-zones);
 }
 
-/* J-153: коридор плана — тихой полосой за линией, как полоса плана на графике динамики */
-/*
-  Коридор плана: градиент слева направо до тона «хорошо»; размытие прогрессивное — слева края мягкие, к правому краю
-  чёткие (planBandLayers в sparkline.js). Ровный `crispBand`, `flatBand` и ступени — без размытия: ступени рисовали бы
-  светлые щели на стыках
-*/
 
-/* Границы коридора — линиями на шкале: видно, где план, при любом растяжении полосы */
+
+
+
 .sparkline__band-edge {
   stroke: color-mix(in srgb, var(--color-positive) var(--tone-rim), transparent);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-/* Ступени коридора 0 · 30 % · 75 % · 100 % — общие стопы: прозрачный → --color-plan-band-mid → --color-plan-band-high → --color-plan-band */
+
 .sparkline__band-stop {
   stop-color: var(--color-plan-band);
 }
@@ -151,15 +146,15 @@
   stop-color: var(--color-plan-band-high);
 }
 
-/* Прозрачный край — цветом середины с нулевой непрозрачностью: от «transparent» (чёрного) градиент сереет у левого края */
+
 .sparkline__band-stop--clear {
   stop-color: var(--color-plan-band-mid);
   stop-opacity: 0;
 }
 
-/* J-157: подписи значений над точками широкой линии; сверху — место под подпись самой высокой точки */
+
 .sparkline-labels {
-  /* Блок может дать больше места под подпись пика: --sparkline-label-room (плитки ролей) */
+  
   padding-block-start: var(--sparkline-label-room, var(--space-5));
   min-width: 0;
 }
@@ -193,7 +188,7 @@
   transform: translate(-100%, var(--label-shift));
 }
 
-/* Подпись под точкой — у нижней из двух линий одной сцены; снизу — место под неё */
+
 .sparkline-labels__value--below {
   --label-shift: var(--space-2);
 }
@@ -206,7 +201,7 @@
   margin-block-end: var(--space-5);
 }
 
-/* J-163: широкая линия на всю высоту контейнера — подписи и SVG тянутся вместе; наименьшую высоту блок задаёт --sparkline-min-height */
+
 .sparkline--fill {
   height: 100%;
   min-height: var(--sparkline-min-height, calc(var(--space-10) * 1.5));
@@ -222,7 +217,7 @@
   flex: 1 1 auto;
 }
 
-/* J-165: подписи под точками — даты недель; крайние прижаты к краю, как подписи значений */
+
 .sparkline-labels__axis {
   position: relative;
   height: calc(var(--space-1) * 4);
@@ -236,7 +231,7 @@
   transform: translateX(-50%);
   color: var(--color-text-tertiary);
   font: var(--type-axis);
-  /* Только даты на узкой линии сегмента: разрядка оси сводила «26.10» и «09.11» вплотную */
+  
   letter-spacing: var(--tracking-numeric);
   white-space: nowrap;
 }
@@ -249,11 +244,8 @@
   transform: translateX(-100%);
 }
 
-/* `planFill`: заливка от линии к коридору плана, как у графика динамики — зелёная выше, красная ниже, гаснет к коридору */
-/*
-  Блок может дать заливке «выше плана» цвет коридора: --sparkline-plan-fill-positive: var(--sparkline-corridor) и её
-  непрозрачность (плитки ролей); --sparkline-corridor — конец коридора (на :root: блок выше линии видит его в теме)
-*/
+
+
 :root {
   --sparkline-corridor: var(--color-plan-band);
 }

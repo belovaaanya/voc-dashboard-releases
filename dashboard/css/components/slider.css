@@ -1,4 +1,4 @@
-/* Ползунок числового порога (components/slider.js): дорожка с заливкой до ручки; фокус — общее кольцо каркаса */
+
 .slider {
   display: grid;
   gap: var(--space-1);
@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 
-/* Профиль стоит ровно над ходом ручки: её центр не доходит до краёв дорожки на половину ручки */
+
 .slider__profile {
   position: relative;
   height: var(--space-6);

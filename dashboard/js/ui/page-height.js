@@ -1,13 +1,10 @@
-/*
-  J-187, J-195: на время перерисовки страница держит прежнюю высоту, иначе укоротившееся содержимое прижало бы
-  прокрутку и нажатый контрол уехал из-под указателя. Отпускается высота до низа окна, пустой хвост
-  снимается целиком, когда содержимое снова закрывает окно: прокрутка высоту не пишет — раскладки на кадре нет
-*/
+
+
 const hold = { depth: 0, previous: '', held: '', view: null, tail: null, grown: null, content: 0 };
 
 const rootOf = (view) => view.document.documentElement;
 
-/* Высота содержимого — по низу body, не по scrollHeight: снятое ради замера удержание уже прижало бы прокрутку */
+ 
 function contentBottom(view) {
   const body = view.document.body;
   if (!body?.getBoundingClientRect) return Infinity;
@@ -22,7 +19,7 @@ function stopTail() {
   hold.grown = null;
 }
 
-/* Низ окна без горизонтальной полосы прокрутки — clientHeight, а не innerHeight: иначе хвост рос бы на её высоту */
+ 
 function fitTail(view, trim = false) {
   const root = rootOf(view);
   const bottom = view.scrollY + root.clientHeight;
@@ -49,13 +46,13 @@ export function holdPageHeight(view = globalThis) {
   root.style.minHeight = hold.held;
 }
 
-/** Вложенные удержания общие: высоту отпускает последнее. */
+ 
 export function releasePageHeight(view = globalThis) {
   if (hold.depth === 0 || view !== hold.view) return;
   hold.depth -= 1;
   if (hold.depth > 0 || rootOf(view).style.minHeight !== hold.held) return;
   hold.content = contentBottom(view);
-  /* Содержимое замеряется заново, только когда меняются окно или body (догрузилась лента) */
+   
   const remeasure = () => {
     hold.content = contentBottom(view);
     fitTail(view, true);
@@ -70,7 +67,7 @@ export function releasePageHeight(view = globalThis) {
   fitTail(view, true);
 }
 
-/** Действие внутри блока держит высоту страницы до следующего кадра: перерисовка не тянет прокрутку. */
+ 
 export function holdDuring(node, action) {
   const view = node?.ownerDocument?.defaultView;
   if (!view?.document?.documentElement) return action();

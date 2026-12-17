@@ -1,4 +1,4 @@
-/* Чипы с галочкой (components/check-chips.js): вид галочки — общий `.control-popover__checkbox` */
+
 .check-chips {
   display: flex;
   flex-wrap: wrap;
@@ -43,7 +43,7 @@
   color: var(--color-text-strong);
 }
 
-/* Последний включённый: выключить нельзя, но он выбран — не бледнеет */
+
 .check-chip:has(:disabled),
 .check-chip :disabled {
   cursor: default;

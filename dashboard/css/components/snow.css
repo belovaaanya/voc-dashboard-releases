@@ -1,4 +1,4 @@
-/* Новогодние снежинки (js/shell/snow.js). Слой выше закреплённой шапки: под её стеклом снег заставлял бы размывать фон каждый кадр */
+
 .snow {
   position: fixed;
   z-index: 90;
@@ -17,7 +17,7 @@
   animation: snow-fall var(--snow-fall) linear var(--snow-delay) infinite;
 }
 
-/* Вращение — на вложенном рисунке: иначе ветер сдувал бы вдоль повёрнутой оси */
+
 .snow__shape {
   display: block;
   width: 100%;
@@ -47,7 +47,7 @@
   }
 }
 
-/* Кнопка — вид и высота переключателя темы, перед которым она стоит */
+
 .snow-toggle {
   display: inline-grid;
   flex-shrink: 0;

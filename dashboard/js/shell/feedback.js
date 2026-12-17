@@ -1,10 +1,5 @@
-/*
-  «Оставить обратную связь» внизу дашборда (docs/desktop-app.md, «Обратная связь»).
-  Только в десктопном приложении с настроенным приёмником. К комментарию
-  прикладывается контекст: срез из адреса, период данных, листы и последние
-  действия. Действие — что нажато и в каком блоке, без текста элемента: в
-  карточках и таблице есть комментарии клиентов, и в отзыв они уйти не должны.
-*/
+
+
 
 import { element } from '../ui/dom.js';
 import { appState, isLocalHost, postJson, request } from '../io/desktop.js';
@@ -15,7 +10,7 @@ const MAX_ACTIONS = 30;
 const actions = [];
 let listening = false;
 
-/* Адрес со случайным `%` не должен ронять окно отзыва */
+ 
 function decoded(text) {
   try {
     return decodeURIComponent(text);
@@ -33,11 +28,11 @@ function remember(action, detail = '') {
   if (actions.length > MAX_ACTIONS) actions.shift();
 }
 
-/* Что нажато: `data-action` или измерение фильтра, а не подпись; блок — по заголовку карточки */
+ 
 export function describeClick(target) {
   const control = target?.closest?.('button, a, input, [role="button"]');
   if (!control) return null;
-  /* Табы переключателей — кнопки со своим `aria-selected`: их название — имя переключателя */
+   
   const switcher = control.closest?.('[aria-label]')?.getAttribute?.('aria-label');
   const action = control.dataset?.action
     ?? (control.dataset?.dimension ? `filter:${control.dataset.dimension}` : null)
@@ -47,7 +42,7 @@ export function describeClick(target) {
   return { action, detail: block };
 }
 
-/* Смена среза видна в адресе: канал, период и фильтры — подписи справочника, не данные клиентов */
+ 
 function listen() {
   if (listening || typeof document === 'undefined') return;
   listening = true;
@@ -122,7 +117,7 @@ function feedbackDialog() {
   return { dialog, comment, contact, status, send, cancel, previewSlot };
 }
 
-/* Пустой комментарий не уходит; без сети отзыв ждёт в приложении */
+ 
 async function sendFeedback({ comment, contact, status, send }, context) {
   if (!comment.value.trim()) {
     status.textContent = 'Напишите комментарий.';
@@ -185,7 +180,7 @@ function buildFooter(manifest) {
   return footer;
 }
 
-/** Подвал с обратной связью, если страница открыта в приложении с настроенным приёмником. */
+ 
 export async function mountFeedback(page, manifest) {
   if (!isLocalHost(globalThis.location?.hostname)) return;
   listen();

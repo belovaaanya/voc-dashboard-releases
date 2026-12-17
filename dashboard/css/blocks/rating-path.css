@@ -1,4 +1,4 @@
-/* «Путь до оценки»: сфера слева, список связок справа — шириной колонки календаря, как лента «Топ проблем» */
+
 .card--rating-path .card__body {
   container: rating-path / inline-size;
 }
@@ -10,7 +10,7 @@
   grid-template-columns: minmax(0, 1fr) var(--list-width);
   gap: var(--list-gap);
   align-items: stretch;
-  /* Линия между сферой и списком — как у ленты «Топ проблем» */
+  
   background-image: linear-gradient(var(--color-card-divider), var(--color-card-divider));
   background-repeat: no-repeat;
   background-size: var(--hairline) 100%;
@@ -23,7 +23,7 @@
   min-width: 0;
 }
 
-/* Список — по высоте сферы, лишнее прокручивается внутри: выбор точки не меняет высоту карточки */
+
 .rating-path__side {
   position: absolute;
   inset: 0;
@@ -61,7 +61,7 @@
   stroke: var(--color-border);
 }
 
-/* Слабое отклонение — ближе к фону: в обеих темах тише сильного */
+
 .rating-path__link,
 .rating-path__node {
   --path-tone: color-mix(in srgb, var(--tone) var(--path-strength), var(--color-surface));

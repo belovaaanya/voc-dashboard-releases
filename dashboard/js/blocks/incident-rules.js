@@ -1,7 +1,5 @@
-/*
-  Страница «Подбор инцидентов» — docs/blocks-incident-rules.md. Карточка правила пересчитывает себя на каждом шаге
-  ползунка, в URL порог уходит на отпускании: ссылка несёт подобранные пороги, история не копит кадры перетаскивания
-*/
+
+
 
 import { EMPTY } from '../shell/block.js';
 import { pagingButtons } from '../components/paging.js';
@@ -20,9 +18,9 @@ import { element } from '../ui/dom.js';
 const LIST_PAGE = 5;
 const SHOWN_MEMBERS = 3;
 const PROFILE_POINTS = 40;
-/* Профиль уступает странице между точками, когда прошло столько миллисекунд */
+ 
 const PROFILE_SLICE_MS = 12;
-/* Столько подписей оси помещается в карточку половинной ширины */
+ 
 const AXIS_LABELS = 12;
 
 const CUT_OPTIONS = [
@@ -32,7 +30,7 @@ const CUT_OPTIONS = [
   { value: OS_CUT, label: 'По ОС', title: 'Операционные системы устройств: Android и iOS' },
   { value: VERSION_CUT, label: 'По версиям', title: 'Версии приложения на Android и iOS, от 100 оценок за выгрузку' },
 ];
-/* Что проверяют правила при выбранном варианте «Искать снижение» */
+ 
 const CUT_SCOPES = {
   [CHANNEL_CUT]: 'Проверяется VOC канала целиком, по всем оценкам вместе.',
   [SEGMENT_CUT]: 'Каждый сегмент проверяется отдельно.',
@@ -108,7 +106,7 @@ const UNAVAILABLE = {
   }),
 };
 
-/* Разрезы ссылки, которых у канала нет, не считаются; не осталось ни одного — канал целиком */
+ 
 const shownRules = ({ channelRows, state }) => {
   const rules = normalizeRules(state.rules);
   const available = cutsFor(channelRows, state.channel);
@@ -141,7 +139,7 @@ export function renderIncidentRules(block, context) {
   scope.append(
     checkChips({
       label: 'Искать снижение', caption: 'Искать снижение', allLabel: 'Везде', options: CUT_OPTIONS.filter(({ value }) => cuts.includes(value)), selected: cutsOf(rules.cut),
-      /* Разрезы, которых у этого канала нет, остаются в ссылке: на другом канале они вернутся */
+       
       onChange: (chosen) => choose({ cut: cutText([...chosen, ...cutsOf(normalizeRules(state.rules).cut).filter((cut) => !cuts.includes(cut))]) }),
     }),
     element('p', 'incident-rules__scope', bindShortWords(CUT_SCOPES[rules.cut] ?? SEVERAL_CUTS_SCOPE)),
@@ -184,7 +182,7 @@ function barsNode(buckets, step) {
 
 const daysCaption = (rule, event) => (rule === DECLINE_RULE ? counted(event.length, WEEKS) : `${formatCount(event.length)}\u00a0дн`);
 
-/* Чем инцидент объясняется: у каждого разреза — до трёх значений, тянувших VOC вниз сильнее прочих */
+ 
 function memberRow({ cut, members }, label) {
   if (!members.length) return null;
   const row = element('div', 'incident-item__members');
@@ -234,7 +232,7 @@ function createRuleView(rule) {
   const result = element('div', 'incident-rule__result');
   const bars = element('div');
   const list = element('div', 'incident-rule__incidents');
-  /* Один узел на все пересчёты: новое число при движении ползунка озвучивается */
+   
   const total = element('p', 'incident-rule__total');
   total.setAttribute('role', 'status');
   const view = { node, context: null, shown: LIST_PAGE, scope: null, job: null };
@@ -276,7 +274,7 @@ function createRuleView(rule) {
     bars.replaceChildren(barsNode(outcome.buckets, rules.step));
   };
 
-  /* В ссылку — выбранный разрез, даже если на этом канале его нет: на другом канале он вернётся */
+   
   const withParam = (key, value) => ({ ...normalizeRules(view.context.state.rules), [key]: value });
   const shownWith = (key, value) => ({ ...shownRules(view.context), [key]: value });
   const sliders = Object.entries(params).map(([key, options]) => {
@@ -287,12 +285,12 @@ function createRuleView(rule) {
       onChange: (value) => view.context.setState({ ...view.context.state, rules: withParam(key, value) }),
     });
     controls.append(control.field);
-    /* `history` и `basis` — для чего посчитан показанный профиль: другой порог того же ползунка его не меняет */
+     
     return { key, control, history: null, basis: null };
   });
   node.append(element('p', 'incident-rules__caption', bindShortWords(hint)), controls, result, list);
 
-  /* Профили — после карточки и по частям: у «Снижения» один порог считается десятки миллисекунд */
+   
   const drawProfiles = (rules, history, ranges) => {
     const job = {};
     view.job = job;
@@ -301,7 +299,7 @@ function createRuleView(rule) {
       const basis = JSON.stringify([ranges.get(item.key), others]);
       if (item.history === history && item.basis === basis) return false;
       item.control.setProfile(null);
-      /* Прерванный расчёт не считается показанным */
+       
       item.history = null;
       item.next = { history, basis };
       return true;
@@ -334,7 +332,7 @@ function createRuleView(rule) {
   view.update = (context) => {
     view.context = context;
     const rules = shownRules(context);
-    /* Другой канал или разрез — другой список: раскрытые порции к нему не относятся */
+     
     const scope = `${context.state.channel}|${rules.cut}`;
     if (view.scope !== scope) Object.assign(view, { scope, shown: LIST_PAGE });
     const history = historyOf(context, rules.cut);
@@ -351,7 +349,7 @@ function createRuleView(rule) {
 
 const views = new WeakMap();
 
-/** Карточка одного правила; узлы ползунков живут между отрисовками — иначе шаг клавиатуры терял бы фокус. */
+ 
 export const incidentRule = (rule) => (block, context) => {
   block.setTitle(RULES[rule].title);
   block.setHead();

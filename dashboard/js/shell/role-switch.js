@@ -1,7 +1,5 @@
-/*
-  Переключатель страниц ролей рядом с заголовком роли (встреча 9.12): портреты других ролей, переход в один клик. Текущая
-  роль не повторяется — её портрет и имя уже в заголовке; имя другой — в подсказке и доступном имени
-*/
+
+
 
 import { element } from '../ui/dom.js';
 import { roleAvatar } from '../components/role-avatar.js';
@@ -18,7 +16,7 @@ export function roleSwitch(current, onNavigate) {
     link.setAttribute('aria-label', role);
     link.append(roleAvatar(role, 'role-switch__avatar'));
     hoverTooltip(link, [role]);
-    /* Подсказка повторяет доступное имя — без описания screen reader не читает имя дважды */
+     
     link.removeAttribute('aria-description');
     nav.append(link);
   }

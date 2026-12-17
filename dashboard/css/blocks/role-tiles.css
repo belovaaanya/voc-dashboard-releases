@@ -1,4 +1,4 @@
-/* «Роли 2»: ряд плиток ролей над блоками главной (docs/blocks-role-focus.md) */
+
 .role-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -14,7 +14,7 @@
   justify-content: flex-end;
 }
 
-/* Подсказка «с ОС» — над слоем нажатия, как пометки `metric__warning` и `metric__forecast` */
+
 .role-tile__feedback {
   position: relative;
   z-index: 1;

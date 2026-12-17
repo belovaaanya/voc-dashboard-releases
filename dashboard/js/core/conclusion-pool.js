@@ -1,12 +1,5 @@
-/**
- * «Главный вывод» — один пул кандидатов разных типов и одна главная причина по знаку ΔVOC (решение пользователя 14.11).
- *
- * Каждый тип — тот же итоговый вклад в ΔVOC (D-10, `decomposeVocChange` через `periodFactors`): триггер, сегмент,
- * ОС и версия приложения (только АБМ), проблематика — новая или с ростом жалоб. Шкала у всех одна — вклад в изменение
- * VOC среза, поэтому кандидаты сравнимы напрямую. Малые срезы не побеждают: у кандидата не меньше
- * `MIN_CANDIDATE_RATINGS` оценок за текущий период. «Без разметки», «Без версии», исключённые причины — не кандидаты.
- * Методика — `docs/blocks-conclusion.md`.
- */
+
+
 
 import { complaintValues } from './analytical-causes.js';
 import { MOBILE_CHANNEL, DIMENSIONS, metricSegments, osName } from './dimensions.js';
@@ -18,7 +11,7 @@ import { ANOMALY_EVENT, INCIDENT_EVENT, ROLLOUT_EVENT, SUSTAINED_EVENT, sortEven
 import { compareKeys } from './metrics.js';
 import { roundDelta } from './round.js';
 
-/** Порог кандидата: меньше оценок за текущий период — шум одного дня, а не причина изменения VOC среза. */
+ 
 export const MIN_CANDIDATE_RATINGS = 30;
 
 export const UP = 'up';
@@ -28,11 +21,11 @@ export const FLAT = 'flat';
 const TRIGGER = DIMENSIONS.find(({ key }) => key === 'trigger');
 const SEGMENTS = new Set(metricSegments());
 
-/* Типы кандидатов: подпись типа — мелко над причиной на карточке и `type` в payload LLM */
+ 
 export const CANDIDATE_TYPES = [
   { type: 'trigger', caption: 'Триггер', project: (row, reference) => TRIGGER.values(row, reference) },
-  /* Сегмент и ОС — только контекст второй строки: у разреза из двух-трёх значений каждое забирает большую долю ΔVOC
-     (вклады одного разреза в сумме — весь ΔVOC), и широкий ответ «ММБ» вытеснял бы конкретный триггер (решение A, 14.11) */
+  
+
   { type: 'segment', caption: 'Сегмент', context: true, project: (row) => (SEGMENTS.has(row.segment) ? [row.segment] : []) },
   { type: 'os', caption: 'ОС', context: true, mobile: true, project: (row) => [osName(row.device_os)].filter(Boolean) },
   { type: 'app_version', caption: 'Версия', mobile: true, project: (row) => [numberedVersionKey(row)].filter(Boolean) },
@@ -41,17 +34,15 @@ export const CANDIDATE_TYPES = [
 
 const NOT_CAUSES = new Set([UNLABELLED, NO_VERSION]);
 
-/* Разрез, у которого в обоих периодах одно значение (выбран фильтром), всё ΔVOC берёт на себя — это не причина */
+ 
 function keysOf(rows, project, reference) {
   const keys = new Set();
   for (const row of rows) for (const key of project(row, reference) ?? []) if (key !== null && key !== undefined && key !== '') keys.add(key);
   return keys;
 }
 
-/*
-  Значение, которое есть в каждой оценке обоих периодов, — сам срез: у многозначного разреза (триггеры, проблемы)
-  выбранный фильтром триггер соседствует с другими, разрез не «одно значение», но выбранный всё равно весь ΔVOC
-*/
+
+
 function sliceKeys(previous, current, project, reference) {
   const rows = [...previous, ...current];
   if (!rows.length) return new Set();
@@ -66,10 +57,8 @@ function sliceKeys(previous, current, project, reference) {
 
 const strongest = (left, right) => Math.abs(right.impact) - Math.abs(left.impact) || compareKeys(left.name, right.name);
 
-/**
- * Пул кандидатов среза: `{ previousVoc, currentVoc, delta, candidates, positive, negative }`, кандидаты отсортированы
- * по модулю вклада. Поля кандидата — как у фактора `periodFactors` и `type`, `caption`.
- */
+
+
 export function candidatePool(previous, current, { reference = null, label = (_dimension, key) => key } = {}) {
   const mobile = current.some((row) => row.channel === MOBILE_CHANNEL);
   let base = null;
@@ -91,8 +80,8 @@ export function candidatePool(previous, current, { reference = null, label = (_d
   }
   const { previousVoc = null, currentVoc = null, delta = null } = base ?? periodFactors(previous, current, () => [], label);
   candidates.sort(strongest);
-  /* Одна подпись — одна причина: триггер и сегмент с одинаковым именем показываются один раз — конкретным типом,
-     иначе контекст вытеснил бы из главных причин саму причину; среди одного рода — сильнейшим */
+  
+
   const kept = new Map();
   for (const candidate of candidates) {
     const held = kept.get(candidate.name);
@@ -111,7 +100,7 @@ export function candidatePool(previous, current, { reference = null, label = (_d
   };
 }
 
-/** Направление вывода — по знаку ΔVOC, округлённой как на карточках: «0,00» — без изменений (D-22). */
+ 
 export function directionOf(delta) {
   if (delta === null || !Number.isFinite(delta)) return null;
   const shown = roundDelta(delta);
@@ -120,10 +109,8 @@ export function directionOf(delta) {
 
 const concrete = (candidates) => candidates.filter(({ context }) => !context);
 
-/**
- * Кандидаты главной причины по направлению — только конкретные типы (триггер, версия, проблема): рост — драйверы,
- * снижение — антидрайверы, без изменений — знак сильнейшего из конкретных.
- */
+
+
 export function directionCandidates(pool) {
   const direction = directionOf(pool.delta);
   if (direction === UP) return concrete(pool.positive);
@@ -135,11 +122,8 @@ export function directionCandidates(pool) {
   return [];
 }
 
-/**
- * Вывод: одна главная причина из конкретных типов и вторая строка — контекст: сильнейший сегмент или ОС того же
- * знака, а без них — следующий конкретный кандидат другого типа. `main` — `null`, если причин нет (все ниже порога,
- * вклад нулевой или нет прошлого периода).
- */
+
+
 export function mainConclusion(pool) {
   const direction = directionOf(pool.delta);
   const ranked = directionCandidates(pool);
@@ -150,14 +134,14 @@ export function mainConclusion(pool) {
   return { direction, delta: pool.delta, main, second };
 }
 
-/* События календаря, которые объясняют изменение в своём направлении: авария, инцидент, раскатка, снижение или рост VOC */
+ 
 const EVENT_FITS = {
   [DOWN]: (event) => [INCIDENT_EVENT, SUSTAINED_EVENT, ROLLOUT_EVENT].includes(event.kind) || (event.kind === ANOMALY_EVENT && event.direction === BELOW),
   [UP]: (event) => event.kind === ROLLOUT_EVENT || (event.kind === ANOMALY_EVENT && event.direction === ABOVE),
   [FLAT]: (event) => [INCIDENT_EVENT, SUSTAINED_EVENT, ROLLOUT_EVENT].includes(event.kind),
 };
 
-/** Событие календаря периода для второй строки: сильнейшее по влиянию из подходящих направлению, иначе `null`. */
+ 
 export function contextEvent(events, period, direction) {
   const fits = EVENT_FITS[direction];
   if (!fits || !period) return null;

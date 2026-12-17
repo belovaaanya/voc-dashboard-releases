@@ -1,8 +1,5 @@
-/*
-  Графики страницы «Сравнение выборок» (docs/blocks-rollout.md): «бабочка» оценок и полоска строки сравнения; линии VOC — общий
-  `compareChart`. Группы различают не цвет, а форма и яркость: в раскатке — сплошное, вне её — серое, точка
-  кольцом. Зелёный и красный — только у разницы, которая вряд ли случайна
-*/
+
+
 
 import { formatRatings, formatShare } from '../core/format.js';
 import { element } from '../ui/dom.js';
@@ -10,7 +7,7 @@ import { withStars } from '../ui/icons.js';
 
 export const GROUPS = { inside: 'В раскатке', outside: 'Вне раскатки' };
 
-/** Доли оценок: от общей оси влево — в раскатке, вправо — вне её. */
+ 
 export function marksChart(marks) {
   const chart = element('div', 'rollout-marks');
   for (const { score, inside, outside } of marks) {
@@ -34,11 +31,11 @@ export function marksChart(marks) {
   return chart;
 }
 
-/* Ближе стольких процентов шкалы точка раскатки закрыла бы кольцо; с ореолом она шире */
+ 
 const NEAR = 1;
 const NEAR_HALO = 2;
 
-/** Полоска между группами на общей шкале таблицы; числа стоят рядом в ячейках, поэтому диктору график не нужен. */
+ 
 export function gapNode({ inside, outside }, scale, tone) {
   const track = element('span', 'rollout-gap');
   track.setAttribute('aria-hidden', 'true');
@@ -50,12 +47,12 @@ export function gapNode({ inside, outside }, scale, tone) {
     bar.style.setProperty('--rollout-from', `${from}%`);
     bar.style.setProperty('--rollout-to', `${to}%`);
     bar.append(element('span', 'rollout-gap__fill glass-bar__fill'));
-    /* Неслучайная разница: от точки раскатки тон гаснет к середине полоски */
+     
     if (tone) bar.append(element('span', `rollout-gap__tint rollout-gap__tint--${scale.at(inside.value) <= scale.at(outside.value) ? 'start' : 'end'} tone--${tone}`));
     track.append(bar);
   }
   const looks = { outside: 'glass-bar-point--ring tone--quiet', inside: tone ? `glass-bar-point--halo tone--${tone}` : 'tone--quiet' };
-  /* Точка раскатки — поверх: при равных значениях видно её, а кольцо — вокруг */
+   
   for (const key of ['outside', 'inside']) {
     if (places[key] === null) continue;
     const point = element('span', `rollout-gap__point rollout-gap__point--${key} glass-bar-point ${looks[key]}`);

@@ -1,11 +1,9 @@
-/*
-  Страница «Фичи АБМ» — docs/blocks-feature-rollouts.md. Фича из `reference.features` (data-model §3.7) → ступени охвата
-  на шкале времени, группы по версиям АБМ, границы шкалы. Даты — ISO-дни; «сегодня» передаёт вызывающий
-*/
+
+
 
 import { daysBetween, isIsoDate, shiftDay } from './dates.js';
 
-/* Порядок ступеней — порядок вех раскатки; `id` — форма точки вехи, `reach` — охват словами */
+ 
 export const STAGES = [
   { key: 'rollout_10k', id: '10k', reach: '10 тыс. клиентов' },
   { key: 'rollout_100k', id: '100k', reach: '100 тыс. клиентов' },
@@ -14,19 +12,19 @@ export const STAGES = [
 export const ALL_STAGE = 'all';
 export const NO_VERSION = null;
 
-/* Подпись в одну строку помещается в `max-width` названия дорожки — feature-rollouts.css */
+ 
 export const NAME_CHARS = 40;
 
 const CYRILLIC = /[а-яё]/i;
 const codeName = (feature) => feature.title ?? feature.name;
 
-/** Полное название для людей: русское имя фичи, иначе русское описание, иначе имя из выгрузки. */
+ 
 export function fullName(feature) {
   if (CYRILLIC.test(codeName(feature))) return codeName(feature);
   return CYRILLIC.test(feature.description ?? '') ? feature.description.trim().replace(/\s+/g, ' ') : codeName(feature);
 }
 
-/** До `limit` символов вместе с многоточием; рвёт слово, только если до границы слова осталось бы меньше половины; предлог и знак в конце снимает. */
+ 
 export function shortenName(text, limit = NAME_CHARS) {
   const chars = [...text];
   if (chars.length <= limit) return text;
@@ -36,7 +34,7 @@ export function shortenName(text, limit = NAME_CHARS) {
   return `${cut.replace(/(?:\s[а-яё]{1,2}|[\s.,;:(«–—-])+$/, '')}…`;
 }
 
-/** Подписи фич одной версии в порядке `items`. Одинаковые после обрезки заменяет имя из выгрузки — иначе строки не различить. */
+ 
 export function rowNames(items) {
   const full = items.map(({ lanes }) => fullName(lanes[0].feature));
   const short = full.map((name) => (CYRILLIC.test(name) ? shortenName(name) : name));
@@ -45,10 +43,8 @@ export function rowNames(items) {
 
 const dateOf = (value) => (isIsoDate(value) ? value : null);
 
-/**
- * Пунктир плана от конца полоски до плановой даты. Первая прежняя дата (`planned_was`) делит его на две части: до неё —
- * исходный план, дальше — сдвиг (`moved`). Прежний план уже позади — весь пунктир сдвиг; план перенесли раньше — обычный.
- */
+
+
 function planParts(end, plannedDate, was) {
   if (!plannedDate || plannedDate <= end) return [];
   if (!was || was >= plannedDate) return [{ from: end, to: plannedDate, moved: false }];
@@ -56,14 +52,11 @@ function planParts(end, plannedDate, was) {
   return [{ from: end, to: was, moved: false }, { from: was, to: plannedDate, moved: true }];
 }
 
-/**
- * Полоска фичи: `segments` — от вехи до следующей (последняя неполная тянется до `today`, `open`), `done` — дата
- * «на всех», если она есть, `planned` — пунктир плана «на всех» частями (`planParts`), `plannedWas` — прежние плановые
- * даты, `reached` — последняя ступень.
- */
+
+
 export function featureTimeline(feature, today) {
   const marks = STAGES.map((stage) => ({ stage, date: dateOf(feature[stage.key]) })).filter(({ date }) => date)
-    /* Порядок вех источник не проверяет: полоска идёт по датам, ступень сохраняет свою подпись */
+     
     .sort((a, b) => a.date.localeCompare(b.date));
   if (marks.length === 0) return null;
   const last = marks.at(-1);
@@ -90,7 +83,7 @@ export function featureTimeline(feature, today) {
   };
 }
 
-/** Версии сравниваются числами по частям: 12.10 новее 12.9, 12.3.1 новее 12.3. */
+ 
 export function compareVersions(left, right) {
   if (left === right) return 0;
   if (left === NO_VERSION) return 1;
@@ -109,10 +102,8 @@ const osRank = (os) => (OS_ORDER.includes(os) ? OS_ORDER.indexOf(os) : OS_ORDER.
 const earliest = (dates) => dates.reduce((min, date) => (date < min ? date : min));
 const latest = (dates) => dates.reduce((max, date) => (date > max ? date : max));
 
-/**
- * Версии → фичи → дорожки платформ. Фича — строки одной версии с общим `title` (iOS и Android — разные строки выгрузки).
- * Версии новые сверху, «без версии» — последней; фичи — по первой вехе, дорожки — iOS, затем Android.
- */
+
+
 export function groupByVersion(features, today) {
   const groups = new Map();
   for (const feature of features) {
@@ -149,10 +140,10 @@ export function groupByVersion(features, today) {
     });
 }
 
-/** Строки одной платформы и строки без платформы; `null` — все строки. */
+ 
 export const ofPlatform = (features, os) => (os ? features.filter((feature) => feature.os === os || !feature.os) : features);
 
-/** Поиск по названию, описанию и команде; пустой запрос — все фичи. */
+ 
 export function matchFeatures(features, query) {
   const needle = query.trim().toLocaleLowerCase('ru');
   if (!needle) return features;
@@ -166,7 +157,7 @@ function nextMonth(iso) {
   return month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
 }
 
-/** Шкала — целыми месяцами от первой вехи до последней даты полосок, плана или сегодняшнего дня. */
+ 
 export function timeDomain(groups, today) {
   if (groups.length === 0) return null;
   let first = today;
@@ -182,12 +173,12 @@ export function timeDomain(groups, today) {
   return { from, to, months };
 }
 
-/** Доля шкалы от её начала до даты, 0…1. */
+ 
 export function position(domain, iso) {
   return Math.min(1, Math.max(0, daysBetween(domain.from, iso) / daysBetween(domain.from, domain.to)));
 }
 
-/** Шкала периода `{ from, to }` включительно: подписи месяцев — с месяца начала периода. */
+ 
 export function rangeDomain(range) {
   const to = shiftDay(range.to, 1);
   const months = [];
@@ -195,7 +186,7 @@ export function rangeDomain(range) {
   return { from: range.from, to, months };
 }
 
-/** Фичи, чья полоска или план пересекают период; версия без таких фич пропадает. */
+ 
 export function withinRange(groups, range) {
   return groups.map((group) => {
     const items = group.items.filter((item) => item.start <= range.to && item.end >= range.from);
@@ -210,7 +201,7 @@ export function withinRange(groups, range) {
   }).filter(Boolean);
 }
 
-/** Полоса обзора: сколько фич в раскатке или в плане по неделям шкалы. */
+ 
 export function rolloutLoad(groups, domain) {
   const items = groups.flatMap((group) => group.items);
   const values = [];

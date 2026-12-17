@@ -1,26 +1,21 @@
-/* ── Главный вывод (D-10, D-33, V-16, Figma 3204:2849) ──────────── */
+
 
 .card--summary {
   min-height: calc(var(--space-10) * 4);
 }
 
-/* Высоту строки задают плитки метрик (D-55): длинный вывод прокручивается в своей карточке */
+
 .card--summary .card__body {
-  /* Тело — на всю высоту карточки под шапкой: иначе ему не из чего центрировать причину и прижимать вторую строку к низу */
+  
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  /* Поле прокрутки вмещает рамку наведения строки: иначе её срезал бы край области */
+  
   margin-inline: calc(-1 * (var(--space-2) + var(--divider-width)));
   padding-inline: calc(var(--space-2) + var(--divider-width));
 }
 
-/*
-  Одна главная причина (решение пользователя 14.11): подпись направления и тип — мелко, причина — крупно,
-  вторая строка — тише. Причина не длиннее двух строк, вторая строка — одной: полный текст и числа — в подсказке.
-  Подпись и причина — одна группа по центру между шапкой и второй строкой, вторая строка — у нижнего поля карточки
-  (решение пользователя: прижатые к низу, они слипались по вертикали). Делают это автоматические отступы ниже
-*/
+
 .summary-cause {
   display: flex;
   flex: 1 1 auto;
@@ -33,7 +28,7 @@
 
 .summary-cause__lead {
   margin: 0;
-  /* Сверху — половина свободного места, вторая половина — над второй строкой: группа по центру между шапкой и ней */
+  
   margin-block-start: auto;
   color: var(--color-text-secondary);
   font: var(--type-caption);
@@ -45,14 +40,14 @@
   overflow: hidden;
   margin: 0;
   color: var(--color-text-strong);
-  /* Не 24 px заголовка страницы: обычная причина в 24 px не помещалась в две строки и обрезалась многоточием */
+  
   font: var(--type-cause);
   letter-spacing: var(--tracking-cause);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-/* Без второй строки группа центрируется по всей высоте тела: свободное место поровну сверху и снизу */
+
 .summary-cause__name:not(:has(+ .summary-cause__detail)) {
   margin-block-end: auto;
 }
@@ -60,7 +55,7 @@
 .summary-cause__detail {
   overflow: hidden;
   margin: 0;
-  /* Вторая строка — у нижнего поля карточки */
+  
   margin-block-start: auto;
   color: var(--color-text-secondary);
   font: var(--type-caption);
@@ -69,10 +64,7 @@
   white-space: nowrap;
 }
 
-/*
-  Карточка светится тоном направления: купол из-под нижней кромки (макет редизайна), а не заливка всей карточки;
-  рост — цвета макета, снижение — негатив, без изменений — нейтральный тем же ходом стопов. Пока загрузка или пусто — тона нет
-*/
+
 .card--summary[data-conclusion-tone]:not(:has(.state)) {
   --summary-tone: var(--color-neutral);
   --summary-shape: var(--summary-glow-shape);
@@ -97,10 +89,7 @@
   --summary-tone: var(--color-negative);
 }
 
-/*
-  Снижение — своими токенами (`--summary-glow-negative-*`): в тёмной они повторяют общий ход тона, в светлой — макет 5408:2:
-  центр ниже нижней кромки, внутри карточки уже светлый розовый, к верху гаснет в прозрачный розовый
-*/
+
 .card--summary[data-conclusion-tone='negative']:not(:has(.state)) {
   --summary-shape: var(--summary-glow-negative-shape);
   --summary-x: var(--summary-glow-negative-x);
@@ -122,23 +111,18 @@
   background: radial-gradient(var(--summary-shape) at var(--summary-at), var(--summary-core), var(--summary-mid) var(--summary-mid-at, 22%),
     var(--summary-soft) var(--summary-soft-at, 44%), var(--summary-end, transparent));
   pointer-events: none;
-  /* Купол за курсором (pointer-lean-host) */
+  
   --summary-at: calc(var(--summary-x) + var(--pointer-lean-x, 0px) * var(--summary-lean-x)) calc(var(--summary-y) + var(--pointer-lean-y, 0px) * var(--summary-lean-y));
 }
 
-/* Свой слой — граница перерисовки: купол за курсором не перерисовывает текст карточки */
+
 @media (hover: hover) and (pointer: fine) {
   .card--summary[data-conclusion-tone]:not(:has(.state))::before {
     will-change: transform;
   }
 }
 
-/*
-  Обводка по макету (тёмная 5362:4100): рамка 1 px внутрь, линейный градиент по всему контуру сверху вниз —
-  от цвета рамки карточек (5 % высоты) к тону направления (82 %), обе точки на 50 % (у остальных карточек 0,5 px).
-  Кольцо-маска поверх рамки карточки. В светлой — так же (решение пользователя, вместо белой рамки макета 5366:8609):
-  белая рамка на белом крае не читалась, а у карточек сегментов со свечением кромка в тоне есть и в светлой
-*/
+
 .card--summary[data-conclusion-tone]:not(:has(.state))::after {
   content: '';
   position: absolute;
@@ -152,7 +136,7 @@
   pointer-events: none;
 }
 
-/* J-63: источник в шапке — подсказка, как подпись шапки `card__note`, а не текст вывода */
+
 .summary-source {
   color: var(--color-text-tertiary);
   font: var(--type-caption);

@@ -1,4 +1,4 @@
-/* Страница «Сравнение выборок» — docs/blocks-rollout.md */
+
 
 .rollout,
 .rollout-compare {
@@ -138,7 +138,7 @@
   letter-spacing: var(--tracking-cause);
 }
 
-/* Два числа по краям, между ними — «бабочка» оценок */
+
 .rollout-compare__groups {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -147,14 +147,14 @@
   padding-block: var(--space-4);
 }
 
-/* Строка ОС версий под вкладками «Где разница», по правому краю; высота заложена у всех разрезов */
+
 .rollout-cuts__platforms {
   display: flex;
   justify-content: flex-end;
   min-height: var(--control-height);
 }
 
-/* Отступ снизу — подпись группы не липнет к крупному числу */
+
 .rollout-group__name {
   margin-block-end: var(--space-2);
   color: var(--color-text-secondary);
@@ -162,7 +162,7 @@
   letter-spacing: var(--tracking-title);
 }
 
-/* Дельта — как у VOC дайджеста: крупнее подписи, по верху числа справа, с отступом от него */
+
 .rollout-group .metric__pair {
   gap: var(--space-3);
 }
@@ -305,7 +305,7 @@
   justify-content: space-between;
 }
 
-/* Полоска от группы до группы по общей шкале таблицы, на концах — точки групп */
+
 .rollout-gap {
   position: relative;
   display: block;
@@ -334,7 +334,7 @@
   translate: -50% -50%;
 }
 
-/* Тон неслучайной разницы — от точки раскатки цветом её ореола, к середине полоски гаснет; дальше серая полоска как есть */
+
 .rollout-gap__tint {
   --rollout-tint-from: color-mix(in srgb, var(--tone) var(--tone-rim), transparent);
 
@@ -348,7 +348,7 @@
   background: linear-gradient(to left, var(--rollout-tint-from), transparent 50%);
 }
 
-/* Точки почти совпали: кольцо шире, чтобы точка раскатки его не закрыла */
+
 .rollout-gap--near .rollout-gap__point--outside {
   width: calc(var(--status-dot-size) + var(--space-2));
   height: calc(var(--status-dot-size) + var(--space-2));

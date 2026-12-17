@@ -1,8 +1,5 @@
-/*
-  Кнопка боковой колонки — одна для ленты отзывов «Топ проблем» и календаря событий (J-148).
-  Круг со стрелкой стоит в правом верхнем углу контейнера в обоих видах; свёрнутая колонка — полоса у правого края
-  с подписью под кругом. Контейнер — position: relative; свёрнутый вид кнопка ставит ему сама
-*/
+
+
 import { element } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 
@@ -14,7 +11,7 @@ export function sideToggle({ label, controls, isHidden, onToggle, host = null, p
   knob.append(icon('chevron-down', 'side-toggle__icon'));
   button.append(knob);
   const caption = element('span', 'side-toggle__label', label);
-  /* Круг не пересоздаётся: стрелка поворачивается, а не подменяется; подпись — только у свёрнутой колонки */
+   
   const paint = () => {
     const hidden = isHidden();
     const name = label.toLowerCase();

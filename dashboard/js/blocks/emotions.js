@@ -1,4 +1,4 @@
-/* Блок «Эмоции» — docs/blocks-emotions.md */
+ 
 
 import { EMPTY, ERROR, LOADING } from '../shell/block.js';
 import { element } from '../ui/dom.js';
@@ -9,12 +9,8 @@ import { emptyValue } from '../components/empty-value.js';
 import { pagingButtons } from '../components/paging.js';
 import { feedEntry } from './verbatim-cards.js';
 
-/*
-  J-348: таблица эмоций слева и лента отзывов справа, раскладка — как у «Топ проблем». Строки — точные эмоции под
-  заголовками групп тона, колонки — «Всего» и накал 0–3; числа простым текстом, без заливки (цветом на дашборде —
-  только средний VOC и урон). Клик по строке — все отзывы эмоции (у заголовка — тона), по ячейке — эмоция × накал;
-  повторный клик снимает выбор. Полосы рядом с числами — доля и накалённые: сравнить эмоции без чтения чисел. По умолчанию — накалённые: «Негатив · накалённые» (выраженный и острый)
-*/
+
+
 export const EMOTIONS_NOTE = 'Точная эмоция размечена с меньшей уверенностью, чем тон и накал';
 export const DEFAULT_PICK = { tone: 'negative', intensities: [2, 3] };
 const SHARE_HINT = 'Эмоция — доля в своём тоне, тон — доля среди размеченных комментариев';
@@ -39,12 +35,12 @@ const pickKey = (pick) => (pick ? JSON.stringify([pick.tone ?? null, pick.emotio
 export function pickTitle(pick, labelOf) {
   const name = pick.emotion ?? labelOf(pick.tone);
   if (!pick.intensities) return name;
-  /* Накал словами (INTENSITY_LABELS); «≥ Выраженный» — накалённые: выраженный и острый */
+   
   const intensity = pick.intensities.length > 1 ? 'накалённые' : INTENSITY_LABELS[pick.intensities[0]].toLowerCase();
   return `${name} · ${intensity}`;
 }
 
-/* Выделение: выбранный элемент; у выбора с несколькими накалами («≥ 2») — и его ячейки по одной */
+ 
 function isSelected(own, pick) {
   if (!pick || (own.tone ?? null) !== (pick.tone ?? null) || (own.emotion ?? null) !== (pick.emotion ?? null)) return false;
   if (pickKey(own) === pickKey(pick)) return true;
@@ -91,7 +87,7 @@ function feedPanel(pick, rows, context, state, labelOf) {
   return panel;
 }
 
-/* Полоса — доля от 100 %: длины сравнимы между строками; то же число есть текстом, поэтому полоса скрыта от диктора */
+ 
 function shareBar(parts) {
   const bar = element('span', 'emotions-bar');
   bar.setAttribute('aria-hidden', 'true');
@@ -223,7 +219,7 @@ export function renderEmotions(block, context) {
     block.element.querySelector(`.emotions-table__pick[data-pick='${key}']`)?.focus();
   };
   const note = element('p', 'emotions__note', EMOTIONS_NOTE);
-  /* Период шапки раньше разметки — подпись: месяцы без разметки не считаются, это не накал «Нет» */
+   
   const since = emotionsNoteFor(context);
   const list = element('div', 'verbatim-problems__list');
   list.append(note, ...(since ? [element('p', 'emotions__note', since)] : []), emotionsTable(table, state, select, labelOf));

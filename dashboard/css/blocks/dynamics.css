@@ -1,4 +1,4 @@
-/* ── Динамика VOC (P0 №3–4, D-04, D-22, V-05, V-06, V-11, V-12) ─── */
+
 
 .card--dynamics .card__body {
   flex: 1 1 auto;
@@ -30,7 +30,7 @@
   overflow: hidden;
 }
 
-/* Размер svg задаёт скрипт по сцене, поэтому svg не влияет на её высоту */
+
 .chart-svg {
   position: absolute;
   inset: 0;
@@ -66,13 +66,12 @@
   overflow: hidden;
 }
 
-/* Коридор плана — градиентом из defs (`fill` атрибутом); стопы — токен полосы плана, общий с мини-линиями и легендой */
+
 .chart-plan-band-stop {
   stop-color: var(--color-plan-band);
 }
 
-/* Прозрачный край — цветом середины с нулевой непрозрачностью, как у мини-линий: SVG смешивает стопы без
-   предумножения, и от «transparent» (чёрного) полоса серела у левого края — в светлой теме заметно */
+
 .chart-plan-band-stop--clear {
   stop-color: var(--color-plan-band-mid);
   stop-opacity: 0;
@@ -94,7 +93,7 @@
   --chart-fill: var(--color-neutral);
 }
 
-/* J-86: столбики урона — форма столбиков оценок, градиент красный */
+
 .chart-gradient--damage {
   --chart-fill: var(--color-negative);
 }
@@ -104,7 +103,7 @@
   opacity: var(--chart-voc-overlay-opacity);
 }
 
-/* Ревью 13.11: «Средний VOC / Урон» и число оценок — в шапке карточки, слева от масштаба и действий */
+
 .chart-legend__lead {
   display: flex;
   align-items: center;
@@ -112,11 +111,7 @@
   margin-inline-end: auto;
 }
 
-/*
-  J-?: период и шаг карточки — в шапке графика (`card--wide-head`). В «Для аналитика» режим «Средний VOC / Урон»
-  и всё справа не помещаются в строку — режим с числом оценок остаётся строкой рядом с названием, а период, шаг и
-  действия уходят второй строкой вправо целиком, а не рвутся посередине
-*/
+
 @container card-head (width < 960px) {
   .chart-legend__lead--mode {
     flex-basis: 100%;
@@ -156,12 +151,12 @@
   stop-opacity: 0;
 }
 
-/* Своя доля объёма у верха столбика: столбик гаснет к оси (R-12) */
+
 .chart-gradient--volume .chart-gradient__strong {
   stop-opacity: var(--chart-volume-opacity);
 }
 
-/* Столбики урона — главный ряд режима: плотнее столбиков оценок */
+
 .chart-gradient--damage .chart-gradient__strong {
   stop-opacity: var(--chart-damage-opacity);
 }
@@ -196,13 +191,13 @@
   stroke-width: var(--divider-width);
 }
 
-/* Мост через пропуск — точками, чтобы не спутать с пунктиром прошлого периода (D-54) */
+
 .chart-line--gap {
   stroke: var(--chart-line-neutral);
   stroke-dasharray: 0 var(--space-2);
 }
 
-/* Точка — мелкая, цвета своей зоны, как в макете; мишень для мыши — прозрачный столбец интервала */
+
 .chart-point {
   color: var(--chart-line-neutral);
   fill: currentColor;
@@ -222,7 +217,7 @@
   cursor: pointer;
 }
 
-/* Ореол цвета фона: подпись экстремума, которой пришлось лечь на линию, читается поверх неё */
+
 .chart-point-label {
   font: var(--type-axis);
   letter-spacing: var(--tracking-axis);
@@ -246,17 +241,17 @@
   fill: var(--color-negative);
 }
 
-/* J-97: в режиме урона линия VOC — фон: её значения серые, плана и его тонов нет */
+
 .chart--damage .chart-point-label--default {
   fill: var(--color-neutral);
 }
 
 .chart-point.is-hovered:not(.is-selected) {
-  /* Неделя 16–22.11 (макет пользователя): наведённая точка — 6×6 цвета своей зоны, без ореола */
+  
   r: calc(var(--chart-dot-active) / 2);
 }
 
-/* Фокус с клавиатуры — отдельное сплошное кольцо цвета текста: полупрозрачное кольцо наведения у серой точки слишком тусклое */
+
 .chart-point:focus-visible {
   stroke: var(--color-text-strong);
   stroke-width: calc(var(--divider-width) * 2);
@@ -267,19 +262,16 @@
   fill: var(--color-text-strong);
   stroke: currentColor;
   stroke-width: calc(var(--divider-width) * 2);
-  /* J-46: выбранная точка крупнее соседних */
+  
   r: var(--chart-point-selected-radius);
 }
 
-/*
-  Неделя 16–22.11 (макет пользователя): все точки 3×3 (--chart-dot), включая последнюю; выбранная и наведённая — 6×6
-  (--chart-dot-active), цвета своей зоны; свечения, градиента и ореола нет. Выбранная — с тонким кольцом цвета текста
-*/
+
 .chart-point.is-mark {
   stroke: none;
 }
 
-/* Крупнее — только выбранная и наведённая; последняя точка — 3×3, как остальные (пользователь: «размер точки 3×3») */
+
 .chart-point.is-mark.is-selected {
   r: calc(var(--chart-dot-active) / 2);
   fill: currentColor;
@@ -287,7 +279,7 @@
   stroke-width: var(--divider-width);
 }
 
-/* Неделя 16–22.11: неполный интервал (ещё идёт за последней датой данных) — полая точка цвета своей зоны */
+
 .chart-point--partial {
   fill: var(--color-surface);
   stroke: currentColor;
@@ -299,12 +291,12 @@
   pointer-events: none;
 }
 
-/* Метки урона — главный ряд режима: приглушение точек VOC на них не распространяется */
+
 .chart--damage .chart-damage-marks .chart-point {
   opacity: 1;
 }
 
-/* Урон (неделя 16–22.11): гладкая красная линия без свечения, заливка под ней гаснет к оси */
+
 .chart-line--damage {
   stroke: var(--color-negative);
 }
@@ -321,15 +313,15 @@
 .chart-svg { touch-action: none; user-select: none; }
 .chart-day-brush { fill: var(--row-selected); stroke: var(--color-border-strong); pointer-events: none; }
 
-/* Полоса событий под осью дат (неделя 16–22.11, «Для аналитика»): тонкая направляющая строки и точки цвета иконки типа */
+
 .chart-events__rail {
   stroke: var(--chart-grid);
   stroke-dasharray: 1 3;
   stroke-width: var(--divider-width);
 }
 
-/* Соседние интервалы строки — тонкая линия её цвета под точками; через пропуск линии нет */
-/* Легенда полосы (неделя 16–22.11): типы строк сверху вниз, мелко, под полосой */
+
+
 .chart-events-legend {
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
@@ -360,11 +352,7 @@
   cursor: pointer;
 }
 
-/*
-  Карточки крупных событий на графике (неделя 16–22.11, «Для аналитика»): плашка подсказки графика (стекло, радиус
-  подсказки), внутри одной строкой — строка ленты календаря: иконка, дата ролью даты ленты, тег типа, VOC сильнее.
-  Высота — как `CARD.height` в dynamics.js: раскладка знает её заранее, ширину меряет по тексту
-*/
+
 .chart-card {
   position: absolute;
   z-index: 1;
@@ -393,11 +381,11 @@
 }
 
 .chart-cards {
-  /* Ножки не перехватывают наведение и клик у точек графика */
+  
   pointer-events: none;
 }
 
-/* Ножка — нейтральный пунктир, как направляющие сетки графика; цвет края, а не сетки: сетка на ножке теряется */
+
 .chart-cards__stem {
   stroke: var(--color-border-strong);
   stroke-dasharray: 2 4;

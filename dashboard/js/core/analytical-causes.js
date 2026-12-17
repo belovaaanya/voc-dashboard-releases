@@ -1,10 +1,10 @@
-/** J-10: исключаем причину из аналитики, сохраняя исходные оценки и разметку. */
+ 
 import { createLabels, normalizeLabel } from './labels.js';
 
-/* Строки оценок неизменяемы, а проекции читаются на каждом расчёте аномалий: считаем их один раз на строку */
+ 
 const byRow = new WeakMap();
 
-/* Ключи и подписи — конечный набор выгрузки и справочника: вердикт помнится по строке */
+ 
 const verdicts = new Map();
 
 function isIgnoredCause(value) {
@@ -49,10 +49,10 @@ export function categoryValues(row, reference = null) {
     && !ignoredCauseKey('category', row.category, createLabels(reference)) ? [row.category] : []));
 }
 
-/* Тип «Позитив» — похвала («Всё нравится»): разметка ставит её и оценкам 1–4, но жалобой она не считается */
+ 
 const isPraise = (annotation) => typeof annotation.problem_type === 'string' && normalizeLabel(annotation.problem_type) === 'позитив';
 
-/** Жалоба — сниженная оценка 1–4 с размеченной проблемой, кроме похвалы: проблемы одной оценки. */
+ 
 export function complaintProblemsOf(row, reference) {
   if (row.mark > 4) return new Set();
   return new Set(complaintAnnotations(row, reference).filter((annotation) => !isPraise(annotation))

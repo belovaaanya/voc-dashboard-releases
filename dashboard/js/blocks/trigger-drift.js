@@ -1,4 +1,4 @@
-/* Блок «Сдвиг за квартал» по разрезам — docs/blocks-trigger-drift.md */
+ 
 
 import { EMPTY } from '../shell/block.js';
 import { element, svgNode } from '../ui/dom.js';
@@ -23,7 +23,7 @@ const SHIFT_GROUPS = {
   [LOW_UP]: 'Ниже канала, но улучшается',
   [HIGH_UP]: 'Выше канала и улучшается',
 };
-/* Версия сравнивается с младшей версией, а не со своим прошлым: «ухудшается» про неё неверно */
+ 
 const VERSION_GROUPS = {
   [LOW_DOWN]: 'Ниже канала и хуже прошлой версии',
   [HIGH_DOWN]: 'Выше канала, но хуже прошлой версии',
@@ -32,10 +32,8 @@ const VERSION_GROUPS = {
 };
 const SHIFT_LEGEND = { down: 'Ухудшается', up: 'Улучшается' };
 
-/*
-  Слова разреза: таб, заголовок, формы числа, подпись чипа и фразы пояснения, сноски и пустых состояний.
-  `dimension` — измерение подписей `label`; у версий подпись — сам ключ «ОС номер»
-*/
+
+
 const CUT_WORDS = {
   [TRIGGER_CUT]: {
     tab: 'Триггеры', genitive: 'триггеров', forms: ['триггер', 'триггера', 'триггеров'], caption: 'Триггер', dimension: 'trigger',
@@ -62,9 +60,9 @@ const CUT_WORDS = {
 };
 const wordsOf = (cut) => ({ groups: SHIFT_GROUPS, legend: SHIFT_LEGEND, ...CUT_WORDS[cut] });
 
-/* Разрез — память страницы, как у антидрайверов: в URL не пишется, недоступный возвращается к первому */
+ 
 let selectedCut = TRIGGER_CUT;
-/* Углы поля — те же группы разреза: где точка, там и её смысл */
+ 
 const CORNERS = [
   { group: LOW_UP, x: 'start', y: 'top' },
   { group: HIGH_UP, x: 'end', y: 'top' },
@@ -79,7 +77,7 @@ const LABEL_CHAR_WIDTH = 6.4;
 const LABEL_HEIGHT = 14;
 const LABEL_GAP = 4;
 
-/* Выбор переживает перерисовку, пока элемент того же разреза есть на портрете */
+ 
 const views = new WeakMap();
 function viewOf(block, drift) {
   const view = views.get(block) ?? { code: null, cut: drift.cut };
@@ -89,12 +87,12 @@ function viewOf(block, drift) {
   return view;
 }
 
-/* «+0,00» читается как рост: значение, которое округляется к нулю, — без знака */
+ 
 const signed = (value) => formatSigned(Math.round(value * 100) / 100 || 0, 2);
 const round = (value) => Math.round(value * 10) / 10;
 const pathThrough = (points) => points.map(({ x, y }, index) => `${index ? 'L' : 'M'}${round(x)} ${round(y)}`).join('');
 
-/* Треугольник острием по направлению сдвига, круг — без сдвига: читается без цвета */
+ 
 function markerPath(verdict, r) {
   if (verdict === DOWN) return `M${-r} ${-r * 0.6}L${r} ${-r * 0.6}L0 ${r}Z`;
   if (verdict === UP) return `M${-r} ${r * 0.6}L${r} ${r * 0.6}L0 ${-r}Z`;
@@ -162,7 +160,7 @@ function portrait({ drift, view, nameOf, onPick, words }) {
       return { left: sx(item.x) - r, top: sy(item.y) - r, right: sx(item.x) + r, bottom: sy(item.y) + r };
     });
     const overlaps = (box) => taken.some((other) => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top);
-    /* Подпись — справа, слева, сверху или снизу от точки, где не налезает; иначе только в подсказке */
+     
     const labelAt = (text, x, y, r) => {
       const width = text.length * LABEL_CHAR_WIDTH;
       const spots = [[x + r + LABEL_GAP, y + 4, 'start'], [x - r - LABEL_GAP, y + 4, 'end'], [x, y - r - LABEL_GAP, 'middle'], [x, y + r + LABEL_HEIGHT, 'middle']];
@@ -188,15 +186,15 @@ function portrait({ drift, view, nameOf, onPick, words }) {
     }
     const tails = svgNode('g', 'trigger-drift__tails');
     const marks = svgNode('g', 'trigger-drift__marks');
-    /* Ореол — копией под подписью: с `paint-order` и трекингом Safari (окно приложения на macOS) красит ореол знака поверх соседнего */
+     
     const halos = svgNode('g', 'trigger-drift__halos');
     const labels = svgNode('g', 'trigger-drift__labels');
-    /* Подтверждённые — сверху и подписываются первыми: на них смотрят */
+     
     const order = [...drift.items].sort((left, right) => Number(left.confirmed) - Number(right.confirmed) || (left.verdict === FEW) - (right.verdict === FEW));
     const muted = (item) => Boolean(view.code) && view.code !== item.code;
     for (const item of order) {
       const tone = `tone--${TONES[item.verdict]}`;
-      /* След — точки по неделям, к прошлому мельче и бледнее; только у сдвига: у ровных он лишь шумит */
+       
       const shifted = item.verdict === UP || item.verdict === DOWN;
       const trail = shifted ? item.tail.filter(({ verdict }) => verdict !== FEW) : [];
       trail.forEach((point, index) => {
@@ -230,7 +228,7 @@ function portrait({ drift, view, nameOf, onPick, words }) {
       halos.append(placed.halo);
       labels.append(placed.label);
     }
-    /* Угол — подсказка, та же группа есть в списке: уступает место точкам и их подписям */
+     
     const corners = svgNode('g', 'trigger-drift__corners');
     for (const corner of CORNERS) {
       const width = words.groups[corner.group].length * LABEL_CHAR_WIDTH;
@@ -281,7 +279,7 @@ const NBSP = '\u00a0';
 const elements = (count, forms) => `${formatCount(count)}${NBSP}${plural(count, forms)}`;
 const weeks = (count) => `${formatCount(count)}${NBSP}${plural(count, ['неделя', 'недели', 'недель'])}`;
 
-/* Переключатель разреза — тот же компонент и порядок, что у антидрайверов; остаётся и при пустом портрете */
+ 
 function cutTabs(cuts, block, context) {
   return segmented({
     label: 'Разрез сдвига',
@@ -354,7 +352,7 @@ export function renderTriggerDrift(block, context) {
   column.append(side);
   const onPick = (code) => {
     const active = document.activeElement;
-    /* Чип исчезает вместе с выбором: фокус переходит на строку снятого триггера */
+     
     const focused = active?.closest?.('.focus-chip') ? view.code : active?.dataset?.code;
     view.code = code;
     paintSide();
@@ -382,7 +380,7 @@ export function renderTriggerDrift(block, context) {
 
   const hidden = drift.items.filter(({ verdict }) => verdict === FEW).length;
   const main = element('div', 'trigger-drift__main');
-  /* Общий сдвиг не вычтен (меньше трёх элементов со сравнением) — пояснение этого не обещает */
+   
   const subtracted = drift.commonBasis !== COMMON_NONE;
   const axes = isVersion
     ? `Справа — выше канала, слева — ниже; вверху — лучше прошлой версии, внизу — хуже.${subtracted ? ' Обычная разница соседних версий вычтена: видно, что случилось с самой версией.' : ''}`

@@ -1,4 +1,4 @@
-/* J-21: одна композиция групп триггеров для шапки и фильтров таблицы. */
+
 .trigger-choices__head {
   display: flex;
   align-items: center;
@@ -55,7 +55,7 @@
   display: none;
 }
 
-/* Поиск по группе и значению — над списком, отступ до первой группы как между группами */
+
 .trigger-choices__search {
   display: block;
   margin-block-end: var(--space-2);

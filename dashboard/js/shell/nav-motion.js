@@ -1,13 +1,10 @@
-/*
-  Раскрытие и сворачивание бокового меню без раскладки страницы на каждом кадре: колонка меню на время перехода
-  узкая, панель рабочей области разложена один раз по этой колонке и едет transform, меню меняет только свою ширину.
-  Конец перехода ставит колонку итоговой ширины. Без движения (D-56) — сразу итоговое состояние
-*/
+
+
 
 import { milliseconds, motionAllowed } from '../ui/motion.js';
 
 export const NAV_MOTION = 'navMotion';
-/* Панель едет transform без смены размера: кто мерит её место, мерит его на кадрах перехода и в конце */
+ 
 export const NAV_MOTION_START = 'navmotionstart';
 export const NAV_MOTION_END = 'navmotionend';
 let running = null;
@@ -32,7 +29,7 @@ function finish() {
   globalThis.dispatchEvent?.(new Event(NAV_MOTION_END));
 }
 
-/** Меняет состояние меню (`apply`) и проводит переход от текущей видимой ширины меню к итоговой. */
+ 
 export function animateNav(nav, workspace, apply) {
   const from = nav?.getBoundingClientRect?.().width;
   finish();

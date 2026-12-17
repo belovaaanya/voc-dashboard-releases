@@ -1,11 +1,5 @@
-/*
-  Статистика обзвона — «Для аналитика», над таблицей прямой речи (неделя 16–22.11). Срез и период — шапки дашборда;
-  экспертиза — из lazy `verbatim`, как у таблицы прямой речи. Расчёт — `core/call-stats.js`.
-  Вид (правка пользователя: «числа друг за другом — сложно понять логику»): воронка выбранного месяца — общая воронка
-  «Конверсии опроса в оценку» — оценки → 1–3 → попытки → успешные, в чипе доля от всех оценок; недозвон или отказ — остаток
-  попыток, приглушённым ответвлением вне потока. Справа — столбики по месяцам (попытки от 1–3, успешные от попыток), клик выбирает месяц.
-  Точные числа — таблица под «Подробнее». Цвет нейтральный: заливкой подсвечиваются только VOC и урон
-*/
+
+
 
 import { EMPTY, ERROR, LOADING } from '../shell/block.js';
 import { emptyValue } from '../components/empty-value.js';
@@ -17,17 +11,17 @@ import { MONTHS, formatCount, formatDate, formatShare, monthName, plural } from 
 import { element, withFullLabel } from '../ui/dom.js';
 import { flowHeights, funnelChip, funnelFlow, funnelLayout, funnelShare, funnelStep, funnelSummary } from '../components/funnel-flow.js';
 
-/* Выбранный месяц воронки — до закрытия страницы; нет его в периоде — последний полный (`defaultCallMonth`) */
+ 
 let selectedMonth = null;
 
-/* Звонка в выгрузке нет: подсказка шапки и строка под таблицей называют приближение */
-export const CALL_NOTE = 'Поля «звонок» в выгрузке нет: попытка — сниженная оценка с экспертизой УИУКО, '
+ 
+export const CALL_NOTE = 'Поля «звонок» в выгрузке нет: попытка — сниженная оценка с экспертизой, '
   + 'недозвон и отказ одной фразой экспертизы не различить.';
 
 const capitalized = (text) => text.charAt(0).toLocaleUpperCase('ru') + text.slice(1);
 const shortDate = (iso) => formatDate(iso).slice(0, 5);
 
-/** Подпись месяца: «Ноябрь 2026», незаконченный — «Ноябрь 2026 · по 16.11», начатый с середины — «· с 05.10». */
+ 
 export function monthLabel({ month, from, to, partial }) {
   const name = `${capitalized(monthName(month))} ${month.slice(0, 4)}`;
   if (!partial) return name;
@@ -72,21 +66,18 @@ function statsTable({ months, total }) {
   thead.append(head);
   const body = element('tbody');
   body.append(...months.map((item) => bodyRow(monthLabel(item), item)));
-  /* Итог — только когда месяцев больше одного: иначе он повторяет строку */
+   
   if (months.length > 1) body.append(bodyRow('Итого за период', total, 'call-stats__total'));
   table.append(thead, body);
   return table;
 }
 
-/*
-  Ступени воронки — общие с «Конверсией опроса в оценку»: сверху число оценок, в потоке — чип доли от всех оценок (база
-  100 %, по убыванию), снизу подпись и второстепенно — доля от предыдущей ступени. «Недозвон или отказ» — не следующая
-  ступень, а остаток попыток: вне потока, чип приглушён
-*/
+
+
 const STEPS = {
   rated: { short: 'Оценки', full: 'Все оценки среза — база воронки, 100 %' },
   negative: { short: '1–3', full: 'Сниженные оценки — доля от всех оценок' },
-  attempts: { short: 'Попытки звонка', full: 'Сниженные оценки с экспертизой УИУКО — доля от всех оценок; ниже — от оценок 1–3' },
+  attempts: { short: 'Попытки звонка', full: 'Сниженные оценки с экспертизой — доля от всех оценок; ниже — от оценок 1–3' },
   success: { short: 'Успешные', full: 'Экспертиза с установленной причиной — доля от всех оценок; ниже — от попыток' },
   failed: { short: 'Недозвон или отказ', full: 'Остаток попыток: экспертиза «выявить / выяснить причину снижения не удалось» — доля от всех оценок; ниже — от попыток' },
 };
@@ -109,7 +100,7 @@ function stepNode({ key, count, share, step }, { branch = false } = {}) {
   });
 }
 
-/* Итог над воронкой: доля успешных от всех оценок и сколько из скольких */
+ 
 function summaryNode(steps) {
   const success = steps.at(-1);
   if (success.share === null) return null;
@@ -130,7 +121,7 @@ export function funnelNode(month) {
 const shortMonth = (month) => MONTHS[Number(month.month.slice(5, 7)) - 1];
 const shareWord = (value) => (value === null ? 'нет базы' : formatShare(value));
 
-/* Столбики по месяцам: попытки от 1–3 и успешные от попыток на одной шкале 0–100 %; месяц — кнопка выбора воронки */
+ 
 function trendNode(months, chosen, onChoose) {
   const wrap = element('div', 'call-trend');
   wrap.append(legendList([legendItem('Попытки от 1–3', 'faint', 'bar'), legendItem('Успешные от попыток', 'quiet', 'bar')], 'call-trend__legend'));
@@ -161,7 +152,7 @@ function trendNode(months, chosen, onChoose) {
   return wrap;
 }
 
-/* Раскрытая таблица остаётся раскрытой при выборе другого месяца: перерисовка не сворачивает её */
+ 
 let detailsOpen = false;
 
 function detailsNode(stats) {
@@ -198,7 +189,7 @@ export function renderCallStats(block, context) {
     const view = element('div', 'call-stats-view');
     const top = element('div', 'call-stats-view__top');
     top.append(funnelNode(chosen));
-    /* Динамика — когда месяцев больше одного: один столбик выбирать не из чего */
+     
     if (stats.months.length > 1) {
       top.append(trendNode(stats.months, chosen.month, (month) => {
         selectedMonth = month;

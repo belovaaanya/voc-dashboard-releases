@@ -1,12 +1,9 @@
-/* Ползунок числового порога: подпись и значение строкой, профиль, нативный range — мышь, касание и клавиатура */
+ 
 
 import { element } from '../ui/dom.js';
 
-/**
- * `onInput` — каждый шаг перетаскивания, `onChange` — отпускание или шаг клавиатуры: запись в URL только там.
- * `setValue`, `setRange` и `setProfile` обновляют ползунок на месте: пересборка узла прервала бы перетаскивание и унесла фокус.
- * Профиль — `[{ value, level, title }]`: что даст порог в этой точке, высота `level` от 0 до 1; `null` — ещё считается.
- */
+
+
 export function slider({ label, title, min, max, step, value, format, onInput, onChange }) {
   const field = element('label', 'slider');
   const shown = element('output', 'slider__value');
@@ -20,7 +17,7 @@ export function slider({ label, title, min, max, step, value, format, onInput, o
   input.type = 'range';
   input.setAttribute('step', String(step));
   input.setAttribute('aria-label', label);
-  /* На самом поле — ещё и описание для screen reader: имя у него своё */
+   
   if (title) field.title = input.title = title;
   for (const node of [shown, profile, ends]) node.setAttribute('aria-hidden', 'true');
 
@@ -40,7 +37,7 @@ export function slider({ label, title, min, max, step, value, format, onInput, o
     Object.assign(range, { min: next.min, max: next.max });
     input.setAttribute('min', String(range.min));
     input.setAttribute('max', String(range.max));
-    /* Двигать нечего — тише, но не `disabled`: отключённое поле теряет фокус посреди шага клавиатуры */
+     
     const fixed = range.max <= range.min;
     input.setAttribute('aria-disabled', String(fixed));
     low.textContent = format(range.min);

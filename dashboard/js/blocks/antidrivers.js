@@ -52,22 +52,20 @@ import { groupStep } from '../state/group-step.js';
 import { dayCount } from '../core/dates.js';
 import { spansYears } from '../core/timeseries.js';
 
-/* J-31: дирекция скрыта. `ДКО` — не измерение шапки: добавляется отдельно, после продуктов */
+ 
 const DIMENSION_KEYS = ['trigger', 'product'];
 
 let selectedAntidriverDimension = DIMENSION_KEYS[0];
 let selectedHeatmapHighlight = HIGHLIGHT_PLAN;
-/* У `ДКО` нет VOC и плана: режим — само значение ячейки, поэтому он свой и есть и на главной */
+ 
 let selectedCategoryHighlight = defaultHighlight(CATEGORY_CUT.key);
-/*
-  Режим цвета карты: «Урон» и «Влияние» — только в разделе «Для аналитика»; на главной карта всегда по «Плану»,
-  а выбор аналитика остаётся в памяти до возврата в раздел
-*/
+
+
 const highlightOf = (context) => {
   if (isCategoryCut()) return selectedCategoryHighlight;
   return context.analyst ? selectedHeatmapHighlight : HIGHLIGHT_PLAN;
 };
-/* ОС разреза «Версии»: по умолчанию обе платформы одним списком; выбор живёт, пока открыта страница */
+ 
 const VERSION_OS_BOTH = 'both';
 let selectedVersionOs = VERSION_OS_BOTH;
 const VERSION_OS_OPTIONS = [
@@ -75,17 +73,14 @@ const VERSION_OS_OPTIONS = [
   { value: OS_ANDROID, label: 'Android' },
   { value: OS_IOS, label: 'iOS' },
 ];
-/* Короткая метка платформы у номера версии, когда в списке обе ОС */
+ 
 const OS_TAGS = { iOS: 'iOS', Android: 'And' };
 
 const PAGE_SIZE = 10;
 const pagination = new WeakMap();
 
-/*
-  J-68: ширина колонки подписей тянется ручкой и живёт, пока открыта страница;
-  между визитами — в localStorage как удобство зрителя (без него — ширина по умолчанию).
-  Хранится желаемая ширина; показывается она с поправкой на текущую ширину карты
-*/
+
+
 const TITLE_WIDTH_KEY = 'voc.antidrivers.titleWidth';
 export const TITLE_WIDTH_MIN = 200;
 export const TITLE_WIDTH_MAX = 480;
@@ -108,30 +103,27 @@ function storeTitleWidth(width) {
     if (width === null) globalThis.localStorage?.removeItem(TITLE_WIDTH_KEY);
     else globalThis.localStorage?.setItem(TITLE_WIDTH_KEY, String(width));
   } catch {
-    /* Хранилище недоступно (приватное окно) — ширина живёт до перезагрузки */
+     
   }
 }
 
-/** Ширина в пределах: не уже исходной, не шире половины карты и не больше максимума. */
+ 
 export function clampTitleWidth(width, frameWidth) {
   const ceiling = Math.max(TITLE_WIDTH_MIN, Math.min(TITLE_WIDTH_MAX, frameWidth > 0 ? Math.floor(frameWidth / 2) : TITLE_WIDTH_MAX));
   return Math.round(Math.min(ceiling, Math.max(TITLE_WIDTH_MIN, width)));
 }
 
-/**
-  Ширина по умолчанию — под самое длинное название (J-193): к показанной ширине
-  добавляется наибольший срез подписи. Не уже исходной; предел — тот же, что у ручки
-*/
+
+
 export function contentTitleWidth(labels, shown) {
   let overflow = 0;
   for (const label of labels) overflow = Math.max(overflow, Math.ceil(label.scrollWidth - label.clientWidth) || 0);
-  /* scrollWidth округлён до целых: без запаса текст шире на долю пикселя и снова уходит в многоточие */
+   
   return Math.max(TITLE_WIDTH_MIN, overflow ? shown + overflow + TITLE_WIDTH_SLACK : shown);
 }
 
-/**
-  Обрезка посередине: видны начало и конец, между ними «…». `visible` — сколько знаков влезает вместе с «…»
-*/
+
+
 export function middleCut(text, visible) {
   if (visible >= text.length) return text;
   const kept = Math.max(2, visible - 1);
@@ -139,10 +131,8 @@ export function middleCut(text, visible) {
   return `${text.slice(0, head)}…${text.slice(text.length - (kept - head))}`;
 }
 
-/**
-  Названия, у которых видимое начало совпало: в многоточии справа их не различить. `labels` — [{ text, visible }],
-  результат — та же длина: строка с обрезкой посередине или null, если хватает обычного многоточия справа
-*/
+
+
 export function sameStartCuts(labels) {
   const starts = new Map();
   for (const { text, visible } of labels) {
@@ -156,10 +146,8 @@ export function sameStartCuts(labels) {
   });
 }
 
-/*
-  Подписи, обрезанные одинаково, — посередине: полный текст остаётся в подсказке и имени строки (withOverflowTitle).
-  Видимое число знаков — по доле показанной ширины; меряется после подгонки ширины колонки
-*/
+
+
 function cutSameStarts(view) {
   const labels = [...(view.querySelectorAll?.('.heatmap__row-label') ?? [])];
   const shown = labels.map((label) => label.firstChild).filter((node) => node?.title !== undefined);
@@ -175,10 +163,10 @@ function cutSameStarts(view) {
   });
 }
 
-/** Показанная ширина и предел ручки — по текущей ширине карты: на узком экране подписи не закрывают плитки. */
+ 
 function applyTitleWidth(view, resizer, width, frameWidth) {
   const shown = clampTitleWidth(width, frameWidth);
-  /* Исходная ширина — токен: пустое значение снимает свойство */
+   
   view.style.setProperty('--heatmap-row-title-width', shown === TITLE_WIDTH_MIN ? '' : `${shown}px`);
   resizer.setAttribute('aria-valuenow', String(shown));
   resizer.setAttribute('aria-valuemax', String(clampTitleWidth(Infinity, frameWidth)));
@@ -186,7 +174,7 @@ function applyTitleWidth(view, resizer, width, frameWidth) {
   return shown;
 }
 
-/* Ручка — separator с клавишами: стрелки меняют ширину, Home и двойной клик возвращают ширину по названиям, End — наибольшую */
+ 
 function titleResizer(view, frame) {
   const resizer = element('div', 'heatmap-resizer');
   resizer.setAttribute('role', 'separator');
@@ -196,10 +184,8 @@ function titleResizer(view, frame) {
   resizer.setAttribute('tabindex', '0');
   resizer.title = 'Потяните, чтобы увидеть названия длиннее. Двойной клик — по длине названий';
   const frameWidth = () => frame.getBoundingClientRect?.().width ?? 0;
-  /*
-    Без ручного выбора — ширина под самое длинное название: подписи меряются при исходной ширине, иначе после
-    широкой ручной ширины Home и двойной клик не сузили бы колонку обратно
-  */
+  
+
   let shown = TITLE_WIDTH_MIN;
   const autoWidth = (width) => {
     applyTitleWidth(view, resizer, TITLE_WIDTH_MIN, width);
@@ -221,7 +207,7 @@ function titleResizer(view, frame) {
     const startWidth = shown;
     resizer.setPointerCapture?.(event.pointerId);
     resizer.dataset.dragging = '';
-    /* Дрожь указателя при клике по ручке не фиксирует ручную ширину: иначе ширина по названиям выключилась бы навсегда */
+     
     let moved = false;
     const move = (moveEvent) => {
       const shift = moveEvent.clientX - startX;
@@ -229,7 +215,7 @@ function titleResizer(view, frame) {
       moved = true;
       set(startWidth + shift);
     };
-    /* lostpointercapture приходит и после pointerup, и при потере захвата — например, если карта перерисовалась посреди перетаскивания */
+     
     const stop = () => {
       delete resizer.dataset.dragging;
       resizer.removeEventListener('pointermove', move);
@@ -257,7 +243,7 @@ function titleResizer(view, frame) {
   return resizer;
 }
 
-/* Подсветка не сбрасывает раскрытие; новый срез или разрез начинается с десяти строк (J-11, J-202: порция 20 из J-193 отменена). */
+ 
 function pageFor(block, context, variant) {
   const filters = Object.entries(context.state.filters ?? {}).sort(([a], [b]) => a.localeCompare(b))
     .map(([key, values]) => [key, [...values].sort()]);
@@ -270,7 +256,7 @@ function pageFor(block, context, variant) {
   return page;
 }
 
-/* J-135: у «Урона» — красный треугольник вниз, у «Влияния» — зелёный вверх и красный вниз: значки повторяют цвета карты */
+ 
 const HIGHLIGHT_OPTIONS = {
   [HIGHLIGHT_PLAN]: { label: 'План' },
   [HIGHLIGHT_DAMAGE]: { label: 'Урон', icons: [{ name: 'triangle-down', tone: 'negative' }] },
@@ -290,11 +276,8 @@ const CATEGORY_HIGHLIGHT_OPTIONS = {
 const isCategoryCut = () => selectedAntidriverDimension === CATEGORY_CUT.key;
 const isVersionCut = () => selectedAntidriverDimension === VERSION_CUT.key;
 
-/*
-  Квартал: коридор плана — среднее месячных, взвешенное по оценкам строки в каждом месяце (quarterPlan).
-  Месячный коридор — обычное правило planFor; неполный квартал — только месяцы периода. Колонка в пределах
-  одного месяца (выбранный день, период внутри месяца) остаётся с коридором колонки: «плана квартала» там нет
-*/
+
+
 function withQuarterPlans(heatmap, context) {
   const planOfMonth = ({ from, to }) => planFor(context.reference?.plan, { channel: context.state.channel, from, to });
   for (const { cells } of heatmap.rows) {
@@ -304,7 +287,7 @@ function withQuarterPlans(heatmap, context) {
   }
 }
 
-/* Шаг карты — общий шаг группы аналитики в строке её периода; своего переключателя у карты нет */
+ 
 function controls(context) {
   if (!context.state.focus) return null;
   const wrap = element('span', 'antidriver-controls');
@@ -312,7 +295,7 @@ function controls(context) {
   return wrap;
 }
 
-/* Разрез остаётся и у пустого результата: иначе из пустого разреза не вернуться */
+ 
 function withCut(node, cutTabs, lead = []) {
   const wrap = element('div', 'antidriver-empty');
   const toolbar = element('div', 'heatmap-toolbar');
@@ -321,7 +304,7 @@ function withCut(node, cutTabs, lead = []) {
   return wrap;
 }
 
-/* Отклонение режима подсветки — строкой подсказки, а не в ячейке: в ячейке только VOC (R-18) */
+ 
 function highlightCaption(mode, highlight, cell) {
   if (mode === HIGHLIGHT_PLAN) {
     if (highlight.value === null) return { line: 'Плана нет', spoken: 'плана нет' };
@@ -357,7 +340,7 @@ function showTooltip(tooltip, view, cell, lines) {
 
 const counted = (count, forms) => `${formatCount(count)} ${plural(count, forms)}`;
 
-/* План квартала у ячейки свой — коридор и как он получен, в подсказке под дельтой */
+ 
 function quarterPlanLine(mode, cell) {
   if (mode !== HIGHLIGHT_PLAN || cell.voc === null || !cell.plan?.weighted) return { line: null, spoken: null };
   const corridor = `${formatVoc(cell.plan.min)}–${formatVoc(cell.plan.max)}`;
@@ -371,12 +354,12 @@ function elementCellFacts(mode, cell, highlight) {
   const value = formatVoc(cell.voc);
   const caption = cell.voc === null ? { line: null, spoken: null } : highlightCaption(mode, highlight, cell);
   const plan = quarterPlanLine(mode, cell);
-  /* Оценка с упоминанием элемента считается один раз: группа дедуплицирована по voc_ccode (D-09) */
+   
   const ratings = `${counted(cell.mentions, ['оценка', 'оценки', 'оценок'])} с упоминанием`;
   return { value, lines: [`VOC ${value}`, ratings, caption.line, plan.line], spoken: [`VOC ${value}`, ratings, caption.spoken, plan.spoken] };
 }
 
-/* У `ДКО` VOC категории не выводится: в ячейке — число жалоб, доля или урон по режиму, в подсказке — все три (J-06) */
+ 
 function categoryCellFacts(mode, cell) {
   if (cell.share === null) return { value: null, lines: ['Нет жалоб с категорией'], spoken: ['нет жалоб с категорией'] };
   const complaints = counted(cell.complaints, ['жалоба', 'жалобы', 'жалоб']);
@@ -390,7 +373,7 @@ function categoryCellFacts(mode, cell) {
   };
 }
 
-/* J-128: выбор антидрайвера — строка целиком или ячейка (строка × интервал); повторный клик снимает выбор */
+ 
 const rowLabel = (context, key) => context.label(selectedAntidriverDimension, key);
 function pickOf(key, column = null) {
   return {
@@ -399,10 +382,8 @@ function pickOf(key, column = null) {
   };
 }
 const samePick = (left, right) => JSON.stringify(normalizeDriver(left)) === JSON.stringify(normalizeDriver(right));
-/*
-  Выбор перерисовывает весь дашборд: кнопки карты создаются заново. Фокус возвращается на ту же строку или ячейку,
-  горизонтальная прокрутка карты — на прежнюю позицию, иначе нажатая поздняя колонка уезжает за край
-*/
+
+
 function togglePick(context, pick, node) {
   const card = node.closest?.('.card') ?? null;
   const restoreScroll = rememberScroll(card, '.heatmap-scroll');
@@ -416,10 +397,8 @@ function togglePick(context, pick, node) {
     ?.focus({ preventScroll: true });
 }
 
-/*
-  Порог «горячей» красной ячейки — как начало горячих ступеней пилюль «Топ проблем»: в макете
-  пользователь отметила 4,56 (сила 58 %) горячей, а 4,64 (32 %) — мягкой
-*/
+
+
 const HOT_LEVEL = 0.5;
 
 function heatmapCell(context, heatmap, row, column, cell, highlight, tooltip, view) {
@@ -428,16 +407,14 @@ function heatmapCell(context, heatmap, row, column, cell, highlight, tooltip, vi
   const facts = heatmap.byCategory ? categoryCellFacts(highlightOf(context), cell) : elementCellFacts(highlightOf(context), cell, highlight);
   const blank = isBlankCell(heatmap, cell);
   const tone = blank ? 'empty' : highlight.tone;
-  /* Интервал без оценок — общий прочерк «нет значения» (emptyValue); имя ячейки для screen reader — у кнопки */
+   
   const value = element('span', 'heatmap-cell__value', blank ? null : facts.value);
   if (blank) value.append(emptyValue());
-  /*
-    Горячая ячейка (красная от HOT_LEVEL силы) — в светлой теме насыщенная заливка от центра и белое число
-    (antidrivers.css); отдельной подсветки выбранного дня нет
-  */
+  
+
   const hot = highlight.tone === 'bad' && !highlight.muted && highlight.strength >= HOT_LEVEL
     ? 'antidriver-cell--hot' : null;
-  /* Ниже плана слабее отсечки L — мягкий градиент тона, а не одна рамка; в «Уроне» и «Влиянии» слабые значения — шум, там рамка */
+   
   const justBelow = highlightOf(context) === HIGHLIGHT_PLAN && highlight.tone === 'bad' && highlight.muted ? 'antidriver-cell--just-below' : null;
   const node = heatCell({ clickable: true, tone, muted: highlight.muted, strength: highlight.tone ? highlight.strength : null, className: hot ?? justBelow, content: value });
   const pick = pickOf(row.key, column);
@@ -464,11 +441,8 @@ function sameCorridor(plans) {
   return rest.every((plan) => plan.min === first.min && plan.max === first.max) ? first : null;
 }
 
-/*
-  J-193: длинное пояснение легенды — в подсказке значка «i» рядом с пунктами, а не строкой текста.
-  Высота легенды одна во всех режимах, смена режима не сдвигает страницу (J-144). Без пунктов (нет плана) —
-  пояснение видно: это состояние, а не расшифровка цвета
-*/
+
+
 function heatmapLegend(items, note, title) {
   const legend = element('div', 'heatmap-legend');
   if (!items.length) {
@@ -486,7 +460,7 @@ function heatmapLegend(items, note, title) {
   return legend;
 }
 
-/* Интервал колонки родительным падежом — «средний VOC дня / недели / месяца»; крайние неполные колонки уже, поэтому по самой широкой */
+ 
 function intervalOf(columns) {
   const widest = Math.max(0, ...columns.map(dayCount));
   if (widest <= 1) return 'дня';
@@ -503,12 +477,12 @@ function categoryLegend(mode) {
   return heatmapLegend([legendItem(title, 'heat-bad')], note, title);
 }
 
-/* J-188: легенды «Влияния» и «Урона» говорят, что значит цвет, а не как он посчитан: расчёт — в подсказке ячейки и в «Как считается» */
+ 
 function legendFor(mode, columnPlans, columns, { quarter = false, gaps: rowGaps = false } = {}) {
   if (isCategoryCut()) return categoryLegend(mode);
   const interval = intervalOf(columns);
   if (mode === HIGHLIGHT_INFLUENCE) {
-    /* J-144: тянет вверх — драйвер, вниз — антидрайвер; «около нуля» не подписывается — серая ячейка понятна и так */
+     
     return heatmapLegend(
       [legendItem('Драйвер', 'heat-good'), legendItem('Антидрайвер', 'heat-bad')],
       `Зелёный тянет средний VOC ${interval} вверх, красный — вниз; серый почти не влияет`,
@@ -526,7 +500,7 @@ function legendFor(mode, columnPlans, columns, { quarter = false, gaps: rowGaps 
   const plans = columnPlans.filter(Boolean);
   if (!plans.length) return heatmapLegend([], 'Для среза нет планового коридора — подсветка по плану недоступна');
   const corridor = sameCorridor(plans);
-  /* Квартал: коридор у каждой строки свой — общего числа в легенде нет */
+   
   const target = quarter ? 'плана квартала — среднего месячных коридоров, взвешенного по оценкам строки'
     : corridor ? `коридора плана ${formatVoc(corridor.min)}–${formatVoc(corridor.max)}` : 'коридора плана интервала';
   const gaps = plans.length < columnPlans.length || rowGaps ? '; интервалы без плана не подсвечены' : '';
@@ -553,12 +527,12 @@ function heatmapToolbar(context, columnPlans, columns, rerender, cutTabs, lead, 
     toolbar.append(cutTabs, metric, legend);
     return toolbar;
   }
-  /* На главной режим один — «План»: переключатель цвета только в разделе «Для аналитика» */
+   
   if (!context.analyst) {
     toolbar.append(...[cutTabs, ...lead, legend].filter(Boolean));
     return toolbar;
   }
-  /* J-193: режимы — не сортировка, а цвет карты; подпись «Цвет:» говорит это прямо, порядок строк — частотность (J-11) */
+   
   const highlight = segmented({
     label: 'Подсветка тепловой карты',
     caption: 'Цвет:',
@@ -569,7 +543,7 @@ function heatmapToolbar(context, columnPlans, columns, rerender, cutTabs, lead, 
       rerender();
     },
   });
-  /* J-117 + J-112: разрез, у разреза «Версии» — переключатель ОС, затем режим подсветки; гранулярность — в шапке блока */
+   
   toolbar.append(...[cutTabs, ...lead, highlight].filter(Boolean));
   if (legend) {
     legend.classList.add('heatmap-legend--steady');
@@ -578,7 +552,7 @@ function heatmapToolbar(context, columnPlans, columns, rerender, cutTabs, lead, 
   return toolbar;
 }
 
-/* Квартал — «II кв. 26», месяц — «сен» (через год — «сен 26»), остальные шаги и выбранный день — дата начала */
+ 
 export function columnLabels(columns, scale) {
   const withYear = spansYears(columns);
   const single = columns.length === 1 && columns[0].from === columns[0].to;
@@ -588,7 +562,7 @@ export function columnLabels(columns, scale) {
   });
 }
 
-/* Частотность `ДКО` уже стоит в самих ячейках: второй раз справа те же числа не нужны */
+ 
 const showsFrequency = (mode) => mode !== HIGHLIGHT_FREQUENCY;
 
 const rowTitle = () => {
@@ -599,10 +573,10 @@ const rowTitle = () => {
 function heatmapHead(columns, scale, frequency, rowTotals) {
   const head = element('thead');
   const headRow = element('tr');
-  /* Колонка подписей без заголовка, как в макете; имя колонки — для screen reader */
+   
   const corner = element('th', 'heatmap__row-title');
   corner.append(element('span', 'visually-hidden', rowTitle()));
-  /* Над числами строк — подписи по их правому краю; screen reader слышит числа в описании кнопки строки */
+   
   if (rowTotals) {
     const captions = element('span', 'heatmap__row-totals-head');
     captions.append(element('span', 'heatmap__mentions', 'Оценок'), element('span', 'heatmap__damage', 'Урон'));
@@ -616,10 +590,10 @@ function heatmapHead(columns, scale, frequency, rowTotals) {
     headRow.append(element('th', 'heatmap__freq-gap'));
     for (const label of labels) headRow.append(element('th', 'heatmap__freq-date', label));
   }
-  /* Над частотностью — заголовок группы «Упоминаний»; над VOC группа не подписана, как в макете */
+   
   const groupRow = element('tr', 'heatmap__groups');
   const groupCorner = element('th', 'heatmap__row-title');
-  /* Без колонок частотности заголовок — над ячейками: строка групп остаётся, и смена показателя не меняет высоту карты */
+   
   const valueGroup = element('th', 'heatmap__group', frequency ? null : 'Жалоб');
   valueGroup.colSpan = columns.length;
   if (!frequency) valueGroup.setAttribute('scope', 'colgroup');
@@ -633,10 +607,10 @@ function heatmapHead(columns, scale, frequency, rowTotals) {
   return head;
 }
 
-/* Порог — на период: выбранный день отметил бы почти все строки */
+ 
 const fewRatingsShown = (context, heatmap, row) => !context.state.focus && fewRatingsRow(heatmap, row);
 
-/* J-128: подпись — кнопка выбора строки за весь период; у версии — номер и, когда в списке обе ОС, метка платформы */
+ 
 function rowPickButton(context, row, driver, tagged, few) {
   const pick = pickOf(row.key);
   const wholeRow = samePick(driver, pick);
@@ -646,7 +620,7 @@ function rowPickButton(context, row, driver, tagged, few) {
   const version = isVersionCut() ? splitVersionKey(row.key) : null;
   button.append(withOverflowTitle(element('span', 'heatmap__row-label', version ? version.version : rowLabel(context, row.key))));
   if (few) button.append(fewRatingsMark());
-  /* Метка — справа, колонкой напротив номеров: одинаковые номера iOS и Android различимы */
+   
   if (version && tagged && version.os) button.append(element('span', 'heatmap__os', OS_TAGS[version.os] ?? version.os));
   const fewNote = few ? `. ${FEW_RATINGS_NOTE}` : '';
   button.setAttribute('aria-label', `${rowLabel(context, row.key)}${fewNote}. ${wholeRow ? 'Снять выбор' : 'Показать проблемы и комментарии'}`);
@@ -659,7 +633,7 @@ function heatmapRow(context, heatmap, row, highlights, { tooltip, view, tagged }
   const driver = normalizeDriver(context.state.driver);
   const rowPicked = Boolean(driver && driver.cut === selectedAntidriverDimension && driver.key === row.key);
   const tr = element('tr', rowPicked ? 'is-picked' : null);
-  /* Подпись в одну строку с многоточием, полная — в подсказке; имя строки не меняется (R-47) */
+   
   const title = element('th', 'heatmap__row-title');
   title.append(rowPickButton(context, row, driver, tagged, fewRatingsShown(context, heatmap, row)));
   tr.append(title);
@@ -673,14 +647,12 @@ function heatmapRow(context, heatmap, row, highlights, { tooltip, view, tagged }
   return tr;
 }
 
-/*
-  Главная: цвет карты — «План», у правого края подписи — тихими числами оценки с упоминанием и урон строки за весь
-  показанный период в пунктах VOC; что значит число — в подсказках и в описании кнопки строки
-*/
+
+
 function rowTotalMarks(button, { key, period: { damage, mentions } }) {
   const shown = roundImpact(damage);
   const value = formatImpact(shown);
-  /* Урон версии — от VOC её платформы (J-112) */
+   
   const vocName = ['VOC', isVersionCut() ? splitVersionKey(key).os : null].filter(Boolean).join(' ');
   const unchanged = damage === 0 ? 'не изменился бы' : 'почти не изменился бы';
   const change = shown === 0 ? unchanged : `был бы выше на ${formatNumber(-shown, 3)}`;
@@ -693,21 +665,19 @@ function rowTotalMarks(button, { key, period: { damage, mentions } }) {
   for (const [mark, hint] of marks) {
     mark.setAttribute('aria-hidden', 'true');
     hoverTooltip(mark, hint);
-    /* Число и его подсказка лежат в кнопке строки: клик по ним открывает подсказку, а не выбирает строку */
+     
     mark.addEventListener('click', (event) => event.stopPropagation());
     button.append(mark);
   }
   button.setAttribute('aria-description', `${frequency} с упоминанием. Урон за период: ${value}. ${meaning}`);
 }
 
-/*
-  Частотность — справа от колонок VOC в тех же строках: после линии — те же интервалы шага, в ячейке оценки с
-  упоминанием строки. Простым текстом, без пилюли и заливки; названия строк — один раз, в липкой колонке слева
-*/
+
+
 function frequencyCells(row) {
   const cells = [element('td', 'heatmap__freq-gap')];
   for (const cell of row.cells) {
-    /* У `ДКО` ноль жалоб в дне с жалобами — ноль, как в ячейке; прочерк — только без жалоб вообще */
+     
     const count = cell.share === undefined ? cell.mentions || null : cell.share === null ? null : cell.complaints;
     const td = element('td', 'heatmap__freq', count === null ? null : formatCount(count));
     if (count === null) td.append(emptyValue());
@@ -723,10 +693,10 @@ function heatmapBody(context, { heatmap, calibration }, columnPlans, overlay) {
   return body;
 }
 
-/* J-68: прокрутка — общий `hScroll`; края следят за шириной таблицы сам `hScroll`, затухание — наложением (antidrivers.css) */
+ 
 function heatmapScroll(table, tooltip) {
   const scroll = hScroll(table, { className: 'heatmap-scroll', fade: 'none' });
-  /* Фокус на скрытой колонке прокручивает карту к ней: подсказка переезжает к ячейке, а гаснет только без фокуса */
+   
   scroll.addEventListener('scroll', () => {
     const focused = scroll.contains(document.activeElement) ? document.activeElement : null;
     if (focused?.classList.contains('heatmap-cell')) focused.dispatchEvent(new Event('focus'));
@@ -735,10 +705,8 @@ function heatmapScroll(table, tooltip) {
   return scroll;
 }
 
-/*
-  Ширину прокрутки и рамки знает только отрисованная карта: подгонка — после кадра и при смене
-  размера. Наблюдатель отключается, когда перерисовка унесла карту со страницы
-*/
+
+
 function fitAfterPaint(scroll, resizer) {
   const refit = () => resizer.fit();
   globalThis.requestAnimationFrame?.(refit);
@@ -755,10 +723,8 @@ function heatmapView(context, shown, rerender, cutTabs, lead) {
   const columnPlans = columns.map(({ from, to }) =>
     planFor(context.reference?.plan, { channel: context.state.channel, from, to }),
   );
-  /*
-    Квартал: план — у ячеек (cell.plan), колонка «с планом», если он есть хоть у одной её строки; строка с
-    оценками без плана квартала — тоже «интервал без плана». Колонка в пределах месяца плана ячеек не имеет
-  */
+  
+
   const own = (index) => shown.calibration.rows.map(({ cells }) => cells[index]).filter((cell) => cell.plan !== undefined);
   const quarter = columns.some((_, index) => own(index).length > 0);
   const legendPlans = quarter
@@ -766,7 +732,7 @@ function heatmapView(context, shown, rerender, cutTabs, lead) {
     : columnPlans;
   const gaps = quarter && columns.some((_, index) => own(index).some((cell) => cell.plan === null && cell.voc !== null));
   view.append(heatmapToolbar(context, legendPlans, columns, rerender, cutTabs, lead, { quarter, gaps }));
-  /* Подсказка — вне прокрутки карты: иначе у верхней строки её срезал бы край области прокрутки */
+   
   const tooltip = chartTooltip({ centered: true });
   const table = element('table', 'heatmap');
   const rowTotals = shown.heatmap.rows.some((row) => Number.isFinite(row.period?.damage));
@@ -801,7 +767,7 @@ function noCategories() {
   });
 }
 
-/* Кнопки порции строк; горизонтальная прокрутка карты сохраняется */
+ 
 function moreButtons({ limit, total, setLimit, rerender }) {
   const buttons = element('div', 'heatmap-pagination__actions');
   const keepScroll = (change) => {
@@ -821,7 +787,7 @@ function moreButtons({ limit, total, setLimit, rerender }) {
   return buttons;
 }
 
-/* J-11: строки — порциями по десять; у версий — тоже, одним списком (J-149 с секциями платформ отменён). Итог — в подвале */
+ 
 function paginatedView(context, part, page, rerender, cutTabs, lead = []) {
   const shown = {
     ...part,
@@ -844,10 +810,8 @@ function paginatedView(context, part, page, rerender, cutTabs, lead = []) {
   return view;
 }
 
-/*
-  Режим цвета, разрез и платформы перерисовывают карту с теми же колонками: горизонтальная прокрутка остаётся на месте,
-  иначе смена «План / Урон / Влияние» уводила карту к первому дню. Масштаб меняет колонки — его перерисовка без этого
-*/
+
+
 function keepHeatmapScroll(block, render) {
   const restoreScroll = rememberScroll(block.element, '.heatmap-scroll');
   render();
@@ -855,7 +819,7 @@ function keepHeatmapScroll(block, render) {
   return block.element;
 }
 
-/* Переключатель ОС версий: «Обе / Android / iOS»; при одной ОС в срезе выбирать нечего — его нет */
+ 
 function versionOsTabs(found, rerender) {
   if (found.length < 2) return [];
   return [segmented({
@@ -873,7 +837,7 @@ const focusParameters = (context) => (context.state.focus ? [['Выбранна�
 
 export function renderAntidrivers(block, context) {
   block.setTitle('Ключевые срезы');
-  /* J-40: период общий с графиком и календарём — выбирается в шапке «Динамики VOC» (J-?) */
+   
   const period = context.periodControl?.shared ? null : { ...context.period, picker: context.periodControl };
   const viewContext = focusedContext(context);
   const dimensions = DIMENSION_KEYS.map((key) => DIMENSIONS.find((dimension) => dimension.key === key)).filter(Boolean);
@@ -894,9 +858,9 @@ export function renderAntidrivers(block, context) {
       keepHeatmapScroll(block, () => renderAntidrivers(block, context));
     },
   });
-  /* Версии: ОС среза (фильтр шапки сужает выбор), из них — выбранная переключателем или обе */
+   
   const isVersion = isVersionCut();
-  /* «Роли 2»: ОС карты — фильтр страницы, поэтому своего переключателя у «Версий» там нет */
+   
   const platforms = context.state.page === ROLE_FOCUS_PAGE
     ? platformTabs({ dimensions: context.dimensions, filters: context.state.filters, onChange: (values) => context.setFilter('os', values) })
     : null;
@@ -904,10 +868,10 @@ export function renderAntidrivers(block, context) {
   if (selectedVersionOs !== VERSION_OS_BOTH && (platforms || !found.includes(selectedVersionOs))) selectedVersionOs = VERSION_OS_BOTH;
   const shownOs = selectedVersionOs === VERSION_OS_BOTH ? found : [selectedVersionOs];
   const page = pageFor(block, context, isVersion ? shownOs : null);
-  /* Шаг группы аналитики, «Кварталы» — тоже кварталами, даже при двух-трёх колонках; без группы — автоматический по периоду */
+   
   const scale = context.step ?? groupStep(null, viewContext.period, context.analyst);
   const versionParameters = isVersion && shownOs.length ? [['ОС версий', shownOs.map(osName).join(', ')]] : [];
-  /* В шапке — период блока; выбранный день и окно его сравнения — на кнопке сброса даты */
+   
   const head = (heatmap = null) => block.setHead({
     ...(period ? { period } : {}),
     controls: controls(context),
@@ -937,16 +901,14 @@ export function renderAntidrivers(block, context) {
   const project = isVersion
     ? (row) => [versionRowKey(row)]
     : (row) => dimension.values(row, viewContext.reference);
-  /*
-    J-112: у версий каждая ОС считается отдельно — частотность, урон и влияние внутри своей платформы: номера версий
-    независимы, и знаменатель другой платформы их бы смешал. Оценки ОС — `context.select` того же периода с фильтром `os`
-  */
+  
+
   const partOf = (os) => {
     const slice = os
       ? context.select({ from: viewContext.period.from, to: viewContext.period.to, filters: withFilter(context.state.filters, 'os', [osName(os)]) }).rows
       : viewContext.slice;
     const ranked = frequentElements(slice, project, viewContext.label, dimension.key);
-    /* J-11: наиболее частотные элементы текущего периода, сначала десять. */
+     
     const heatmap = buildHeatmap(slice, viewContext.period, scale, project, ranked.map(({ key }) => key));
     if (!context.analyst) {
       const damages = periodDamages(ranked, slice);
@@ -969,7 +931,7 @@ export function renderAntidrivers(block, context) {
     block.setContent(withCut(isCategoryCut() ? noCategories() : noElements(), cutTabs, lead));
     return;
   }
-  /* Выгрузка — все строки, а не раскрытые; ключ строки версии несёт платформу */
+   
   head(heatmap);
   block.setContent(paginatedView(viewContext, part, page, rerender, cutTabs, lead));
 }

@@ -1,4 +1,4 @@
-/* Шкала Y в сотых: круглый шаг из ряда, не больше семи подписей (B-01) */
+ 
 const STEPS = [5, 10, 20, 25, 50, 100];
 const MAX_TICKS = 7;
 const MIN_SPAN = 20;
@@ -51,7 +51,7 @@ export function plotPoints(series, { width, height, min, max }) {
   }));
 }
 
-/* Контрольная точка в пределах сегмента: кривая не рисует экстремум, которого нет в данных, и не выходит за шкалу */
+ 
 const withinSegment = (y, start, end) => Math.min(Math.max(y, Math.min(start.y, end.y)), Math.max(start.y, end.y));
 
 function runSegments(run) {
@@ -109,7 +109,7 @@ export function areaPaths(points, baseline) {
   });
 }
 
-/* Пропуск интервала — пунктирный мост между соседними участками: ряд читается одной линией, а пропуск виден (D-54) */
+ 
 export function gapPaths(points) {
   const runs = continuousRuns(points);
   return runs.slice(1).map((run, index) => {
@@ -118,11 +118,11 @@ export function gapPaths(points) {
   });
 }
 
-/* Точки нарисованной линии и мостов не дальше step друг от друга: препятствие для подписей без измерения пути в DOM */
+ 
 export function curveSamples(points, step) {
   const runs = continuousRuns(points);
   const distance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-  /* Скорость кривой Безье не больше трёх длин самого длинного плеча её ломаной: шаг по t с запасом */
+   
   const along = (reach, at) => {
     const steps = Math.max(1, Math.ceil(reach / step));
     return Array.from({ length: steps }, (_, index) => at(index / steps));
@@ -146,14 +146,14 @@ const overlaps = (a, b, gap) => a.x < b.x + b.width + gap && b.x < a.x + a.width
 const within = (box, bounds) => box.x >= bounds.x && box.y >= bounds.y
   && box.x + box.width <= bounds.x + bounds.width && box.y + box.height <= bounds.y + bounds.height;
 
-/* Подпись берёт первое свободное место из своих; экстремуму, которому иначе некуда, разрешено лечь на линию (B-03) */
+ 
 export function placeLabels(labels, { marks, line, bounds, gap = 0 }) {
   const taken = [...marks];
   const crossings = (box) => line.filter((point) => overlaps(box, { ...point, width: 0, height: 0 }, gap)).length;
   const open = (box) => within(box, bounds) && !taken.some((other) => overlaps(box, other, gap));
   return labels.map(({ boxes, extreme }) => {
     let choice = boxes.findIndex((box) => open(box) && crossings(box) === 0);
-    /* Экстремум без чистого места ложится туда, где линия задевает его меньше всего */
+     
     if (choice < 0 && extreme) {
       const fits = boxes.map((box, index) => ({ index, cost: open(box) ? crossings(box) : Infinity })).filter(({ cost }) => cost < Infinity);
       choice = fits.reduce((best, fit) => (best && best.cost <= fit.cost ? best : fit), null)?.index ?? -1;
@@ -163,7 +163,7 @@ export function placeLabels(labels, { marks, line, bounds, gap = 0 }) {
   });
 }
 
-/* Порядок подписей значений: при коллизии остаётся экстремум — сначала минимум и максимум ряда, затем пики и впадины по выраженности */
+ 
 export function labelOrder(values) {
   const finite = values.filter(Number.isFinite);
   const [min, max] = [Math.min(...finite), Math.max(...finite)];
@@ -181,7 +181,7 @@ export function labelOrder(values) {
     .sort((left, right) => ranks[right].level - ranks[left].level || ranks[right].prominence - ranks[left].prominence || left - right);
 }
 
-/** Точки, которым нужна подпись значения: ряд не длиннее `all` шагов, с пропусками, — каждая, длиннее — минимум, максимум и крайние; важные — первыми. */
+ 
 export function keyPoints(values, all) {
   const order = labelOrder(values);
   if (values.length <= all || !order.length) return order;
@@ -190,7 +190,7 @@ export function keyPoints(values, all) {
   return [...new Set([at(Math.min(...finite)), at(Math.max(...finite)), Math.min(...order), Math.max(...order)])];
 }
 
-/** Столбец наведения каждой точки: до середины шага к соседям, крайние — до края области построения. */
+ 
 export function hitColumns(points, width) {
   return points.map(({ x }, index) => ({
     left: index > 0 ? (points[index - 1].x + x) / 2 : 0,
@@ -198,23 +198,20 @@ export function hitColumns(points, width) {
   }));
 }
 
-/* Шкала числа оценок справа: два круглых шага из ряда 1 · 2 · 2,5 · 5 × 10ⁿ, верх не ниже максимума столбика */
+ 
 const COUNT_STEPS = [1, 2, 2.5, 5];
 
 export function countAxis(maxCount, steps = 2) {
   const need = Math.max(Number(maxCount) || 0, 1) / steps;
   const power = 10 ** Math.floor(Math.log10(need));
-  /* Шаг — целое число оценок: 2,5 оценки на подписи оси читаются как ошибка */
+   
   const step = [...COUNT_STEPS, 10].map((factor) => factor * power)
     .find((candidate) => candidate >= need && Number.isInteger(candidate)) ?? Math.ceil(need);
   return { max: step * steps, ticks: Array.from({ length: steps + 1 }, (_, index) => index * step) };
 }
 
-/*
-  J-86: шаг шкалы урона — в баллах VOC, «круглый» и не мельче показанной сотой.
-  J-97: верх шкалы — сам максимум, а не следующий круглый шаг: разница столбиков занимает всю высоту.
-  Основание остаётся нулём, высоты столбиков пропорциональны урону. Отметки — круглые значения не выше максимума
-*/
+
+
 export function damageAxis(maxDamage, steps = 2) {
   const peak = Math.max(Number(maxDamage) || 0, 0.01);
   const need = peak / steps;
@@ -225,10 +222,8 @@ export function damageAxis(maxDamage, steps = 2) {
   return { max: peak, ticks };
 }
 
-/*
-  Подписи дат — каждая k-я точка с шагом не уже подписи и зазора. Крайние прижаты к краю области и
-  выступают внутрь на всю ширину, поэтому до соседа им нужно полторы подписи; последняя точка подписана всегда.
-*/
+
+
 export function xLabelIndices(width, length, labelWidth, gap = 16) {
   if (length <= 1) return length ? [0] : [];
   const spacing = width / (length - 1);
@@ -241,16 +236,13 @@ export function xLabelIndices(width, length, labelWidth, gap = 16) {
   return indices;
 }
 
-/* Плашка перекрестья у оси — по центру своей отметки, но целиком внутри отведённого отрезка */
+ 
 export function pillStart(center, size, min, max) {
   return Math.min(Math.max(center - size / 2, min), max - size);
 }
 
-/*
-  Тон линии относительно коридора плана меняется плавно по высоте, а не скачком на границе (J-15, Figma 3204:2951):
-  зелёный выше → серый в коридоре → красный ниже. `fade` — ширина перехода в единицах области построения.
-  Общий для графика динамики и широкой линии дайджеста (J-160)
-*/
+
+
 export function planZoneStops(top, bottom, height, fade) {
   const half = fade / 2;
   const inner = Math.min(half, (bottom - top) / 2);
@@ -259,10 +251,10 @@ export function planZoneStops(top, bottom, height, fade) {
     .map(([y, zone]) => ({ offset: offset(y), zone }));
 }
 
-/* Прямоугольники пересекаются, с зазором `gap` вокруг первого */
+ 
 const cardsOverlap = (a, b, gap) => a.x - gap < b.x + b.width && b.x < a.x + a.width + gap && a.y - gap < b.y + b.height && b.y < a.y + a.height + gap;
 
-/* Ломаная линии VOC проходит через прямоугольник с зазором: отрезки между точками, проверка шагом в 2 px */
+ 
 function lineCrosses(rect, line, gap) {
   const box = { x: rect.x - gap, y: rect.y - gap, width: rect.width + gap * 2, height: rect.height + gap * 2 };
   const inside = (x, y) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
@@ -280,13 +272,8 @@ function lineCrosses(rect, line, gap) {
   return false;
 }
 
-/**
- * Раскладка карточек событий (неделя 16–22.11): карточка по центру своей даты (у края — прижата внутрь), в одном из
- * рядов `rows` (верх карточки в координатах области); с `height` ряды берутся по всей высоте области. Ряды — сначала
- * подальше от линии VOC в этой дате. Карточка не ложится на другую карточку и на линию; не нашлось места — карточки
- * нет (событие остаётся точкой полосы). Ставится не больше `limit` карточек в порядке `candidates` (от крупного).
- * Ширина — `candidate.width` (карточка по своему тексту), без неё — `card.width`.
- */
+
+
 export function placeCards(candidates, { xs, line = [], width, height = 0, rows: given, card, gap = 4, limit = 5 }) {
   const rows = given ?? [];
   if (!given) for (let y = gap; y + card.height + gap <= height; y += card.height + gap) rows.push(y);

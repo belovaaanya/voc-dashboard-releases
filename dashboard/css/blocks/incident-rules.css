@@ -1,4 +1,4 @@
-/* «Подбор инцидентов»: шапка страницы во всю ширину, под ней четыре правила сеткой 2 × 2 */
+
 .page-view[data-page='incidents'] > .column {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -93,7 +93,7 @@
   gap: calc(var(--space-1) / 2);
 }
 
-/* Подпись недели шире столбика: колонка не растёт под неё, а подпись выходит вправо */
+
 .incident-bars__item {
   display: grid;
   grid-template-rows: auto calc(var(--space-10) * 2) auto;
@@ -114,7 +114,7 @@
   visibility: hidden;
 }
 
-/* Столбик — как у оценок на графике «Динамика VOC» (R-12, R-30): четверть шага, гаснет к оси; нуля не видно */
+
 .incident-bars__bar {
   align-self: end;
   width: 25%;

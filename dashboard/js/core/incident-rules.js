@@ -1,7 +1,5 @@
-/**
- * «Подбор инцидентов»: правила с настраиваемыми порогами на всей выгрузке канала — сколько инцидентов и в каком
- * периоде дало бы каждое. Контракт и значения по умолчанию — `docs/blocks-incident-rules.md`.
- */
+
+
 
 import { VERSION_CHANNEL, numberedVersionKey, offersVersions, versionOs, versionOsChoices } from './antidrivers.js';
 import { ignoredCauseKey } from './analytical-causes.js';
@@ -31,16 +29,14 @@ export const OS_CUT = 'os';
 export const VERSION_CUT = 'version';
 export const CUTS = [CHANNEL_CUT, SEGMENT_CUT, TRIGGER_CUT, OS_CUT, VERSION_CUT];
 const CUT_SEPARATOR = '.';
-/** Разрезы правил: `cut` — один или несколько через точку, `segment.version`. */
+ 
 export const cutsOf = (cut) => String(cut ?? '').split(CUT_SEPARATOR);
-/** Разрезы одной строкой в порядке `CUTS`: состав один — строка одна; ни одного известного — канал. */
+ 
 export const cutText = (cuts) => CUTS.filter((cut) => cuts.includes(cut)).join(CUT_SEPARATOR) || CHANNEL_CUT;
 export const STEPS = ['week', 'month', 'quarter'];
 
-/*
-  Значения по умолчанию — пороги действующих правил календаря. `max` — предел смысла (VOC — от 1 до 5), а не ползунка:
-  ползунок кончается там, где в данных остаётся последний инцидент (`paramRange`)
-*/
+
+
 export const RULE_PARAMS = {
   planGap: { rule: PLAN_RULE, min: 0.01, max: 4, step: 0.01, initial: PLAN_DROP_GAP },
   planRatings: { rule: PLAN_RULE, min: 5, max: 5000, step: 5, initial: PLAN_DROP_MIN_RATINGS },
@@ -64,7 +60,7 @@ export function snapParam(key, value) {
   return roundDelta(min + Math.round((clamped - min) / step) * step);
 }
 
-/** Полный набор настроек из любого входа: неизвестное — по умолчанию, числа — в границах и на шаге ползунка. */
+ 
 export function normalizeRules(raw = {}) {
   const source = raw ?? {};
   return {
@@ -74,7 +70,7 @@ export function normalizeRules(raw = {}) {
   };
 }
 
-/** Настройки для URL: только отличия от значений по умолчанию, `cut:trigger,planGap:0.1`; без отличий — пустая строка. */
+ 
 export function rulesToText(raw) {
   const rules = normalizeRules(raw);
   const initial = normalizeRules();
@@ -92,18 +88,18 @@ const projections = {
   [SEGMENT_CUT]: (row) => [NOT_SEGMENTS.has(row.segment) ? null : row.segment],
   [TRIGGER_CUT]: (row) => row.operations ?? [],
   [OS_CUT]: (row) => [osName(versionOs(row))],
-  /* Версия приложения внутри ОС: «Android 5.12» — версии самой операционной системы в выгрузке нет */
+   
   [VERSION_CUT]: (row) => [numberedVersionKey(row)],
 };
 
-/** Разрезы, которые есть у канала: ОС и версии приложения — только у мобильного (`J-112`, `J-118`). */
+ 
 export function cutsFor(channelRows, channel) {
   const mobile = channel === VERSION_CHANNEL;
   return CUTS.filter((cut) => (cut === OS_CUT ? mobile && versionOsChoices(channelRows).length > 0
     : cut !== VERSION_CUT || offersVersions(channelRows, channel)));
 }
 
-/* Версий десятки, и многие живут неделю: берутся все с достаточным объёмом, а не топ — новая плохая версия в топ не попадает */
+ 
 function versionKeys(rows) {
   return breakdown(rows, projections[VERSION_CUT])
     .filter(({ key, mentions }) => key !== UNLABELLED && mentions >= MIN_EVENT_RATINGS)
@@ -130,10 +126,8 @@ const CHANNELS_KEPT = 2;
 const histories = recentSources(CHANNELS_KEPT);
 const combined = recentSources(CHANNELS_KEPT);
 
-/**
- * Оценки разрезов по дням и неделям: считаются один раз на канал и разрез, ползунки меняют только правила. `parts` —
- * истории выбранных разрезов: каждая проверяется сама по себе, и включённый разрез не меняет инциденты остальных.
- */
+
+
 export function ruleHistory({ channelRows, reference, channel, cut }) {
   if (!channelRows.length) return null;
   const sameReference = (cached) => cached.reference === reference;
@@ -193,7 +187,7 @@ function eventOf(key, run, firedAt) {
   };
 }
 
-/* Правило срабатывает в день, когда серия набрала и длину, и объём */
+ 
 function firingDay(run, minDays, minRatings) {
   let ratings = 0;
   const index = run.findIndex(({ sample }, at) => {
@@ -224,7 +218,7 @@ function planEvents({ series, days, plans }, { gap, minDays, minDayRatings }) {
   return events;
 }
 
-/* Серии снижений от числа дней не зависят: помнятся по порогу, ползунок дней только отбирает длинные */
+ 
 const dropRunsByShare = new WeakMap();
 function dropRuns(history, share) {
   if (!dropRunsByShare.has(history)) dropRunsByShare.set(history, new Map());
@@ -243,7 +237,7 @@ function findDropRuns({ series, days }, share) {
       run = [];
     };
     days.forEach((date, index) => {
-      /* День без оценок серию не рвёт — как у «Крит. снижения» */
+       
       if (!samples[index]) return;
       const verdict = verdicts[at][index];
       if (verdict?.direction === BELOW) run.push({ date, sample: samples[index], gap: -verdict.delta });
@@ -261,13 +255,13 @@ const dropEvents = (history, { share, minDays }) => dropRuns(history, share)
 function declineEvents({ series, weeks }, { gap, span }) {
   const verdicts = declineVerdictsAcross(series.map((item) => item.weeks), { weeks: span, minDecline: gap });
   return series.flatMap(({ key, weeks: samples }, at) => declineRuns(verdicts[at]).map(({ first, last }) => {
-    /* Отрыв — за весь показанный спуск: последнее окно начинается, когда VOC уже просел, и занизило бы его */
+     
     const covered = samples.slice(first + 1 - span, last + 1);
     const { start, end } = trendEnds(covered);
     return {
       key, from: weeks[first + 1 - span].from, to: weeks[last].to, firedAt: weeks[first].to, length: last - first + span,
       ratings: covered.reduce((total, week) => total + (week?.n ?? 0), 0), voc: end, gap: start - end,
-      /* Состав — по концу спуска: за всё окно разрезы ещё не просели */
+       
       days: Array.from({ length: 7 * DECLINE_EDGE_WEEKS }, (_, index) => shiftDay(weeks[last].from, index - 7 * (DECLINE_EDGE_WEEKS - 1))),
     };
   }));
@@ -275,16 +269,16 @@ function declineEvents({ series, weeks }, { gap, span }) {
 
 const DAYS_IN_MONTH = 365.25 / 12;
 
-/* Почему правило не считается: «0 инцидентов» и «посчитать нельзя» — разные ответы */
+ 
 export const NO_PLAN = 'no-plan';
 export const SHORT_HISTORY = 'short-history';
-/* Истории хватает, но объёма для правила нет ни у одного разреза: версии живут меньше полугода */
+ 
 export const SPARSE_SLICES = 'sparse-slices';
 
-/* Дни, в которые правило могло сработать хотя бы у одного разреза: в остальных «0 инцидентов» было бы неправдой */
+ 
 const planDates = ({ days, plans, series }, ratings) => days.filter((_, index) => plans[index] && series.some((item) => item.days[index]?.n >= ratings));
 const declineDates = ({ weeks, series }, span) => weeks.filter((_, index) => series.some((item) => hasDeclineWindow(item.weeks, index, span))).map(({ to }) => to);
-/* Окно «Снижения» от ползунков не зависит */
+ 
 const dropDatesOf = new WeakMap();
 function dropDates(history) {
   if (!dropDatesOf.has(history)) {
@@ -318,11 +312,8 @@ const detectors = {
   [DECLINE_RULE]: (history, rules) => declineEvents(history, { gap: rules.declineGap, span: rules.declineWeeks }),
 };
 
-/**
- * Инциденты правила и их число по периодам. Инцидент попадает в один период — тот, в котором правило сработало.
- * `byCut` — сколько дал каждый разрез; `null` — правило не могло сработать ни у одного его значения.
- * `unavailable` — причина, по которой правило на этих данных не считается; тогда инцидентов нет и столбцов тоже.
- */
+
+
 export function evaluateRule(rule, rawRules, history) {
   const rules = normalizeRules(rawRules);
   const tested = testedDates(rule, rules, history);
@@ -341,7 +332,7 @@ export function evaluateRule(rule, rawRules, history) {
 const countsOf = new WeakMap();
 const COUNTS_LIMIT = 5000;
 
-/** Сколько инцидентов даст правило: тот же расчёт, что у `evaluateRule`, без столбцов; помнится по порогам правила. */
+ 
 export const countIncidents = (rule, rules, { parts }) => parts.reduce((total, part) => total + countInCut(rule, rules, part), 0);
 
 function countInCut(rule, rules, history) {
@@ -358,7 +349,7 @@ function countInCut(rule, rules, history) {
 const gridValue = (key, index) => roundDelta(RULE_PARAMS[key].min + index * RULE_PARAMS[key].step);
 const gridIndex = (key, value) => Math.round((value - RULE_PARAMS[key].min) / RULE_PARAMS[key].step);
 
-/* Последняя точка сетки от `low` (она срабатывает) до `high`, где правило ещё срабатывает: чем строже порог, тем меньше инцидентов */
+ 
 function lastFiringIndex(fires, low, high) {
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
@@ -376,10 +367,8 @@ function lastFiring(key, rules, history) {
   const last = gridIndex(key, max);
   const fires = firesWith({});
   if (key !== 'dropShare' || rules.dropDays <= CRITICAL_DROP_EVENT_DAYS) return fires(0) ? gridValue(key, lastFiringIndex(fires, 0, last)) : null;
-  /*
-    Длинная серия «Снижения» может появиться и при более строгом пороге: прежняя серия перестаёт быть событием и
-    возвращается в обычный разброс. Край одиночных дней верен всегда, под ним длинные серии ищутся по точкам
-  */
+  
+
   const single = firesWith({ dropDays: 1 });
   if (!single(0)) return null;
   const points = profileValues(key, { min: gridValue(key, 0), max: gridValue(key, lastFiringIndex(single, 0, last)) }, EDGE_POINTS).map((value) => gridIndex(key, value));
@@ -387,11 +376,8 @@ function lastFiring(key, rules, history) {
   return at === -1 ? null : gridValue(key, lastFiringIndex(fires, points[at], at + 1 < points.length ? points[at + 1] - 1 : points[at]));
 }
 
-/**
- * Границы ползунка по данным: от наименьшего порога до последнего, при котором остаётся хоть один инцидент, если
- * остальные пороги правила не трогать. `dataMax: null` — с ними инцидентов нет при любом значении. Выбранное значение
- * всегда внутри границ: ползунок не меняет порог сам. Окно затяжного снижения ограничено длиной истории.
- */
+
+
 export function paramRange(key, rawRules, history) {
   const rules = normalizeRules(rawRules);
   const { min, max, step, initial } = RULE_PARAMS[key];
@@ -403,7 +389,7 @@ export function paramRange(key, rawRules, history) {
   return { min, max: Math.max(dataMax ?? initial, rules[key]), dataMax };
 }
 
-/** Пороги профиля: не больше `limit` точек сетки от края до края диапазона. */
+ 
 export function profileValues(key, { min, max }, limit) {
   const last = gridIndex(key, max) - gridIndex(key, min);
   const points = Math.min(limit, last + 1);
@@ -411,13 +397,11 @@ export function profileValues(key, { min, max }, limit) {
   return Array.from({ length: points }, (_, index) => gridValue(key, gridIndex(key, min) + Math.round((index * last) / (points - 1))));
 }
 
-/* Меньше оценок внутри инцидента — VOC разреза там случаен */
+ 
 export const MEMBER_MIN_RATINGS = 5;
 
-/**
- * Что просело внутри инцидента по остальным разрезам: `{ cut, key, voc, ratings, drag }`, сильнее тянущие — первыми.
- * `drag` — сколько баллов отрыва инцидента дал разрез: его оценки ниже уровня, с которым сравнивало правило.
- */
+
+
 export function incidentMembers(event, history) {
   const { reference, rowsByDay, cuts } = history;
   const { cut } = event;

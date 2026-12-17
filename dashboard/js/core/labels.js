@@ -1,14 +1,7 @@
-/*
-  Человекочитаемые подписи приходят из справочника `labels` в `reference.json`;
-  нет подписи — показываем код (D-02).
 
-  Формат: { "<измерение>": { "<код>": "<подпись>" } } (data-model §7), где
-  измерение — канонический id (`channel`, `segment`, …). Русские названия из
-  листа `labels` приводит к ним конвертер: словарь соответствия живёт в одном
-  месте, и это не браузер (D-39).
-*/
 
-/* J-10: подписи сравниваются без регистра и лишних пробелов; ё и тире сводятся только там, где источник их путает */
+
+ 
 const DASH_CHARS = '‐‑‒–—−';
 const DASHES_TO_HYPHEN = new RegExp(`[${DASH_CHARS}]`, 'gu');
 const DASHES_TO_SPACE = new RegExp(`[\\s\\-${DASH_CHARS}]+`, 'gu');
@@ -21,7 +14,7 @@ export function normalizeLabel(value, { yo = false, dashes = null } = {}) {
   return text;
 }
 
-/* Справочник один на загрузку, а подписи нужны в каждом расчёте: функция строится один раз на reference */
+ 
 const byReference = new WeakMap();
 let withoutReference = null;
 

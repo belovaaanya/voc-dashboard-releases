@@ -3,7 +3,7 @@ import { element } from '../ui/dom.js';
 let activeClose = null;
 let sequence = 0;
 const GAP = 8;
-/* Зазор сбоку от курсора: стрелка указателя не ложится на текст */
+ 
 const SIDE_GAP = 16;
 
 export function closeHoverTooltip() {
@@ -38,7 +38,7 @@ function hidePanel(panel) {
   }
 }
 
-/** Под целью от `at.left`, у нижнего края окна — над ней, а когда тесно и там и там — сбоку от `at`; в окне целиком. */
+ 
 export function tooltipPosition({ box, at, size, view }) {
   const inside = (value, length, limit) => Math.max(GAP, Math.min(value, limit - length - GAP));
   const below = box.bottom + GAP;
@@ -59,16 +59,14 @@ function placePanel(panel, box, at) {
 
 const pointOf = ({ clientX }) => ({ left: clientX, right: clientX });
 
-/**
- * Подсказка в верхнем слое: её не обрезают прокрутка карточки и соседние блоки. Открывается у курсора, с клавиатуры — у цели.
- * Для длинной цели: `follow` — идёт за курсором по горизонтали и пропускает его к строке ниже, `anchor()` — элемент внутри цели, у которого встать при фокусе.
- */
+
+
 export function hoverTooltip(target, lines, { follow = false, anchor } = {}) {
   const panel = tooltipPanel();
   if (follow) panel.classList.add('summary-tooltip--follow');
   target.setAttribute('aria-description', lines.join('\n'));
   panel.append(...lines.map((line, index) => element('span', index ? 'summary-tooltip__line' : 'summary-tooltip__title', line)));
-  // Описание читается даже при закрытой подсказке.
+   
   if (panel.hasAttribute('popover')) target.append(panel);
   let timer;
   let byFocus = false;
@@ -86,7 +84,7 @@ export function hoverTooltip(target, lines, { follow = false, anchor } = {}) {
   };
   const place = (at) => placePanel(panel, target.getBoundingClientRect(), at);
   const anchorBox = () => (anchor?.() ?? target).getBoundingClientRect();
-  /* Tab сам прокручивает страницу к цели: подсказка фокуса едет за ней, пока цель в окне */
+   
   const onScroll = () => {
     const { top, bottom } = target.getBoundingClientRect();
     if (byFocus && bottom > 0 && top < innerHeight) place(anchorBox());
@@ -110,7 +108,7 @@ export function hoverTooltip(target, lines, { follow = false, anchor } = {}) {
     timer = setTimeout(close, 150);
     timer.unref?.();
   };
-  /* `hoverThrough` передаёт наведение событием без координат — тогда, как при фокусе, место у цели */
+   
   target.addEventListener('pointerenter', (event) => show(event.clientX ? pointOf(event) : target.getBoundingClientRect()));
   target.addEventListener('focus', () => show(anchorBox(), true));
   if (follow) {
@@ -139,26 +137,24 @@ const clipped = (node) => {
   for (let parent = node.parentElement, depth = 0; parent && depth < CLIP_DEPTH; parent = parent.parentElement, depth += 1) around.push(parent);
   return around.some(cuts);
 };
-/* Неразрывные пробелы и разделители между тегами — не отличие текста */
+ 
 const bare = (text) => text.replace(/[\s·]+/g, '');
 
-/** Полный текст `overflowTitle` уже виден целиком: многоточия нет ни у узла, ни внутри, ни у ближайших родителей. */
+ 
 export function shownInFull(node, hint) {
   if (node.dataset?.overflowTitle === undefined || typeof getComputedStyle !== 'function') return false;
-  /* «Выписк…раздела»: обрезано посередине самим текстом (antidrivers.js) */
+   
   return bare(node.textContent).includes(bare(hint)) && !clipped(node);
 }
 
-/** Текст подсказки: обрезанное имя строки (`data-overflow-lead`) — первой строкой, пока оно обрезано. */
+ 
 export function hintText(node, hint) {
   const lead = node.dataset?.overflowLead;
   return lead && clipped(node) ? `${lead}\n${hint}` : hint;
 }
 
-/**
- * Атрибут `title` — той же подсказкой и сразу: свою браузер показывает с задержкой.
- * На время показа `title` пуст — пустой гасит нативную; его смену или снятие кодом ловит MutationObserver.
- */
+
+
 export function titleTooltips(root = document) {
   const panel = tooltipPanel();
   const text = element('span', 'summary-tooltip__text');
@@ -182,7 +178,7 @@ export function titleTooltips(root = document) {
     hidePanel(panel);
     if (activeClose === release) activeClose = null;
   };
-  /* Пока `title` пуст, screen reader читает подсказку из `aria-description` */
+   
   const describe = (value) => {
     if (described || !target.hasAttribute('aria-description')) {
       target.setAttribute('aria-description', value);
@@ -197,7 +193,7 @@ export function titleTooltips(root = document) {
     target = null;
     described = false;
   };
-  /* Код сменил или снял `title`, пока подсказка открыта */
+   
   function absorb() {
     const value = target?.getAttribute('title');
     if (value === null) {

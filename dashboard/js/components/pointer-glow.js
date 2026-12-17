@@ -7,31 +7,29 @@ const REDUCED = ['(prefers-reduced-motion: reduce)', '(prefers-reduced-transpare
 const SETTLED = 0.5;
 const LONGEST_FRAME = 50;
 const HOME = { x: 0, y: 0 };
-/* Угол тянется к курсору на эту долю пути и дальше своего предела не уходит */
+ 
 const CORNER_PULL = 0.2;
 
-/** Шаг к цели за `elapsed` мс: доля пути не зависит от частоты кадров. */
+ 
 export function followStep(current, target, elapsed, follow) {
   if (!(follow > 0) || Math.abs(target - current) < SETTLED) return target;
   return current + (target - current) * (1 - Math.exp(-elapsed / follow));
 }
 
-/** Сдвиг свечения нижнего левого угла к курсору: не дальше `reach` вправо и вверх и никогда за кромку карточки. */
+ 
 export function cornerLean(pointer, box, reach) {
   const towards = (distance) => Math.min(Math.max(distance, 0) * CORNER_PULL, reach);
   return { x: towards(pointer.x - box.left), y: -towards(box.top + box.height - pointer.y) };
 }
 
-/* Купол — сдвиг от своего места у середины нижней кромки */
+ 
 function targetOf({ pointer, reach }, box) {
   if (reach !== null) return cornerLean(pointer, box, reach);
   return { x: pointer.x - box.left - box.width / 2, y: pointer.y - box.top - box.height };
 }
 
-/**
- * Отклик карточки на курсор, один обработчик на страницу: свечение самой карточки `.pointer-lean-host` тянется к курсору
- * и возвращается на место; с `--corner` — угол, в пределах `--pointer-lean-reach`.
- */
+
+
 export function pointerGlow(root = document, win = globalThis) {
   if (typeof win.matchMedia !== 'function') return;
   const mouse = win.matchMedia(MOUSE);

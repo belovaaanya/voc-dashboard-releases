@@ -1,23 +1,21 @@
-/**
- * «Затяжное снижение»: наклон недельного VOC за окно в кварталах — спуск, которого не видно ни по дням, ни по
- * неделям. Почему такое правило и как оно проверено — `docs/blocks-incident-rules.md`.
- */
+
+
 
 import { shiftDay, weekdayOf } from './dates.js';
 import { benjaminiHochberg, studentTail } from './significance.js';
 
-/** Действующие пороги календаря событий; на странице «Подбор инцидентов» — значения ползунков по умолчанию. */
+ 
 export const DECLINE_WEEKS = 26;
 export const DECLINE_GAP = 0.05;
 
 export const DECLINE_ALPHA = 0.01;
-/** Неделя с меньшим числом оценок не участвует: её VOC — разброс. */
+ 
 export const DECLINE_MIN_WEEK_RATINGS = 30;
-/** Доля недель окна с достаточным объёмом, без которой тренд не оценивается. */
+ 
 export const DECLINE_MIN_COVERAGE = 0.8;
-/** Тревоги с перерывом меньше стольких недель — одно затяжное снижение. */
+ 
 export const DECLINE_MERGE_WEEKS = 4;
-/** Последние столько недель окна должны быть ниже первых стольких же. */
+ 
 export const DECLINE_EDGE_WEEKS = 4;
 const CLIP = 2.5;
 const MAX_AUTOCORRELATION = 0.8;
@@ -41,17 +39,15 @@ function fitLine(points) {
   return { slope, spreadX, residuals, at: (x) => centerY + slope * (x - centerX) };
 }
 
-/* Одна провальная неделя не делает тренд: остаток дальше 2,5 обычных отклонений прижимается к этой границе */
+ 
 function withoutSpikes(points) {
   const { residuals, at } = fitLine(points);
   const limit = CLIP * 1.4826 * median(residuals.map(Math.abs));
   return points.map(({ x }, index) => ({ x, y: at(x) + Math.max(-limit, Math.min(limit, residuals[index])) }));
 }
 
-/*
-  Соседние недели похожи: без поправки на это ошибка наклона занижена. На остатках линии короткого ряда сама оценка
-  похожести занижена примерно на (2 + 4r) / n — прибавляем
-*/
+
+
 function autocorrelation(residuals) {
   const total = sum(residuals.map((value) => value ** 2));
   if (total < EPSILON) return 0;
@@ -61,7 +57,7 @@ function autocorrelation(residuals) {
 
 const mondayOf = (date) => shiftDay(date, -((weekdayOf(date) + 6) % 7));
 
-/** Недели с полными буднями: оборванная крайняя неделя исказила бы конец тренда, а воскресенье без оценок — нет. */
+ 
 export function wholeWeeks(from, to) {
   const weeks = [];
   let start = mondayOf(from) === from ? from : shiftDay(mondayOf(from), 7);
@@ -75,12 +71,12 @@ export function wholeWeeks(from, to) {
 const weekPoint = (week, x) => (week && week.n >= DECLINE_MIN_WEEK_RATINGS ? [{ x, y: week.mean }] : []);
 const enoughWeeks = (points, length) => points.length >= Math.max(2 * DECLINE_EDGE_WEEKS, length * DECLINE_MIN_COVERAGE);
 
-/** Есть ли у ряда окно с достаточным объёмом, которое кончается неделей `index`: без него «0 снижений» означало бы «не проверяли». */
+ 
 export function hasDeclineWindow(series, index, weeks) {
   return index + 1 >= weeks && enoughWeeks(series.slice(index + 1 - weeks, index + 1).flatMap(weekPoint), weeks);
 }
 
-/** Тренд окна: `decline` — на сколько баллов линия опустилась от первой недели к последней, `p` — случайность спуска. */
+ 
 export function declineOf(span) {
   const raw = span.flatMap(weekPoint);
   if (!enoughWeeks(raw, span.length)) return null;
@@ -97,16 +93,14 @@ export function declineOf(span) {
 
 const onScale = (voc) => Math.min(5, Math.max(1, voc));
 
-/** Линия тренда всего спуска: значения в первую и последнюю неделю. У края шкалы прямая выходит за неё, VOC — нет. */
+ 
 export function trendEnds(span) {
   const line = fitLine(withoutSpikes(span.flatMap(weekPoint)));
   return { start: onScale(line.at(0)), end: onScale(line.at(span.length - 1)) };
 }
 
-/**
- * Вердикты рядов по неделям: для каждой недели — тренд окна, которое ею кончается, или `null`, если окна ещё нет.
- * Поправка Бенджамини — Хохберга — на все ряды, проверенные в ту же неделю, как у «Крит. снижения».
- */
+
+
 export function declineVerdictsAcross(seriesList, { weeks, minDecline }) {
   const length = Math.max(0, ...seriesList.map((series) => series.length));
   const verdicts = seriesList.map(() => []);
@@ -114,14 +108,14 @@ export function declineVerdictsAcross(seriesList, { weeks, minDecline }) {
     const tests = seriesList.map((series) => (index + 1 < weeks ? null : declineOf(series.slice(index + 1 - weeks, index + 1))));
     const threshold = benjaminiHochberg(tests.filter(Boolean).map(({ p }) => p), DECLINE_ALPHA);
     tests.forEach((test, at) => {
-      /* Без оценок в саму неделю спуск не продолжается: иначе событие тянулось бы за последние оценки разреза */
+       
       verdicts[at].push(test && { ...test, declining: weekPoint(seriesList[at][index]).length > 0 && test.lower && test.decline >= minDecline - EPSILON && test.p <= threshold });
     });
   }
   return verdicts;
 }
 
-/** Тревоги подряд — одно событие: `first` и `last` — номера недель первой и последней тревоги. */
+ 
 export function declineRuns(verdicts) {
   const runs = [];
   verdicts.forEach((verdict, index) => {

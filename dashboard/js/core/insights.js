@@ -1,7 +1,5 @@
-/**
- * Инсайты — дневные аномалии `D-47` текущего среза с оценкой по правилу `D-49`:
- * насколько изменение серьёзно и хорошо ли оно. Методика — `docs/calc-core.md`.
- */
+
+
 
 import { ABOVE, BELOW, COMPLAINT_DIMENSIONS, VOC_METRIC, compareAnomalies, tableValue } from './anomalies.js';
 import { BELOW_PLAN } from './plan.js';
@@ -20,23 +18,23 @@ export const SHARP = 'sharp';
 export const MINOR = 'minor';
 export const UNMEASURED = 'unmeasured';
 
-/** С какого отклонения в σ изменение резкое, а не незначительное (`D-49`). */
+ 
 const SHARP_DEVIATION = 2;
 
-/** Спад частотности разреза — оценки пропадают, рост — просто больше обращений (`D-49`). */
+ 
 const TONES = {
   [VOC_SUBJECT]: { [BELOW]: NEGATIVE, [ABOVE]: POSITIVE },
   [VOLUME_SUBJECT]: { [BELOW]: NEGATIVE, [ABOVE]: NEUTRAL },
   [COMPLAINT_SUBJECT]: { [BELOW]: POSITIVE, [ABOVE]: NEGATIVE },
 };
 
-/** Что считает трек: VOC, объём оценок разреза или упоминания проблемы. */
+ 
 export function anomalySubject({ metric, dimension }) {
   if (metric === VOC_METRIC) return VOC_SUBJECT;
   return COMPLAINT_DIMENSIONS.has(dimension) ? COMPLAINT_SUBJECT : VOLUME_SUBJECT;
 }
 
-/** Рост числа оценок разреза сам по себе не хорош и не плох (R-51): календарь и расчётный вывод его не показывают. */
+ 
 export function isVolumeRise(anomaly) {
   return anomalySubject(anomaly) === VOLUME_SUBJECT && anomaly.direction === ABOVE;
 }
@@ -55,14 +53,12 @@ export function describeAnomaly(anomaly) {
 
 const TONE_RANK = { [NEGATIVE]: 0, [POSITIVE]: 1, [NEUTRAL]: 2 };
 
-/* Строка без оценки агента выше той, которую он сам назвал неважной (`D-51`) */
+ 
 const IMPORTANCE_RANK = { high: 0, medium: 1, low: 3 };
 const importanceRank = ({ importance }) => IMPORTANCE_RANK[importance] ?? 2;
 
-/**
- * «Влияние»: сначала важность по ответу агента, затем падения ниже плана, негатив, позитив и нейтральное,
- * внутри — по силе в σ (ровное окно — в конце: у измеримой аномалии |σ| больше ширины коридора).
- */
+
+
 export function sortInsights(insights, mode = 'influence') {
   const copy = [...insights];
   if (mode === 'chronology') return copy.sort(compareAnomalies);
@@ -81,10 +77,8 @@ export function sortInsights(insights, mode = 'influence') {
 
 const answerKey = ({ date, channel, metric, dimension, item }) => JSON.stringify([date, channel, metric, dimension, item]);
 
-/**
- * Ответ агента относится к строке, если совпали ключ строки таблицы аномалий и её значение:
- * ответ на другую выгрузку или опечатка в ключе не подпишут чужие числа (`D-51`).
- */
+
+
 export function attachAgentAnswers(insights, answers, label) {
   if (!answers?.length) return insights;
   const byKey = new Map(answers.map((answer) => [answerKey(answer), answer]));

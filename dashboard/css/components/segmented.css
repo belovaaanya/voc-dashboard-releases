@@ -1,6 +1,6 @@
-/* ── Сегментный переключатель (C-03, Figma 3204:2881, каналы — 3204:2686) ── */
 
-/* По ширине содержимого; своя группа наложения — едущая рамка выбора над фоном, но под текстом всех табов */
+
+
 .segmented {
   isolation: isolate;
   display: inline-flex;
@@ -34,7 +34,7 @@
   transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
 }
 
-/* Ширина под акцентное начертание заранее: выбор таба не сдвигает соседей */
+
 .segmented__tab::after {
   content: attr(data-label);
   height: 0;
@@ -44,7 +44,7 @@
   letter-spacing: var(--tracking-caption-strong);
 }
 
-/* J-135: подпись и значки смысла в одну строку; ширина под жирное — у подписи (::after), значки добавляются к ней */
+
 .segmented__row {
   display: inline-flex;
   align-items: center;
@@ -66,7 +66,7 @@
   flex: 0 0 auto;
 }
 
-/* Треугольник занимает половину своего квадрата 16 × 16: два значка стоят вплотную */
+
 .segmented__icon + .segmented__icon {
   margin-inline-start: calc(-1 * var(--space-1));
 }
@@ -79,11 +79,7 @@
   color: var(--color-positive);
 }
 
-/*
-  Каналы — макет дизайнера 11.11: pill-дорожка шапки (поверхность и рамка 1 px общие с периодом и фильтрами), поле 2 px.
-  Выбранная плашка стоит на 3 px от краёв дорожки со всех сторон: с прежними полем 0 и рамками 0,5 + 0,5 отступы сверху,
-  снизу и слева были разными
-*/
+
 .segmented--lg {
   height: var(--header-control-height);
   gap: 0;
@@ -94,7 +90,7 @@
   box-shadow: inset 0 1px 0 var(--filter-highlight);
 }
 
-/* Размер варианта — до состояний: при равной специфичности hover и выбор побеждают порядком */
+
 .segmented--lg .segmented__tab {
   height: var(--channel-tab-height);
   min-width: 58px;
@@ -115,13 +111,13 @@
   background-color: var(--row-hover);
 }
 
-/* Недоступный таб — общей прозрачностью (J-63) и без подсветки, но наведение доходит до него: подсказка объясняет, почему */
+
 .segmented__tab[aria-disabled='true'] {
   pointer-events: auto;
   cursor: not-allowed;
 }
 
-/* Выбранный таб отличается рамкой и начертанием, а не только цветом (D-26); рамка — отдельный слой, чтобы переезжать между табами (D-56) */
+
 .segmented__tab[aria-selected='true'] {
   color: var(--color-text-strong);
   font: var(--type-caption-strong);
@@ -139,22 +135,21 @@
   box-shadow: var(--control-raised-edge);
 }
 
-/* Выбранный канал — на инвертированной плашке: акцент другой темы; ::after держит ширину под то же начертание — вкладки не прыгают */
+
 .segmented--lg .segmented__tab::after,
 .segmented--lg .segmented__tab[aria-selected='true'] {
   font: var(--type-caption-inverse);
   letter-spacing: var(--tracking-caption-inverse);
 }
 
-/* Дорожка канала и в плотном варианте (R-50) */
+
 @media (prefers-reduced-transparency: reduce) {
   .segmented--lg {
     background: var(--filter-surface-solid);
   }
 }
 
-/* Выбранный канал — светлая плашка с тёмным текстом (макет дизайнера 11.11; до него — рамка J-45, V-54): канал задаёт всю
-   страницу и читается первым. Рамка плашки — внутри неё, поэтому от краёв дорожки ровно поле + рамка дорожки */
+
 .segmented--lg .segmented__tab[aria-selected='true'] {
   color: var(--channel-selected-text);
 }
@@ -165,7 +160,7 @@
   box-shadow: 0 1px 3px var(--channel-selected-shadow);
 }
 
-/* Вариант `caption`: подпись слева от табов, тише значения; `--secondary` — подпись сортировки «Топ проблем» */
+
 .segmented-field {
   display: inline-flex;
   align-items: center;

@@ -1,21 +1,18 @@
-/*
-  «Доступна новая версия» в десктопном приложении (docs/desktop-app.md, «Обновления»).
-  Приложение само смотрит последний релиз на GitHub; окно только показывает итог и
-  по кнопке просит установить. Узел один на страницу, как у «Обновить данные».
-*/
+
+
 
 import { noticeBar } from '../components/notice-bar.js';
 import { isLocalHost, postJson, request } from '../io/desktop.js';
 
 const API_APP = 'api/app';
 const API_INSTALL = 'api/app/update/install';
-/* Проверка релиза идёт в приложении параллельно с открытием окна: ответ GitHub приходит позже страницы */
+ 
 const POLL_MS = [5_000, 30_000, 120_000];
 const POLL_LATER_MS = 30 * 60_000;
 
 let control = null;
 
-/* Подпись — версия, а не «обновление»: продакт видит, на что именно меняется приложение */
+ 
 export function updateLabel(version) {
   return `Доступна версия ${version}`;
 }
@@ -31,12 +28,12 @@ function buildControl() {
       if (result.failed) {
         const [error] = result.errors;
         text.textContent = error?.hint ?? 'Не удалось обновить приложение.';
-        /* Новая версия уже установлена, не вышел только перезапуск: повторять установку незачем */
+         
         install.hidden = error?.code === 'restart';
         install.disabled = false;
       }
     } catch {
-      /* Приложение закрылось на перезапуск раньше ответа — это успех, а не ошибка */
+       
     }
   });
 
@@ -55,7 +52,7 @@ function buildControl() {
   return item;
 }
 
-/** Уведомление об обновлении для строки шапки или null вне приложения. */
+ 
 export function appUpdateControl() {
   if (!isLocalHost(globalThis.location?.hostname)) return null;
   control ??= buildControl();

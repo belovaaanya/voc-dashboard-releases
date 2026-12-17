@@ -1,7 +1,5 @@
-/*
-  Страница «Сравнение выборок» (docs/blocks-rollout.md): список пинов с названием и датой начала, сравнение клиентов раскатки и остальных,
-  продукты, триггеры, проблемы и категории негатива обеих групп. Продукт раскатки может быть любым. Период и фильтры — шапки дашборда. Расчёт — core/rollout.js, списки — state/rollouts.js
-*/
+
+
 
 import { EMPTY, ERROR, LOADING } from '../shell/block.js';
 import { compareChart, compareLegend } from '../components/compare-lines.js';
@@ -35,18 +33,18 @@ const PAGE_ROWS = 10;
 const CLIENTS = ['клиент', 'клиента', 'клиентов'];
 const CUTS = [{ value: 'products', label: 'Продукты' }, { value: 'triggers', label: 'Триггеры' }, { value: 'problems', label: 'Проблемы' },
   { value: 'categories', label: 'Категории негатива' }];
-/* Версии — только в канале с версиями приложения (АБМ), как разрез «Версии» ключевых срезов */
+ 
 const VERSIONS_CUT = { value: 'versions', label: 'Версии' };
-/* Платформа версий: по умолчанию обе одним списком, как на страницах ролей; уход с разреза «Версии» сбрасывает выбор */
+ 
 const OS_BOTH = 'both';
 const OS_OPTIONS = [{ value: OS_BOTH, label: 'Обе' }, { value: OS_ANDROID, label: 'Android' }, { value: OS_IOS, label: 'iOS' }];
 let selectedOs = OS_BOTH;
 
-/* Открытая форма: `{ id, name, date, text, message, form }`; пришли пины или сменился период — узел формы тот же, ввод и фокус на месте */
+ 
 let draft = null;
-/* Контекст последней отрисовки: форма переживает смену периода и фильтров, а её кнопки не должны вернуть прежние */
+ 
 let latest = null;
-/* Список не записался в хранилище окна: сказать, что он пропадёт после закрытия */
+ 
 let storedFailed = false;
 let selectedCut = 'products';
 let shownRows = PAGE_ROWS;
@@ -61,7 +59,7 @@ function button(text, className, action, onClick) {
   return node;
 }
 
-/* Второе нажатие подтверждает: удалённый список вернёт только повторная загрузка */
+ 
 function removeButton(onRemove) {
   let timer = null;
   const node = button('Удалить', 'rollout__button', 'rollout-remove', () => {
@@ -96,7 +94,7 @@ function parsedText({ pins, rejected, duplicates }) {
   ].filter(Boolean).join(' · ');
 }
 
-/* Пины файла дописываются в поле: видно, что загружено, и список можно поправить до сохранения */
+ 
 function fileControl(area, save, isOpen, onRead, onError) {
   const input = element('input', 'visually-hidden');
   input.type = 'file';
@@ -112,7 +110,7 @@ function fileControl(area, save, isOpen, onRead, onError) {
     save.disabled = true;
     try {
       const { pins, rejected } = await readPinFile(file);
-      /* Форму отменили, пока файл читался: его пины не должны попасть в другой список */
+       
       if (!isOpen()) return;
       area.value = [area.value.trim(), pins.join('\n')].filter(Boolean).join('\n');
       onRead(rejected);
@@ -213,7 +211,7 @@ const openForm = (rollout = null) => {
   draft = { id: rollout?.id ?? null, name: rollout?.name ?? '', date: rollout?.date ?? '', text: rollout?.pins.join('\n') ?? '', message: '' };
 };
 
-/* Несколько раскаток — табами под заголовком: в шапке длинные названия переносили заголовок и кнопки */
+ 
 function rolloutTabs(context, list, current) {
   return segmented({
     label: 'Раскатка',
@@ -256,10 +254,8 @@ function matchCaption(current, pins) {
 
 const API_PINS = 'api/data/pins';
 
-/*
-  Пины есть в каждой выгрузке НИБ и АБМ, но данные прежней версии приложения собраны без них: приложение достаёт их из
-  загруженных файлов само, пока продакт заполняет форму. Узел один на страницу: смена фильтра не сбрасывает сообщение
-*/
+
+
 let preparing = null;
 function preparingNode() {
   if (preparing) return preparing;
@@ -290,15 +286,15 @@ export function renderRollout(block, context) {
   const foreign = Boolean(state.rollout) && !current;
   if (!list.length && !draft) openForm();
   const tabs = !draft && list.length > 1;
-  /* Название раскатки — в теле: заголовок карточки уходит в отзыв приложения, а в названии может быть клиент */
+   
   block.setTitle('Сравнение выборок');
   block.setHead({ controls: draft ? [] : headControls(block, context, current) });
-  /* Список загружается и без пинов в данных: форма от них не зависит */
+   
   if (pins.status === 'error' && !draft) {
     block.setState(ERROR, pins.error);
     return;
   }
-  /* Подготовка начинается, пока продакт заполняет форму */
+   
   const notice = pins.status === 'ready' && !pins.data ? preparingNode() : null;
   if (draft?.form?.isConnected) return;
   const body = element('div', 'rollout');
@@ -314,11 +310,11 @@ export function renderRollout(block, context) {
   block.setContent(body);
 }
 
-/* Разбиение и строки — для последних срезов: «Показать ещё» и смена разреза не считают статистику заново */
+ 
 const splits = recentCache(4);
 const cutRows = recentCache(CUTS.length + OS_OPTIONS.length);
 
-/* Группы текущей раскатки; `null` — сравнивать нечего, и карточка скрыта: причину говорит первая карточка страницы */
+ 
 function comparisonOf(context) {
   const { period, pins, slice, state } = context;
   const current = currentRollout(state.rollout);
@@ -332,7 +328,7 @@ function comparisonOf(context) {
       data: pins.data,
       date,
       split: splitByPins(slice, current.pins, pins.data, kind, date),
-      /* Те же клиенты списка и остальные, но до раскатки: отличались ли они и без неё */
+       
       earlier: earlier && { period: earlier, ...compareGroups(splitByPins(context.select(earlier).rows, current.pins, pins.data, kind)) },
     };
   }, ({ data }) => data === pins.data);
@@ -340,7 +336,7 @@ function comparisonOf(context) {
 
 const VERDICT_WORDS = { differs: 'вряд ли случайна', same: 'может быть случайной', few: 'мало данных' };
 
-/** Разница групп: тон — только когда она вряд ли случайна, иначе цвет обещал бы вывод, которого нет; надёжность названа и словом. */
+ 
 function differenceNode(value, verdict, { shape = DELTA_SHAPES.voc, growth = GROWTH.good, large = false } = {}) {
   const shown = shape.round(value);
   const direction = trendOf(shown);
@@ -356,7 +352,7 @@ function verdictText({ verdict, delta: { voc } }) {
   return verdict === 'differs' ? `${lead}, и разница вряд ли случайна` : `${lead}, но разница может быть случайной`;
 }
 
-/* Клиенты списка могли отличаться и без раскатки: вывод о ней без этой проверки обманул бы */
+ 
 function earlierText({ period, verdict, delta: { voc } }) {
   const days = formatInterval(period);
   if (verdict === 'few') return `Отличались ли клиенты списка до раскатки (${days}), не проверить: мало клиентов с оценками.`;
@@ -366,7 +362,7 @@ function earlierText({ period, verdict, delta: { voc } }) {
 
 const groupsText = (date) => `В раскатке — оценки клиентов списка с ${formatDate(date)}. Вне раскатки — все клиенты до этой даты, а с неё — клиенты не из списка.`;
 
-/* Группа крупно, как карточка метрик главной: число, под ним выборка */
+ 
 function groupNode(key, stats, change = null) {
   const node = element('div', `metric rollout-group rollout-group--${key}`);
   const count = element('span', 'metric__meta', `${formatRatings(stats.count)} · ${formatCount(stats.clients)} ${plural(stats.clients, CLIENTS)}`);
@@ -407,7 +403,7 @@ export function renderRolloutCompare(block, context) {
 
 const DYNAMICS_STEPS = SCALE_OPTIONS.filter(({ value }) => value !== 'quarter');
 const dynamicsStep = periodScaleMemory();
-/* Шаг, при котором в периоде одна точка, не предлагается: график с одной точкой не динамика */
+ 
 const stepsFor = (period) => DYNAMICS_STEPS.filter(({ value }) => buildTimeSeries([], period, value).length > 1);
 
 export function renderRolloutDynamics(block, context) {
@@ -417,7 +413,7 @@ export function renderRolloutDynamics(block, context) {
   const chosen = dynamicsStep.scaleFor(context.period, rolloutScale(context.period));
   const scale = steps.some(({ value }) => value === chosen) ? chosen : rolloutScale(context.period);
   const series = split?.inside.rows.length ? rolloutSeries(split, context.period, scale) : null;
-  /* Одна точка — не динамика: её уже показывает карточка выше */
+   
   block.element.hidden = !series || series.points.length < 2;
   if (block.element.hidden) return;
   block.setTitle('Динамика VOC');
@@ -430,7 +426,7 @@ export function renderRolloutDynamics(block, context) {
       renderRolloutDynamics(block, context);
     },
   })].filter(Boolean) });
-  /* Отдельные шаги не проверяются: цвет — только у просвета в сторону вывода за весь период. */
+   
   const { verdict, delta: { voc } } = compareGroups(split);
   const direction = verdict === 'differs' ? trendOf(DELTA_SHAPES.voc.round(voc)) : null;
   const at = date ? rolloutMark(series.points, date) : null;
@@ -461,7 +457,7 @@ function withCount({ value, count }, format) {
   return [number, element('span', 'rollout-table__count', formatCount(count))];
 }
 
-/* Шкала полосок подписана в шапке колонки краями */
+ 
 function scaleHead(scale, format) {
   const node = element('span', 'rollout-scale');
   node.setAttribute('aria-hidden', 'true');
@@ -469,7 +465,7 @@ function scaleHead(scale, format) {
   return node;
 }
 
-/* Под разницей — вывод словом: цвета мало. Случайную не подписываем: таких большинство, подпись стала бы шумом */
+ 
 function differenceCell(row, view) {
   const nodes = [differenceNode(row.delta, row.verdict, view)];
   if (row.delta !== null && row.verdict !== 'same') {
@@ -523,7 +519,7 @@ export function renderRolloutCuts(block, context) {
   }
   const view = CUT_VIEWS[selectedCut];
   const redraw = () => renderRolloutCuts(block, context);
-  /* Платформы — из обеих групп: фильтр ОС в шапке сужает выбор, а при одной платформе выбирать нечего */
+   
   const platforms = selectedCut === VERSIONS_CUT.value ? versionOsChoices([...split.inside.rows, ...split.outside.rows]) : [];
   if (selectedOs !== OS_BOTH && !platforms.includes(selectedOs)) {
     selectedOs = OS_BOTH;
@@ -549,7 +545,7 @@ export function renderRolloutCuts(block, context) {
       redraw();
     },
   })] });
-  /* Одна ОС в срезе (фильтр шапки) — её версии без метки платформы, как в ключевых срезах, какой бы выбор ни стоял */
+   
   const os = platforms.length === 1 ? platforms[0] : selectedOs === OS_BOTH ? null : selectedOs;
   const rows = cutRows(split, `${selectedCut} ${os}`, () => view.rows(split, context.reference, os));
   const page = (count) => {
@@ -563,7 +559,7 @@ export function renderRolloutCuts(block, context) {
     shown: shownRows, total: rows.length, page: PAGE_ROWS, moreClass: 'rollout-more', collapseClass: 'rollout-collapse',
     onMore: () => page(shownRows + PAGE_ROWS), onCollapse: () => page(PAGE_ROWS),
   }));
-  /* Строка платформы под вкладками есть у всех разрезов: у «Версий» в ней переключатель ОС, у остальных — пустое место той же высоты, и таблица не прыгает */
+   
   const platformRow = element('div', 'rollout-cuts__platforms');
   if (osTabs) platformRow.append(osTabs);
   body.append(platformRow, element('p', 'rollout__caption', bindShortWords(`${view.note} ${COLOUR_NOTE}`)), gapTable(rows.slice(0, shownRows), view, context.label), paging);

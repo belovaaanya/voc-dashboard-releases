@@ -1,7 +1,5 @@
-/*
-  «Роли 2»: ряд плиток ролей — название, как считается, VOC периода с дельтой, оценки и сколько из них с обратной связью.
-  Нажатие выбирает роль для блоков ниже; выбрана всегда одна. Документ — docs/blocks-role-focus.md
-*/
+
+
 import { ROLE_ORDER, roleRule } from '../core/digest.js';
 import { formatCount, formatShare, formatVoc } from '../core/format.js';
 import { negativeFeedback, voc, vocDelta } from '../core/metrics.js';
@@ -10,11 +8,10 @@ import { emptyValue } from '../components/empty-value.js';
 import { hoverTooltip } from '../components/hover-tooltip.js';
 import { statusPanel } from '../components/status-panel.js';
 import { appendAll, element } from '../ui/dom.js';
-import { ruleCaption } from './digest.js';
 import { roleAvatar } from '../components/role-avatar.js';
 import { countGroupNode, forecastNode, leadNode, metaRowNode, pairNode, planToneValue, sufficiencyNode, valueNode } from './metric-card.js';
 
-/* Выбор перерисовывает плитки: фокус клавиатуры возвращается на выбранную */
+ 
 let refocusRole = null;
 
 function feedbackNode(rows) {
@@ -33,9 +30,9 @@ function feedbackNode(rows) {
 export const roleTile = (index) => (block, context) => {
   const role = ROLE_ORDER[index];
   const { state, setState, period, reference } = context;
-  const { match, rule, external } = roleRule(state.channel, role);
+  const { match, external } = roleRule(state.channel, role);
   block.setTitle(role);
-  block.setHead({ marker: roleAvatar(role), note: ruleCaption(rule) });
+  block.setHead({ marker: roleAvatar(role) });
   const selected = state.roleFocus === role;
   block.element.classList.toggle('inverse-card', selected);
   if (external) {
@@ -65,7 +62,7 @@ export const roleTile = (index) => (block, context) => {
       planToneValue(pairNode(formatVoc(value), leadNode(vocDelta(rows, previous), { strong: true }), undefined, { hint: forecast }), value, plan),
       metaRowNode(countGroupNode(rows.length, previous.length, period, { warning, unfinishedDelta: false }), feedbackNode(rows)));
   }
-  /* Название роли — в шапке вне кнопки: вместе с числами оно входит в доступное имя */
+   
   toggle.prepend(element('span', 'visually-hidden', `${role}. `));
   block.setContent(toggle);
   if (refocusRole === role) {

@@ -11,15 +11,15 @@ import { buildTimeSeries } from './timeseries.js';
 export const HIGHLIGHT_NONE = 'none';
 export const HIGHLIGHT_PLAN = 'plan';
 export const HIGHLIGHT_DAMAGE = 'damage';
-/** J-135: влияние — насколько VOC интервала выше, чем без оценок с элементом. */
+ 
 export const HIGHLIGHT_INFLUENCE = 'influence';
-/* Влияние меньше этого по модулю — около нуля: VOC без элемента на экране (два знака) почти не меняется, ячейка серая */
+ 
 export const INFLUENCE_NEUTRAL = 0.005;
 export const HIGHLIGHT_SHARE = 'share';
-/** J-38: частотность ДКО — число жалоб категории, подсвечена как доля и damage. */
+ 
 export const HIGHLIGHT_FREQUENCY = 'frequency';
 
-/* J-33: исключение только для расчётов ДКО антидрайверов, по ключу и подписи. */
+ 
 function refusedCategory(key, label) {
   return [key, label('category', key)].some(value => typeof value === 'string'
     && normalizeLabel(value) === 'клиент отказался говорить');
@@ -31,28 +31,26 @@ function antidriverCategoryValues(row, reference) {
   return categoryValues({ category }, reference).filter(key => !refusedCategory(key, label));
 }
 
-/* `ДКО` — категория основного негатива факта (`R-38`, `R-48`): не фильтр шапки, поэтому не в `DIMENSIONS` */
+ 
 export const CATEGORY_CUT = { key: 'category', title: 'Категории негатива', values: antidriverCategoryValues };
 
-/*
-  J-112: разрез версий приложения — только у АБМ, хотя версии бывают и у НИБ. Номера версий
-  iOS и Android независимы, поэтому разрез всегда по одной ОС: общей строки версии нет
-*/
+
+
 export const VERSION_CHANNEL = 'АБМ';
 export const VERSION_CUT = { key: 'app_version', title: 'Версии' };
 export const NO_VERSION = 'Без версии';
 
-/* Порядок ОС в переключателе разреза «Версии» и в параметрах выгрузки (J-213) */
+ 
 const VERSION_OS_ORDER = [OS_ANDROID, OS_IOS];
 
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
 
-/** Код ОС без учёта регистра: выгрузка пишет его по-разному, а другая ОС не входит ни в iOS, ни в Android. */
+ 
 export function versionOs(row) {
   return osCode(row.device_os);
 }
 
-/* В старой сборке без поля поиск идёт по всем оценкам канала: ответ один на массив оценок, а блок перерисовывается часто */
+ 
 const versionsFound = new WeakMap();
 
 export function offersVersions(rows, channel) {
@@ -61,7 +59,7 @@ export function offersVersions(rows, channel) {
   return versionsFound.get(rows);
 }
 
-/** ОС, которые есть в срезе: фильтр шапки сужает выбор, а не спорит с ним. */
+ 
 export function versionOsChoices(rows) {
   const found = new Set();
   for (const row of rows) {
@@ -72,12 +70,12 @@ export function versionOsChoices(rows) {
   return VERSION_OS_ORDER.filter((os) => found.has(os));
 }
 
-/** Строка версии — номер как есть. J-135: схлопывания «без последней цифры» больше нет. */
+ 
 export function versionKey(version) {
   return textOf(version) || NO_VERSION;
 }
 
-/* J-128: строка версии — платформа и номер вместе: номера iOS и Android независимы и не склеиваются */
+ 
 export function versionRowKey(row) {
   const os = versionOs(row);
   return os ? `${osName(os)} ${versionKey(row.app_version)}` : null;
@@ -88,12 +86,12 @@ export function splitVersionKey(key) {
   return space > 0 ? { os: key.slice(0, space), version: key.slice(space + 1) } : { os: null, version: key };
 }
 
-/** «Новый срез» календаря — только версия с номером: «Без версии» новой версией не бывает. */
+ 
 export function numberedVersionKey(row) {
   return textOf(row.app_version) ? versionRowKey(row) : null;
 }
 
-/* J-38: режима «Без подсветки» нет ни в одном разрезе */
+ 
 const ELEMENT_MODES = [HIGHLIGHT_PLAN, HIGHLIGHT_DAMAGE, HIGHLIGHT_INFLUENCE];
 const CATEGORY_MODES = [HIGHLIGHT_FREQUENCY, HIGHLIGHT_SHARE, HIGHLIGHT_DAMAGE];
 
@@ -101,30 +99,27 @@ export function highlightModes(cutKey) {
   return cutKey === CATEGORY_CUT.key ? CATEGORY_MODES : ELEMENT_MODES;
 }
 
-/** J-504: у категорий негатива по умолчанию доля, у остальных разрезов — «План». */
+ 
 export function defaultHighlight(cutKey) {
   return cutKey === CATEGORY_CUT.key ? HIGHLIGHT_SHARE : HIGHLIGHT_PLAN;
 }
 
-/** Режим, которого у разреза нет, сбрасывается на умолчание разреза (`R-48`, `J-38`). */
+ 
 export function highlightFor(cutKey, mode) {
   return highlightModes(cutKey).includes(mode) ? mode : defaultHighlight(cutKey);
 }
 
 const TOP_MARK = MARKS.at(-1);
 
-/** J-11: текущая частотность — уникальные оценки с элементом, без зависимости от VOC и прошлого периода. */
+ 
 export function frequentElements(ratings, project, label, dimension = 'trigger') {
   return breakdown(ratings, project)
     .filter(({ key }) => !ignoredCauseKey(dimension, key, label))
     .sort((left, right) => right.mentions - left.mentions || left.key.localeCompare(right.key, 'ru'));
 }
 
-/**
-  J-149 → один список: строки версий нескольких ОС — одной картой по частотности, как у одной ОС
-  (больше оценок — выше, при равенстве — по ключу). Ячейки каждая ОС считает сама: урон и влияние —
-  внутри своей платформы, номера версий iOS и Android независимы
-*/
+
+
 export function mergeVersionHeatmaps(parts) {
   const ranked = parts.flatMap((part) => part.ranked)
     .sort((left, right) => right.mentions - left.mentions || left.key.localeCompare(right.key, 'ru'));
@@ -141,7 +136,7 @@ export function buildHeatmap(ratings, period, scale, project, keys) {
   const groupsByColumn = columnRatings.map((rows) => new Map(breakdown(rows, project).map((group) => [group.key, group])));
 
   const columnVoc = columnRatings.map((rows) => voc(rows));
-  /* Квартал: оценки строки по месяцам, попавшим в период, — веса плана квартала (quarterPlan) */
+   
   const monthsByColumn = scale === 'quarter' ? columns.map((column, index) => monthMentions(columnRatings[index], column, project)) : null;
   const rows = keys.filter(key => !ignoredCauseKey('trigger', key)).map((key) => ({
     key,
@@ -160,10 +155,8 @@ export function buildHeatmap(ratings, period, scale, project, keys) {
   return { columns, rows };
 }
 
-/*
-  Месяцы колонки, обрезанные её границами, и группы строк в каждом. Код оценки, повторённый в другом месяце,
-  ячейка считает один раз (D-09) — и вес он даёт один раз, месяцу первой встречи: сумма весов = оценки ячейки
-*/
+
+
 function monthMentions(ratings, column, project) {
   const months = buildTimeSeries([], column, 'month').map(({ from, to }) => ({ from, to }));
   const seen = new Set();
@@ -174,11 +167,8 @@ function monthMentions(ratings, column, project) {
   }));
 }
 
-/**
- * План квартала для строки: среднее месячных коридоров, взвешенное по оценкам строки в каждом месяце.
- * Месяц без коридора или без оценок строки не участвует; не осталось ни одного — плана нет (null).
- * `planOfMonth({ from, to })` — коридор месяца по обычному правилу planFor. Месяцы и дни так не считаются.
- */
+
+
 export function quarterPlan(months = [], planOfMonth) {
   let weight = 0;
   let min = 0;
@@ -193,7 +183,7 @@ export function quarterPlan(months = [], planOfMonth) {
   return weight ? { min: min / weight, max: max / weight, weighted: true } : null;
 }
 
-/* Один проход вместо фильтра на столбец: столбцы идут подряд по датам и не пересекаются */
+ 
 function ratingsByColumn(ratings, columns) {
   const grouped = columns.map(() => []);
   for (const rating of ratings) {
@@ -216,7 +206,7 @@ function ratingsByColumn(ratings, columns) {
 
 const uniqueCount = (ratings) => new Set(ratings.map(({ voc_ccode: id }) => id)).size;
 
-/** Жалобы категории, доля среди жалоб с категорией и урон — часть разрыва `5 − VOC среза` по потерям категории (`R-48`, `J-110`). */
+ 
 function categoryGroups(ratings, reference) {
   const categorised = ratings.filter(row => CATEGORY_CUT.values(row, reference).length > 0);
   const total = uniqueCount(categorised);
@@ -233,7 +223,7 @@ function categoryGroups(ratings, reference) {
   return { total, sliceVoc, groups };
 }
 
-/** J-11: строки `ДКО` — по числу уникальных жалоб за текущий период. */
+ 
 export function rankCategories(ratings, limit = 10, reference = null) {
   return categoryGroups(ratings, reference).groups
     .sort((left, right) => right.complaints - left.complaints || left.key.localeCompare(right.key, 'ru'))
@@ -260,37 +250,32 @@ export function buildCategoryHeatmap(ratings, period, scale, keys, reference = n
   return { columns, rows, byCategory: true };
 }
 
-/** ПД-212: строка элемента, у которой за весь период оценок меньше порога `D-25`; у `ДКО` жалобы, а не оценки — не помечается. */
+ 
 export function fewRatingsRow(heatmap, row) {
   if (heatmap.byCategory) return false;
   return row.cells.reduce((sum, cell) => sum + cell.mentions, 0) < MINIMUM_RATINGS;
 }
 
-/** Пустая ячейка: у элемента — без оценок с ним, у `ДКО` — интервал без жалоб с категорией. */
+ 
 export function isBlankCell(heatmap, cell) {
   return heatmap.byCategory ? cell.share === null : cell.voc === null;
 }
 
-/** `D-46`: VOC интервала минус VOC с оценками элемента, поднятыми до высшей; `voc_ccode` уникален. */
+ 
 export function elementDamage(group, intervalSize) {
   if (intervalSize === 0) return null;
   return group ? (group.mentions * (group.voc - TOP_MARK)) / intervalSize : 0;
 }
 
-/**
- * Урон `D-46` каждого элемента за весь показанный период; `groups` — `frequentElements` по тем же оценкам.
- * VOC = 5 или нет оценок — терять нечего, урона нет (`null`).
- */
+
+
 export function periodDamages(groups, ratings) {
   const lossless = !ratings.length || voc(ratings) === TOP_MARK;
   return new Map(groups.map((group) => [group.key, lossless ? null : elementDamage(group, ratings.length)]));
 }
 
-/**
- * J-135: влияние — VOC интервала минус VOC того же интервала без оценок с элементом (оценка с несколькими
- * элементами уходит целиком). Без элемента VOC ниже — влияние положительное, выше — отрицательное.
- * Алгебраически m · (VOC элемента − VOC интервала) / (N − m); все оценки интервала с элементом — сравнивать не с чем.
- */
+
+
 export function influenceOf(group, intervalSize, intervalVoc) {
   if (!group || intervalSize === 0) return { influence: null, vocWithout: null };
   const rest = intervalSize - group.mentions;
@@ -299,7 +284,7 @@ export function influenceOf(group, intervalSize, intervalVoc) {
   return { influence: intervalVoc - vocWithout, vocWithout };
 }
 
-/** Отклонение от ближайшей границы коридора по показанным значениям (`D-22`); внутри коридора — ноль. */
+ 
 export function planDeviation(value, plan) {
   const status = planStatus(value, plan);
   if (status === BELOW_PLAN) return roundVoc(roundVoc(value) - roundVoc(plan.min));
@@ -316,7 +301,7 @@ function quantile(sorted, p) {
   return sorted[low] + (sorted[Math.ceil(index)] - sorted[low]) * (index - low);
 }
 
-/** Шкала подсветки тепловой карты: ниже Q75 — только рамка (`muted`), выше — сила 0,25…1 до Q95. Её же берёт VOC-дайджест. */
+ 
 export function colourScale(values) {
   const sorted = values.filter(value => value > 0).sort((a, b) => a - b);
   if (!sorted.length) return () => ({ strength: 0, muted: false });
@@ -330,17 +315,14 @@ export function colourScale(values) {
   };
 }
 
-/**
- * Зелёная плана — линейно по всему диапазону от верхней границы коридора до 5,00: без отсечки по квантилям,
- * иначе при большинстве ячеек у 5,00 шкала снова схлопывается в одну насыщенность. Отклонение у самой границы —
- * бледная, 5,00 — самая насыщенная.
- */
+
+
 function planGreenScale(anchor) {
-  /* Доля округлена: 0,2 / 0,2 в двоичной арифметике не всегда ровно 1, и 5,00 недотягивало бы до насыщения */
+   
   return magnitude => ({ strength: Math.min(1, Math.max(0, Math.round((magnitude / anchor) * 1e6) / 1e6)), muted: false });
 }
 
-/** План: квантили ограничены расстоянием до насыщенных VOC 4,00 / 4,85. */
+ 
 function planColourScale(values, anchor) {
   const sorted = values.filter(value => value > 0).sort((a, b) => a - b);
   if (!sorted.length) return () => ({ strength: 0, muted: false });
@@ -354,10 +336,8 @@ function planColourScale(values, anchor) {
   };
 }
 
-/*
-  Anchor — расстояние до насыщения: красная — от нижней границы коридора до 4,00, зелёная — от верхней границы
-  до 5,00. Порог 4,85 у зелёной насыщал карту уже при +0,05 над коридором: 4,82, 4,88 и 5,00 выглядели одинаково
-*/
+
+
 const PLAN_FLOOR = 4;
 const PLAN_CEILING = 5;
 function planAnchor(plans, negative) {
@@ -365,11 +345,11 @@ function planAnchor(plans, negative) {
     if (!Number.isFinite(plan?.min) || !Number.isFinite(plan?.max)) return [];
     return [Math.max(0.01, negative ? roundVoc(plan.min) - PLAN_FLOOR : PLAN_CEILING - roundVoc(plan.max))];
   });
-  // Один anchor на знак: одинаковое показанное отклонение имеет одинаковый цвет во всех колонках.
+   
   return distances.length ? Math.min(...distances) : 1;
 }
 
-/* План ячейки: свой у ячейки квартала (cell.plan, quarterPlan), иначе — коридор колонки */
+ 
 const cellPlan = (cell, columnPlans, index) => (cell.plan === undefined ? columnPlans[index] : cell.plan);
 
 function highlightValues(heatmap, mode, columnPlans) {
@@ -387,12 +367,12 @@ function highlightValues(heatmap, mode, columnPlans) {
   }));
 }
 
-/** Q75 / Q95 separately per sign; plan bounds saturation; calibration includes hidden rows. */
+ 
 export function highlightHeatmap(heatmap, mode, columnPlans = [], calibration = heatmap) {
   const measured = highlightValues(heatmap, mode, columnPlans);
   const values = highlightValues(calibration, mode, columnPlans).flat().filter(value => value !== null);
   const positiveIsBad = mode === HIGHLIGHT_SHARE || mode === HIGHLIGHT_FREQUENCY || (mode === HIGHLIGHT_DAMAGE && heatmap.byCategory);
-  /* Anchor — по коридорам всех ячеек калибровки: у колонок без своих планов ячеек это и есть коридоры колонок */
+   
   const plans = mode === HIGHLIGHT_PLAN ? calibration.rows.flatMap(({ cells }) => cells.map((cell, index) => cellPlan(cell, columnPlans, index))) : [];
   const negative = mode === HIGHLIGHT_PLAN
     ? planColourScale(values.map(value => -value), planAnchor(plans, true))

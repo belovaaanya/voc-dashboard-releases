@@ -1,7 +1,5 @@
-/*
-  Состояние дашборда живёт в query-параметрах и читается оттуда при загрузке —
-  URL единственный источник состояния (D-31).
-*/
+
+
 
 import { normalizedDays } from './chart-selection.js';
 import { DIMENSIONS } from '../core/dimensions.js';
@@ -19,55 +17,41 @@ const PARAM_FROM = 'from';
 const PARAM_TO = 'to';
 const PARAM_FOCUS = 'focus';
 
-/*
-  Блоки со своим периодом: параметры `<блок>-preset`, `<блок>-from`, `<блок>-to` рядом с общим периодом.
-  J-40: период `dynamics` — общий для блока аналитики (график, календарь, антидрайверы); свой период
-  антидрайверов снят, старые параметры `antidrivers-*` игнорируются.
-  Своего периода таблицы прямой речи (был `verbatim`, J-105) нет с недели 16–22.11: она живёт по периоду шапки;
-  старые параметры `verbatim-*` игнорируются, иначе тихо перебивали бы период шапки.
-  J-?: у «Топ проблем» свой период `problems` и свой шаг `problems-step` — контролы в шапке карточки, а не группы
-*/
+
+
 export const LOCAL_PERIOD_BLOCKS = ['dynamics', 'problems'];
 
-/*
-  Страницы ролей — вид главной по оценкам одной роли, роль задана страницей (docs/blocks-role-focus.md#страницы-ролей).
-  Порядок — порядок пунктов меню
-*/
+
+
 export const ROLE_PAGES = {
   'role-owner': 'Предприниматель',
   'role-accountant': 'Бухгалтер',
   'role-finexpert': 'Фин.эксперт',
   'role-boss': 'Альфа-Босс',
 };
-/* J-151: страницы дашборда — пункты меню */
+ 
 export const PAGES = ['roles', ...Object.keys(ROLE_PAGES), 'voc', 'analyst', 'roles2', 'rollout', 'features', 'digest', 'incidents'];
-/* Вид главной: блоки метрик, динамики и проблем; на нём стоят «Для аналитика», «Роли 2» и страницы ролей */
+ 
 export const DEFAULT_PAGE = 'voc';
-/* «Главная» продактов — страница ролей канала; адрес без `page` открывает её */
+ 
 export const HOME_PAGE = 'roles';
 export const rolePageOf = (role) => Object.keys(ROLE_PAGES).find((page) => ROLE_PAGES[page] === role) ?? null;
-/*
-  «Для аналитика» — та же главная с теми же фильтрами и срезом, но блоки показывают продвинутые режимы и колонки.
-  Режим живёт в URL (`page=analyst`): ссылка на срез и ссылка пункта меню его сохраняют. Блок проверяет
-  `context.analyst`; что прятать на главной, решает он сам
-*/
+
+
 export const ANALYST_PAGE = 'analyst';
-/* «Роли 2» — вид главной по оценкам одной роли: плитки ролей вместо карточек метрик (docs/blocks-role-focus.md) */
+ 
 export const ROLE_FOCUS_PAGE = 'roles2';
-/** Какой вид страницы показывать: у «Для аналитика», «Роли 2» и страниц ролей он общий с главной. */
+ 
 export const viewOf = (page) => (page === ANALYST_PAGE || page === ROLE_FOCUS_PAGE || Object.hasOwn(ROLE_PAGES, page) ? DEFAULT_PAGE : page);
-/*
-  Отдельной страницы «Обратная связь» нет с недели 16–22.11: таблица прямой речи — внизу «Для аналитика».
-  Старая ссылка `page=feedback` (или `page=verbatim`) и ссылка с прежним периодом таблицы `verbatim-*` открывают
-  «Для аналитика»; к таблице её прокручивает main.js (`opensTable`)
-*/
+
+
 const LEGACY_TABLE_PAGES = new Set(['feedback', 'verbatim']);
-/** Старая ссылка вела на таблицу прямой речи: открыть «Для аналитика» и прокрутить к таблице. */
+ 
 export function opensTable(search) {
   const params = new URLSearchParams(search);
   return LEGACY_TABLE_PAGES.has(params.get('page')) || [...params.keys()].some((key) => key.startsWith('verbatim-'));
 }
-/* Случайный id списка раскатки; сам список — в хранилище окна (state/rollouts.js), в ссылку не попадает */
+ 
 const ROLLOUT_ID = /^[\da-f]{8}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const VALID_PRESETS = new Set([...PRESETS, 'custom']);
@@ -93,7 +77,7 @@ export function readState(search = window.location.search) {
     kind: params.get('detail-kind'), id: params.get('detail-id'),
     days: (params.get('detail-days') ?? '').split(','),
   });
-  /* J-128: выбранный антидрайвер — строка или ячейка карты */
+   
   const driver = normalizeDriver({
     cut: params.get('driver-cut'), key: params.get('driver-key'),
     from: params.get('driver-from'), to: params.get('driver-to'),
@@ -115,10 +99,10 @@ export function readState(search = window.location.search) {
     ...(detailEvent ? { detailEvent } : {}),
     ...(driver ? { driver } : {}),
     ...(params.has('days') ? { days: normalizedDays(params.get('days').split(',')) } : {}),
-    /* J-?: шаг карточки «Динамика, события и антидрайверы»; у «Топ проблем» — свой; неизвестный — автоматический */
+     
     ...(isStep(params.get('step')) ? { step: params.get('step') } : {}),
     ...(isStep(params.get('problems-step')) ? { problemsStep: params.get('problems-step') } : {}),
-    /* J-151: страница и месяц дайджеста; тема «Детализации» ушла вместе с карточкой */
+     
     page: PAGES.includes(params.get('page')) ? params.get('page') : opensTable(search) ? ANALYST_PAGE : HOME_PAGE,
     ...(MONTH.test(params.get('month') ?? '') ? { month: params.get('month') } : {}),
     ...(params.get('role-focus') ? { roleFocus: params.get('role-focus') } : {}),
@@ -134,7 +118,7 @@ export function toSearch(state) {
   if (state.page && state.page !== HOME_PAGE && PAGES.includes(state.page)) params.set('page', state.page);
   if (state.channel) params.set(PARAM_CHANNEL, state.channel);
   if (state.month && MONTH.test(state.month)) params.set('month', state.month);
-  /* У страницы роли роль задана самой страницей */
+   
   if (state.roleFocus && state.page === ROLE_FOCUS_PAGE) params.set('role-focus', state.roleFocus);
   const rules = rulesToText(state.rules);
   if (rules) params.set('rules', rules);
@@ -186,11 +170,8 @@ export function writeState(state) {
   window.history.pushState(null, '', toSearch(state));
 }
 
-/*
-  Достроенное по умолчанию состояние дописывается в URL без новой записи в
-  истории: иначе пересланная ссылка без ?channel покажет получателю его первый
-  канал, а не срез отправителя (D-31)
-*/
+
+
 export function syncState(state) {
   window.history.replaceState(null, '', toSearch(state));
 }
@@ -199,11 +180,8 @@ export function onStateChange(handler) {
   window.addEventListener('popstate', () => handler(readState()));
 }
 
-/*
-  Точечная замена одного измерения: блок, который ставит свой фильтр, не должен
-  знать про остальные и уж тем более их пересобирать. Пустой список убирает
-  параметр целиком — иначе в URL остаётся `segment=` без значения.
-*/
+
+
 export function withFilter(filters, dimension, values) {
   const next = { ...filters };
   if (values?.length) next[dimension] = values;
@@ -211,7 +189,7 @@ export function withFilter(filters, dimension, values) {
   return next;
 }
 
-/* Дату выбирают и на графике со своим периодом: она валидна внутри любого из показанных периодов */
+ 
 export function focusInPeriod(focus, ...periods) {
   return focus && periods.some((period) => focus >= period.from && focus <= period.to) ? focus : null;
 }

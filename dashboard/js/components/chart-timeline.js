@@ -14,11 +14,11 @@ const PREVIEW_HEIGHT = 34;
 const HANDLE_WIDTH = 10;
 const SHIFT_STEP = 7;
 const STEP_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
-/* Commit перерисовывает дашборд и с ним таймлайн: ручку, с которой шёл выбор, фокусирует уже новая шкала того же блока */
+ 
 const refocusByOwner = new WeakMap();
-/* Жест применяется на каждом кадре: перерисовка блока берёт ту же шкалу — drag, захват указателя и фокус ручки переживают её */
+ 
 const liveByOwner = new WeakMap();
-/* Ширина шкалы прошлой отрисовки: перерисовка на кадре жеста не мерит сцену заново */
+ 
 const stageSizes = new WeakMap();
 const DEFAULT_OWNER = {};
 const nextFrame = (callback) => (globalThis.requestAnimationFrame ?? ((run) => setTimeout(run, 16)))(callback);
@@ -27,7 +27,7 @@ const cancelFrame = (id) => (globalThis.cancelAnimationFrame ?? clearTimeout)(id
 const sameRange = (a, b) => a.from === b.from && a.to === b.to;
 const focusLost = () => !document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected;
 
-/** Перерисовка владельца не по жесту (досчитались события календаря) возвращает фокус на ту же ручку новой шкалы. */
+ 
 export function keepTimelineFocus(owner, root) {
   const edge = root.contains(document.activeElement) ? document.activeElement.getAttribute('data-edge') : null;
   if (edge) refocusByOwner.set(owner, { edge, range: null });
@@ -38,7 +38,7 @@ function emptyTimeline(node, caption) {
   return { node, draw: () => {} };
 }
 
-/* Полоса обзора по оценкам: история канала и фильтров, независимо от периода графика */
+ 
 function ratingsHistory(context) {
   if (!context.rows?.length) return null;
   const rows = context.select({ from: earliestDate(context.rows), to: latestDate(context.rows) }).rows;
@@ -48,28 +48,23 @@ function ratingsHistory(context) {
   return { bounds, history, domain: chartDomain(history, [], null) };
 }
 
-/* Своя полоса обзора — ряд чисел от нуля: шкала VOC к ней не подходит */
+ 
 function valuesHistory({ bounds, values }) {
   if (!values.length) return null;
   return { bounds, history: values.map((voc) => ({ voc })), domain: { min: 0, max: Math.max(1, ...values) } };
 }
 
-/*
-  `series` — своя полоса обзора `{ bounds, values }` вместо оценок; `onRange(range, { gesture })` применяет окно сам
-  вместо local period графика — так шкалу берут страницы со своей шкалой времени (docs/blocks-feature-rollouts.md)
-*/
+
+
 export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, series = null, onRange = null } = {}) {
   const live = liveByOwner.get(owner);
   if (live?.node.isConnected && live.follows(context.period)) return { node: live.node, draw: () => {} };
-  /* Шкалу убрала чужая перерисовка или период сменил не жест (Back): новая шкала начинает с периода расчёта */
+   
   live?.abandon();
   const node = element('div', 'chart-timeline');
   const toolbar = element('div', 'chart-timeline__toolbar');
-  /*
-    Ревью 13.11: выбранные даты уже в периоде шапки графика — подпись их не повторяет. «Вернуть общий период» —
-    иконка той же кнопки действия, что в шапке карточки; название (J-37) — её имя и подсказка. Без своего окна
-    возвращать нечего: кнопка невидима и недоступна, но место за ней держится — полоса не прыгает
-  */
+  
+
   const caption = element('span', 'chart-timeline__caption', 'Вся история');
   const reset = element('button', 'card__action chart-timeline__reset');
   reset.type = 'button';
@@ -82,7 +77,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
     reset.setAttribute('data-idle', '');
     reset.setAttribute('aria-hidden', 'true');
   }
-  /* Кнопка исчезает вместе со своим окном: с клавиатуры (detail 0) фокус переходит на левую ручку новой шкалы, а не на body */
+   
   reset.addEventListener('click', (event) => {
     if (!event?.detail) refocusByOwner.set(owner, { edge: 'from', range: null });
     context.periodControl?.onReset?.();
@@ -94,7 +89,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
   const { bounds, history, domain } = overview;
   const last = dayIndex(bounds.to, bounds.from);
   const stage = element('div', 'chart-timeline__stage');
-  /* J-57: дата под курсором при наведении и выбираемый диапазон при перетаскивании — рядом с курсором */
+   
   const tip = chartTooltip({ className: 'chart-timeline__tip' });
   node.append(stage);
 
@@ -103,7 +98,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
   let cancelActiveDrag = null;
   let stopDrag = null;
   let width = 0;
-  /* Жест — от первого шага до отпускания: период применяется не чаще кадра, в истории — одна запись (docs/blocks-dynamics.md) */
+   
   let gesture = null;
   let instance = null;
 
@@ -112,19 +107,19 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
     if (sameRange(current, gesture.applied)) return;
     gesture.applied = current;
     gesture.moved = true;
-    /* Перерисовка переносит шкалу в новое тело блока: перенос снимает фокус с ручки — возвращаем его */
+     
     const focused = stage.contains(document.activeElement) ? document.activeElement : null;
     if (onRange) onRange(current, { gesture: 'move' });
     else context.setState(localChartPeriod(context.state, current), { gesture: 'move' });
     if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
   };
   const scheduleApply = () => {
-    /* Копия состояния до жеста: возврат к прежнему диапазону восстанавливает выбранный день, дни и детализацию */
+     
     gesture ??= { base: { ...context.state }, applied: committed, moved: false, frame: 0 };
     liveByOwner.set(owner, instance);
     gesture.frame ||= nextFrame(applyFrame);
   };
-  /* Тот же диапазон — не новая запись в истории: commit сбросил бы выбранный день, дни и детализацию */
+   
   const commit = (focusEdge = null) => {
     if (!gesture) return;
     const { base, moved, frame } = gesture;
@@ -142,9 +137,9 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
 
   function paint() {
     if (!width) return;
-    /* Repaint заменяет SVG/capture: незавершённый preview возвращаем к периоду расчёта. */
+     
     cancelActiveDrag?.();
-    /* Отложенный refocus не перехватывает фокус, ушедший на другой контрол, и не достаётся шкале другого периода */
+     
     const refocus = refocusByOwner.get(owner);
     const pending = refocus && focusLost() && (!refocus.range || sameRange(refocus.range, committed)) ? refocus.edge : null;
     const focused = stage.contains(document.activeElement) ? document.activeElement.getAttribute('data-edge') : pending;
@@ -165,11 +160,11 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
         'aria-label': edge === 'from' ? 'Начало периода графика' : 'Конец периода графика', 'aria-valuemin': 0, 'aria-valuemax': last,
       });
       handle.addEventListener('keydown', (event) => stepByKey(event, edge));
-      /* Удержанная стрелка применяет период на каждом кадре; запись в истории фиксируется, когда клавишу отпустили или ушли с ручки */
+       
       handle.addEventListener('keyup', (event) => {
         if (STEP_KEYS.has(event.key)) commit(edge);
       });
-      /* Chromium шлёт blur и при удалении ручки, пока она ещё в DOM: ручку убрала или перенесла с фокусом перерисовка — выбор не пишется */
+       
       handle.addEventListener('blur', () => queueMicrotask(() => {
         if (handle.isConnected && (document.activeElement !== handle || document.hasFocus?.() === false)) commit();
       }));
@@ -213,7 +208,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
       showChartTooltip(tip, { content: text, x: Math.round(event.clientX - svg.getBoundingClientRect().left), y: 0, shape: `${width}|${text.replace(/\d/g, '0')}` });
     };
     let drag = null;
-    /* Указатель слушает документ: перерисовка блока на каждом кадре переносит SVG, и захват указателя у узла может пропасть */
+     
     const follow = (on) => {
       const method = on ? 'addEventListener' : 'removeEventListener';
       document[method]('pointermove', move);
@@ -227,7 +222,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
       drag = null;
       tip.hidden = true;
       onPreview?.({ ...context.period });
-      /* Из paint: перерисовка дашборда — после неё, а не посреди сборки шкалы */
+       
       if (deferCommit) queueMicrotask(() => commit());
       else commit();
       return true;
@@ -248,7 +243,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
         const shift = index - drag.start;
         current = clampWindow({ from: dateAt(drag.initial.from, shift), to: dateAt(drag.initial.to, shift) }, bounds);
       } else current = { from: dateAt(bounds.from, Math.min(index, drag.start)), to: dateAt(bounds.from, Math.max(index, drag.start)) };
-      /* Подсказка мерится до правок шкалы и шапки: иначе её замер перестраивает layout посреди кадра */
+       
       showTip(event, formatDateRange(current.from, current.to));
       place();
       onPreview?.({ ...current, preset: 'custom' });
@@ -257,7 +252,7 @@ export function chartTimeline(context, { onPreview, owner = DEFAULT_OWNER, serie
     const ours = (event) => drag && (event.pointerId === undefined || event.pointerId === drag.pointerId);
     function move(event) {
       if (!ours(event)) return;
-      /* Кнопку отпустили за окном браузера: pointerup туда не пришёл */
+       
       if (event.buttons === 0) release(event);
       else dragTo(event);
     }

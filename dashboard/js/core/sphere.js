@@ -1,4 +1,4 @@
-/* Геометрия графа на единичной сфере: укладка точек, дуги, поворот и перспектива */
+ 
 
 const LAYOUT_STEPS = 300;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -11,10 +11,8 @@ const unit = (a) => {
   return a.map((value) => value / length);
 };
 
-/**
- * Связанные точки сближаются, остальные расталкиваются. Старт — равномерная спираль без случайности:
- * один срез всегда даёт одну картину. `edges` — `[индекс, индекс, вес]`.
- */
+
+
 export function sphereLayout(count, edges) {
   const points = Array.from({ length: count }, (_, index) => {
     const y = 1 - (2 * (index + 0.5)) / count;
@@ -48,7 +46,7 @@ export function sphereLayout(count, edges) {
   return points;
 }
 
-/** Точки дуги большого круга от `from` до `to` включительно. */
+ 
 export function arcBetween(from, to, steps = 20) {
   const angle = Math.acos(Math.max(-1, Math.min(1, dot(from, to))));
   const sine = Math.sin(angle);
@@ -59,7 +57,7 @@ export function arcBetween(from, to, steps = 20) {
   });
 }
 
-/** Экран после поворота: x вправо, y вниз в долях радиуса, z > 0 — ближняя сторона. */
+ 
 export function projectPoint([x, y, z], { yaw, pitch }) {
   const across = x * Math.cos(yaw) + z * Math.sin(yaw);
   const depth = z * Math.cos(yaw) - x * Math.sin(yaw);
@@ -71,7 +69,7 @@ export function projectPoint([x, y, z], { yaw, pitch }) {
 
 export const clampPitch = (pitch) => Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch));
 
-/** Поворот, при котором точка смотрит на зрителя; `yaw` — ближайший к текущему, чтобы не крутить лишний оборот. */
+ 
 export function facing([x, y, z], from = { yaw: 0 }) {
   const yaw = Math.atan2(-x, z);
   const turns = Math.round((from.yaw - yaw) / (2 * Math.PI));
